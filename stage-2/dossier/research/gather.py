@@ -15,6 +15,7 @@ from .support import FIELDS
 
 SEARCH_COST = {"nimble": {"lite": 1, "fast": 5, "deep": 15}, "tavily": {"lite": 8, "fast": 16, "deep": 16}}
 EXTRACT_COST = {"nimble": 1, "tavily": 2}
+RENDER_COST = 3  # nimble extract with render: 3 per URL
 RESEARCH_COST = 25
 
 MIN_CALL_WAIT = 30.0     # a call is never started with less than this left, so none is given up before 30 s
@@ -51,6 +52,7 @@ class Served:
     complete: bool          # False: the text may be cut off (a snippet or truncated body)
     source: str             # search | extract
     depth: str = ""          # search depth
+    rendered: bool = False   # the text a browser showed (nimble extract with render)
 
 
 @dataclass
@@ -316,8 +318,8 @@ class Gatherer:
         return out
 
     # ------------------------------------------------------------------ extract
-    def extract(self, urls: list[str]) -> list[Served]:
-        """Nimble extract, one call per URL (1 unit each), a few in parallel."""
+    def extract(self, urls: list[str], render: bool = False) -> list[Served]:
+        """Nimble extract, one call per URL (1 unit each, 3 with render), a few in parallel."""
         urls = list(dict.fromkeys(urls))
         if not urls:
             return []
@@ -327,10 +329,14 @@ class Gatherer:
             router = self.router
 
             def go():
+                if render:
+                    return router.extract([url], provider="nimble", timeout=None,
+                                          provider_options={"render": True})
                 return router.extract([url], provider="nimble", timeout=None)
 
-            resp = self._invoke(provider="nimble", kind="extract", units=EXTRACT_COST["nimble"],
-                                info={"urls": [url]}, fn=go, timeout=EXTRACT_TIMEOUT,
+            resp = self._invoke(provider="nimble", kind="extract",
+                                units=RENDER_COST if render else EXTRACT_COST["nimble"],
+                                info={"urls": [url], "render": render}, fn=go, timeout=EXTRACT_TIMEOUT,
                                 raw_of=lambda r: r.raw)
             if resp is None or not resp.documents:
                 return
@@ -342,7 +348,7 @@ class Gatherer:
                 if isinstance(md, str) and md:
                     text = md
             results[i] = Served(url=url, provider="nimble", title="", text=text, complete=True,
-                                source="extract")
+                                source="extract", rendered=render)
 
         workers = 4 if len(urls) > 1 else 1
         futs = []
