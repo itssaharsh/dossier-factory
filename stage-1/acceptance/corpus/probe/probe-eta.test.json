@@ -1,0 +1,90 @@
+{
+ "domain": "probe-eta.test",
+ "names": [
+  "Probe Eta"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-eta.test/",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Eta",
+   "text": "Probe Eta builds kites for schools.\nProbe Eta is based in Tromsø.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-eta.test"
+   }
+  },
+  {
+   "url": "https://registry-probe.test/eta",
+   "kind": "filing",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "Registry entry",
+   "text": "Nils Dahl is chief executive of Probe Eta.\nProbe Eta was founded in 1987.\nProbe Eta might have been founded in 2001.\nProbe Eta has raised $8M.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "registry-probe.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {
+   "0": [
+    {
+     "field": "ceo",
+     "value": "Nils Dahl",
+     "url": "https://registry-probe.test/eta",
+     "excerpt": "Nils Dahl is chief executive of Probe Eta."
+    },
+    {
+     "field": "founded_year",
+     "value": 2001,
+     "url": "https://registry-probe.test/eta",
+     "excerpt": "Probe Eta might have been founded in 2001."
+    },
+    {
+     "field": "funding_total",
+     "value": 9000000,
+     "url": "https://registry-probe.test/eta",
+     "excerpt": "Probe Eta has raised $8M."
+    }
+   ],
+   "1": [
+    {
+     "field": "ceo",
+     "value": "Nils Dahl",
+     "url": "https://registry-probe.test/eta",
+     "excerpt": "Nils Dahl is chief executive of Probe Eta."
+    },
+    {
+     "field": "founded_year",
+     "value": 2001,
+     "url": "https://registry-probe.test/eta",
+     "excerpt": "Probe Eta might have been founded in 2001."
+    },
+    {
+     "field": "funding_total",
+     "value": 9000000,
+     "url": "https://registry-probe.test/eta",
+     "excerpt": "Probe Eta has raised $8M."
+    }
+   ]
+  }
+ }
+}
