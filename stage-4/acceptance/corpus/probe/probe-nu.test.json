@@ -1,0 +1,106 @@
+{
+ "domain": "probe-nu.test",
+ "names": [
+  "Probe Nu"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-nu.test/team",
+   "kind": "own",
+   "epochs": [
+    0,
+    1,
+    2
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "probe-nu.test",
+   "text": "Probe Nu CEO: Kai Moe.\nProbe Nu CFO: Ina Lund.\nProbe Nu CTO: Per Lund.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-nu.test"
+   }
+  },
+  {
+   "url": "https://probe-nu.test/team",
+   "kind": "own",
+   "epochs": [
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "probe-nu.test",
+   "text": "Probe Nu CEO: Liv Moe.\nProbe Nu CFO: Ina Lund.\nProbe Nu CTO: Per Lund.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-nu.test"
+   }
+  },
+  {
+   "url": "https://press-nu.test/a",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-01T00:00:00Z",
+   "true_from": null,
+   "title": "press-nu.test",
+   "text": "Probe Nu CFO: Ina Lund.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "press-nu.test"
+   }
+  },
+  {
+   "url": "https://press-nu.test/b",
+   "kind": "news",
+   "epochs": [
+    1
+   ],
+   "searchable": true,
+   "published_at": "2026-01-02T00:00:00Z",
+   "true_from": null,
+   "title": "press-nu.test",
+   "text": "Probe Nu CEO: Kai Moe.\nProbe Nu CTO: Per Lund.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "press-nu.test"
+   }
+  },
+  {
+   "url": "https://press-nu.test/c",
+   "kind": "news",
+   "epochs": [
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-03T00:00:00Z",
+   "true_from": null,
+   "title": "press-nu.test",
+   "text": "Probe Nu CEO: Liv Moe.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "press-nu.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}

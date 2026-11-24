@@ -1,0 +1,221 @@
+{
+ "domain": "probe-lambda.test",
+ "names": [
+  "Probe Lambda"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-lambda.test/about",
+   "kind": "own",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2024-05-02",
+   "title": "probe-lambda.test",
+   "text": "Probe Lambda is headquartered in Oslo.\nProbe Lambda raised $10M in a round led by Granite Peak.\nProbe Lambda is led by Dana Ruiz.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-lambda.test"
+   }
+  },
+  {
+   "url": "https://getprobe-lambda.test/about",
+   "kind": "own",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "getprobe-lambda.test",
+   "text": "Probe Lambda is headquartered in Lyon.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "shadyhost.test"
+   }
+  },
+  {
+   "url": "https://wire-lambda.test/story",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-10T00:00:00Z",
+   "true_from": null,
+   "title": "wire-lambda.test",
+   "text": "Probe Lambda employs 120 people.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "wire-lambda.test"
+   }
+  },
+  {
+   "url": "https://copyone.test/story",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-11T00:00:00Z",
+   "true_from": null,
+   "title": "copyone.test",
+   "text": "Probe Lambda employs 120 people.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": "WIRE-LAMBDA.TEST.",
+    "registrant": "copyone.test"
+   }
+  },
+  {
+   "url": "https://copytwo.test/s",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-12T00:00:00Z",
+   "true_from": null,
+   "title": "copytwo.test",
+   "text": "Probe Lambda employs 120 people.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://wire-lambda.test/story",
+    "first_published_by": null,
+    "registrant": "copytwo.test"
+   }
+  },
+  {
+   "url": "https://registry-lambda.test/x",
+   "kind": "filing",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2025-06-01T00:00:00Z",
+   "true_from": null,
+   "title": "registry-lambda.test",
+   "text": "Probe Lambda employs 150 people.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "registry-lambda.test"
+   }
+  },
+  {
+   "url": "https://agg-lambda.test/a",
+   "kind": "aggregator",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2025-02-01",
+   "title": "agg-lambda.test",
+   "text": "Northwind Ventures is an investor in Probe Lambda.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "agg-lambda.test"
+   }
+  },
+  {
+   "url": "https://news-lambda.test/b",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2025-01-01",
+   "title": "news-lambda.test",
+   "text": "Probe Lambda is backed by Northwind Ventures.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "news-lambda.test"
+   }
+  },
+  {
+   "url": "https://agg-lambda.test/c",
+   "kind": "aggregator",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "agg-lambda.test",
+   "text": "Bluebird Capital participated in Probe Lambda's seed round.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "agg-lambda.test"
+   }
+  },
+  {
+   "url": "https://mirror-lambda.test/c",
+   "kind": "aggregator",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "mirror-lambda.test",
+   "text": "Bluebird Capital participated in Probe Lambda's seed round.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": "agg-lambda.test",
+    "registrant": "mirror-lambda.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}

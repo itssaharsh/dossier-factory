@@ -36,7 +36,8 @@ class TestCandidates(Base):
         self.assertEqual(d["fields"]["hq_city"]["status"], "known")
         self.assertEqual(d["fields"]["headcount_range"],
                          {"value": None, "status": "unknown", "true_from": None, "learned_at": None,
-                          "citations": [], "candidates": []})
+                          "citations": [], "candidates": [], "origins": [], "corroborated": False,
+                          "corroborated_since": None})
         s, lst = self.req("GET", "/dossiers", token=t)
         self.assertEqual(lst["dossiers"][0]["legal_name"], "A Inc.")
 
@@ -47,7 +48,7 @@ class TestCandidates(Base):
         self.req("POST", "/dossiers", {"domain": "r.test"}, token=t, key="k")
         d = self.wait_state(t, "r.test", "ready")
         s, exp = self.req("GET", "/_test/export")
-        self.assertEqual(exp["state"]["state_version"], 3)
+        self.assertEqual(exp["state"]["state_version"], 4)
         self.req("POST", "/_test/reset", FIX)
         self.assertEqual(self.req("POST", "/_test/import", exp)[0], 204)
         self.assertEqual(self.req("GET", "/dossiers/r.test", token=t), (200, d))
@@ -127,7 +128,7 @@ class TestStage1Import(Base):
         self.assertEqual([x["domain"] for x in lst["dossiers"]], ["acme.test", "none.test"])
         # re-export is a stage-2 state and imports again unchanged
         s, exp2 = self.req("GET", "/_test/export")
-        self.assertEqual(exp2["state"]["state_version"], 3)
+        self.assertEqual(exp2["state"]["state_version"], 4)
         self.assertEqual(self.req("POST", "/_test/import", exp2)[0], 204)
         self.assertEqual(self.req("GET", "/dossiers/acme.test", token=token), (200, d))
         # the next completed build replaces imported candidates

@@ -89,3 +89,73 @@ def migrate(st: dict, from_version: int) -> dict:
     st["state_version"] = 3
     st.setdefault("migrations", []).append({"from_state_version": from_version, "to_state_version": 3})
     return st
+
+
+# ---------------------------------------------------------------------------- stage 3 -> stage 4
+
+def _v4_field(name: str, f: dict | None) -> dict:
+    """A stage-3 served field with the stage-4 keys: every candidate has an origin (the host of
+    its URL unless recorded, RUL4-8), origins / corroborated from them; investors unknown."""
+    from . import lineage, selection
+    from .builds import _member_map
+    if name == "investors" or not isinstance(f, dict):
+        return copy.deepcopy(EMPTY_V4)
+    f = copy.deepcopy(f)
+    for c in f.get("candidates") or []:
+        c["origin"] = c.get("origin") or lineage.default_origin(c.get("url") or "")
+    if f.get("value") is None:
+        f.update({"origins": [], "corroborated": False})
+    elif name == "executives":
+        f.update(lineage.members_origins_info(_member_map(name, f)))
+    else:
+        same = [c for c in f.get("candidates") or [] if selection.same_value(c.get("value"), f["value"])]
+        f.update(lineage.origins_info(same))
+    f.setdefault("corroborated_since", None)
+    return f
+
+
+def migrate_v4(st: dict) -> dict:
+    """Stage-3 state (or a stage-1/2 state already brought to stage 3) -> stage 4."""
+    from . import lineage
+    from .builds import corroborated_since
+    from .store import ALL_FIELDS as F8
+    st = copy.deepcopy(st)
+    for dom, d in st["dossiers"].items():
+        hist = d.setdefault("history", {})
+        hist.setdefault("investors", [])
+        recs = d.setdefault("records", {})
+        recs["investors"] = {"value": None, "true_from": None, "learned_at": None, "citations": [],
+                             "member_true_from": {}}
+        ready = []
+        for bid in d.get("builds") or []:
+            b = st["builds"].get(bid)
+            if not isinstance(b, dict):
+                continue
+            for v in b.get("page_versions") or []:
+                for c in v.get("candidates") or []:
+                    c["origin"] = c.get("origin") or lineage.default_origin(c.get("url") or v.get("url") or "")
+            if b.get("status") != "ready":
+                continue
+            snap_src = (b.get("snapshot") or {}).get("fields") or b.get("fields") or {}
+            fields = {n: _v4_field(n, snap_src.get(n)) for n in F8}
+            b["fields"] = fields
+            b["snapshot"] = {**(b.get("snapshot") or {}), "fields": fields}
+            ready.append(b)
+            t = temporal.instant(b.get("started_at"))
+            for n in F8:
+                h_upto = [e for e in hist.get(n) or [] if (temporal.instant(e.get("learned_at")) or 0) <= (t or 0)]
+                fields[n]["corroborated_since"] = corroborated_since(n, list(ready), fields[n].get("value"), h_upto)
+        cur = {n: _v4_field(n, (d.get("fields") or {}).get(n)) for n in F8}
+        for n in F8:
+            cur[n]["corroborated_since"] = corroborated_since(n, ready, cur[n].get("value"), hist.get(n) or [])
+        d["fields"] = cur
+    st["batches"] = st.get("batches") or {}
+    st.setdefault("seq", {}).setdefault("batch", 0)
+    st["state_version"] = 4
+    st.setdefault("migrations", []).append({"from_state_version": 3, "to_state_version": 4})
+    return st
+
+
+EMPTY_V4 = {"value": None, "status": "unknown", "true_from": None, "learned_at": None,
+            "citations": [], "candidates": [], "origins": [], "corroborated": False,
+            "corroborated_since": None}

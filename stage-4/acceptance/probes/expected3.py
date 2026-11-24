@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from expected2 import evidence_pages, page_kind, page_published, parse_ts, rank_key, same_value  # noqa: E402
 from oracle import FIELDS, TITLES, sentences, supported_value, ws  # noqa: E402
 
-FIELDS7 = FIELDS + ["executives"]
+FIELDS7 = FIELDS + ["executives", "investors"]   # stage 4: eight fields
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -49,6 +49,8 @@ def candidates3(corpus, domain, epoch):
                 out[f].setdefault((pg["url"], v.strip() if isinstance(v, str) else v),
                                   {"url": pg["url"], "value": v, "kind": kind, "published": pub,
                                    "true_from": tf, "provider": "nimble", "excerpts": set()})["excerpts"].add(ws(sent))
+    from expected4 import investor_candidates
+    out["investors"] = investor_candidates(corpus, domain, epoch)
     return out
 
 
@@ -75,11 +77,23 @@ def selected_state(cands_by_field):
         st["executives"] = (None, None)
     else:
         st["executives"] = (members, None if any(x is None for x in tfs) else max(tfs))
+    from expected4 import investor_state
+    iv, itf, _mt = investor_state(cands_by_field.get("investors", {}))
+    st["investors"] = (iv, itf)
     return st
 
 
 def entry_type(field, old, new, old_tf, new_tf, old_member_tf=None, new_member_tf=None):
-    """'change' or 'correction' for a differing selected value (stage-3 typing)."""
+    """'change' or 'correction' for a differing selected value (stage-3/4 typing)."""
+    if field == "investors":
+        added = set(new or []) - set(old or [])
+        if set(old or []) - set(new or []):
+            return "change"
+        nm_tf = (new_member_tf or {}).get("investors", {})
+        for n in added:
+            if not (nm_tf.get(n) is not None and old_tf is not None and nm_tf[n] <= old_tf):
+                return "change"
+        return "correction"
     if field != "executives":
         if old is not None and new is not None and old_tf is not None and new_tf is not None and new_tf <= old_tf:
             return "correction"
@@ -97,7 +111,8 @@ def entry_type(field, old, new, old_tf, new_tf, old_member_tf=None, new_member_t
 
 
 def member_tfs(cands_by_field):
-    out = {}
+    from expected4 import investor_state
+    out = {"investors": investor_state(cands_by_field.get("investors", {}))[2]}
     for t in TITLES:
         v, tf = select(list(cands_by_field.get(t, {}).values()))
         if v is not None:

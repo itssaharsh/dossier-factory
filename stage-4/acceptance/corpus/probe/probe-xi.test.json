@@ -1,0 +1,69 @@
+{
+ "domain": "probe-xi.test",
+ "names": [
+  "Probe Xi"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-xi.test/investors",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2024-01-01",
+   "title": "probe-xi.test",
+   "text": "Alpha Ventures is an investor in Probe Xi.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-xi.test"
+   }
+  },
+  {
+   "url": "https://probe-xi.test/backers",
+   "kind": "own",
+   "epochs": [
+    1,
+    2
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2023-01-01",
+   "title": "probe-xi.test",
+   "text": "Beta Capital is an investor in Probe Xi.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-xi.test"
+   }
+  },
+  {
+   "url": "https://probe-xi.test/about",
+   "kind": "own",
+   "epochs": [
+    0,
+    1,
+    2
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2020-01-01",
+   "title": "probe-xi.test",
+   "text": "Probe Xi is headquartered in Oslo.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-xi.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}
