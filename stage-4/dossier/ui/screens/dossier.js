@@ -17,6 +17,51 @@ function timesLine(f) {
 
 // Executives (stage 3): one row per title with a selected person, competing names, sources.
 // Shown with its own markup: the stage-2 data-testids name only the six fields.
+// Stage 4: the independent origins behind the selected value, and since when it is corroborated.
+function originsLine(f) {
+  if (!Array.isArray(f.origins) || f.value === null || f.value === undefined) return null;
+  const n = f.origins.length;
+  return h("div", { class: `origins ${f.corroborated ? "origins-yes" : "origins-no"}` },
+    h("span", { class: `chip ${f.corroborated ? "chip-corroborated" : "chip-single"}` },
+      f.corroborated ? "Corroborated" : (n === 1 ? "Single source" : "No independent source")),
+    h("span", { class: "small" },
+      n ? `${n} independent ${n === 1 ? "origin" : "origins"}: ` : "", n ? h("span", { class: "mono" }, f.origins.join(", ")) : null,
+      f.corroborated_since ? ` · corroborated since ${fmtDateTime(f.corroborated_since)}` : ""));
+}
+
+// Stage 4: investors — members (an own/filing page, or two independent origins) and names
+// the evidence mentions that are not (yet) members, each with its sources.
+function investorsCard(f, pending) {
+  const status = f.status || "unknown";
+  const cands = Array.isArray(f.candidates) ? f.candidates : [];
+  const members = Array.isArray(f.value) ? f.value : [];
+  const byName = new Map();
+  for (const c of cands) {
+    if (!byName.has(c.value)) byName.set(c.value, []);
+    byName.get(c.value).push(c);
+  }
+  const row = (name, isMember) => h("li", { class: "exec-row", "data-investor": name },
+    h("p", { class: "exec-name" }, name, " ", isMember
+      ? h("span", { class: "chip chip-corroborated" }, "Member")
+      : h("span", { class: "chip chip-single" }, "Not confirmed")),
+    h("ol", { class: "citations" }, (byName.get(name) || []).map((c) => h("li", { class: "citation", "data-provider": c.provider },
+      h("blockquote", { cite: c.url }, c.excerpt), sourceLine(c),
+      c.origin ? h("p", { class: "small muted" }, "Origin ", h("span", { class: "mono" }, c.origin)) : null))));
+  const others = [...byName.keys()].filter((n) => !members.includes(n)).sort();
+  return h("article", { class: "field-card exec-card", "data-field": "investors", "data-field-status": status, "aria-labelledby": "label-investors" },
+    h("div", { class: "field-top" },
+      h("h3", { class: "field-label", id: "label-investors" }, FIELD_LABELS.investors),
+      badge(status)),
+    members.length ? h("ul", { class: "exec-list" }, members.map((n) => row(n, true)))
+      : h("p", { class: "field-value-none" }, pending ? "Waiting for research — no value yet."
+        : "No investor is stated by a company or filing page, or by two independent sources."),
+    originsLine(f),
+    others.length ? h("div", { class: "alternatives" },
+      h("h4", null, others.length === 1 ? "Also mentioned (not confirmed)" : "Also mentioned (not confirmed)"),
+      h("ul", { class: "exec-list" }, others.map((n) => row(n, false)))) : null,
+    timesLine(f));
+}
+
 function executivesCard(f, pending) {
   const status = f.status || "unknown";
   const cands = Array.isArray(f.candidates) ? f.candidates : [];
@@ -63,6 +108,7 @@ function executivesCard(f, pending) {
       badge(status)),
     rows.length ? h("ul", { class: "exec-list" }, rows)
       : h("p", { class: "field-value-none" }, pending ? "Waiting for research — no value yet." : "No chief financial, operating or technology officer found in the evidence."),
+    originsLine(f),
     timesLine(f));
 }
 
@@ -80,7 +126,7 @@ function historyEntry(field, e) {
 
 function historySection(hist) {
   const fields = (hist && hist.fields) || {};
-  const names = [...FIELDS, "executives"].filter((n) => Array.isArray(fields[n]) && fields[n].length);
+  const names = [...FIELDS, "executives", "investors"].filter((n) => Array.isArray(fields[n]) && fields[n].length);
   if (!names.length) {
     return h("div", { class: "empty" }, h("strong", null, "No history yet"),
       h("p", null, "Each field records its first value and every later change or correction once research completes."));
@@ -138,6 +184,8 @@ function fieldCard(name, f, pending) {
   }
   const tl = timesLine(f);
   if (tl) kids.push(tl);
+  const ol = originsLine(f);
+  if (ol) kids.push(ol);
   if (status === "contested") {
     const others = [];
     for (const c of cands) {
@@ -272,7 +320,8 @@ export function render({ root, params }) {
     const pending = d.state === "building" && !d.researched_at;
     body.replaceChildren(
       h("div", { class: "fields" }, FIELDS.map((n) => fieldCard(n, d.fields[n] || { status: "unknown", value: null, citations: [], candidates: [] }, pending)),
-        d.fields.executives ? executivesCard(d.fields.executives, pending) : null),
+        d.fields.executives ? executivesCard(d.fields.executives, pending) : null,
+        d.fields.investors ? investorsCard(d.fields.investors, pending) : null),
       h("section", { class: "section", "aria-labelledby": "history-title" },
         h("div", { class: "section-head" }, h("h2", { id: "history-title" }, "Change history"),
           h("p", { class: "small muted" }, "Newest first. A correction replaces a value with one true from the same date or earlier.")),

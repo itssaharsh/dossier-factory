@@ -44,6 +44,7 @@ function candidateCard(field, c, n) {
       kindChip(c.kind),
       c.published_at ? timeEl(c.published_at, { prefix: "Published ", exact: true }) : h("span", null, "No publication date"),
       h("span", null, `via ${providerText(c.provider)}`),
+      c.origin ? h("span", null, "Origin ", h("span", { class: "mono" }, c.origin)) : null,
       c.retrieved_at ? timeEl(c.retrieved_at, { prefix: "Retrieved ", exact: false }) : null));
 }
 
@@ -111,6 +112,12 @@ export function render({ root, params }) {
         if (c && c.title) card.querySelector(".cand-top").prepend(h("span", { class: "chip" }, c.title.toUpperCase()));
       }
       sections.push(ex);
+    }
+    if (d.fields && d.fields.investors) {
+      // stage 4: investors with its own markup as well
+      const inv = fieldSection("investors", d.fields.investors);
+      for (const el of [inv, ...inv.querySelectorAll("[data-testid]")]) el.removeAttribute("data-testid");
+      sections.push(inv);
     }
     body.replaceChildren(...sections);
   }

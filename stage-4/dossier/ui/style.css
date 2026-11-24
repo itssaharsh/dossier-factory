@@ -265,3 +265,8 @@ input[aria-invalid="true"] { border-color: var(--failed); }
 .chip-history-initial { background: #eef0f3; }
 .chip-history-change { background: var(--accent-soft); color: var(--accent-hover); border-color: #bccdf6; }
 .chip-history-correction { background: var(--contested-bg); color: var(--contested); border-color: #f2c98b; }
+
+/* stage 4: origins and corroboration */
+.origins { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+.chip-corroborated { background: var(--known-bg); color: var(--known); border-color: #b5e0c3; font-weight: 700; }
+.chip-single { background: #eef0f3; color: var(--muted); }

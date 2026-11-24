@@ -10,6 +10,7 @@ export const FIELD_LABELS = {
   headcount_range: "Headcount",
   funding_total: "Total funding",
   executives: "Executives",
+  investors: "Investors",
 };
 // executives (stage 3): titles in API order
 export const EXEC_TITLES = ["cfo", "coo", "cto"];
@@ -194,6 +195,7 @@ export function fmtValue(field, value) {
   if (field === "funding_total" && typeof value === "number") return fmtMoney(value);
   if (field === "headcount_range") return fmtHeadcount(value);
   if (field === "founded_year") return String(value);
+  if (field === "investors" && Array.isArray(value)) return value.join(", ");
   if (field === "executives" && Array.isArray(value)) {
     return value.map((m) => `${EXEC_LABELS[m.title] || m.title}: ${m.name}`).join("; ");
   }
