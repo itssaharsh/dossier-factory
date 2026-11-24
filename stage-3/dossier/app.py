@@ -434,8 +434,14 @@ class Service:
                 raise errors.not_found("no build of this dossier completed ready at or before as_of")
             snap = snap_build.get("snapshot") or {}
             fields = fields_view(snap.get("fields") or snap_build.get("fields"))
-            # the snapshot holds each field's true_from/learned_at as GET answered right after
-            # that build, so it uses no later history (RUL3-5)
+            # RUL3-9: each field's true_from/learned_at are those of its latest history entry
+            # at or before the snapshot build (null when none, or its value is null); values,
+            # candidates and citations are exactly the snapshot's
+            snap_time = clk.parse_rfc3339(snap_build.get("started_at"))
+            hist = d.get("history") or {}
+            for n, f in fields.items():
+                h = temporal.field_as_of(hist.get(n) or [], snap_time)
+                f["true_from"], f["learned_at"] = h["true_from"], h["learned_at"]
             view = {"dossier_id": d["dossier_id"], "domain": domain, "state": "ready",
                     "researched_at": snap.get("researched_at") or snap_build.get("started_at"),
                     "spent_units": temporal.spent_at(builds, as_of), "fields": fields}

@@ -128,6 +128,9 @@ class TestHistoryFeed(S3Base):
                          (200, "ready", "Dana Ruiz", "2026-03-10T09:00:00+00:00"))
         self.assertEqual(a["spent_units"], 10)
         self.assertEqual(a["fields"]["ceo"]["learned_at"], "2026-03-01T09:00:00+00:00")
+        # RUL3-9: same value kept at build 2 while its true_from moved: times from history
+        self.assertEqual(a["fields"]["ceo"]["true_from"], "2021-04-01")
+        self.assertEqual(d2["fields"]["ceo"]["true_from"], "2021-05-01")  # live GET: candidate's
         s, a = self.req("GET", "/dossiers/a.test?as_of=2026-04-01T11:00:00%2B02:00", token=t)  # == 09:00Z
         self.assertEqual(a["fields"]["ceo"]["value"], "Lee Park")
         self.assertEqual(self.req("GET", "/dossiers/a.test?as_of=2026-02-01T00:00:00%2B00:00", token=t)[0], 404)
