@@ -1,0 +1,120 @@
+{
+ "exportedAt": "2026-01-01T12:00:00Z",
+ "filters": {},
+ "messages": [
+  {
+   "content": "Build the thing (stage-1)",
+   "id": "m1",
+   "insertedAt": "2026-01-01T10:00:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "u1",
+   "senderName": "alice",
+   "senderType": "User",
+   "threadId": null
+  },
+  {
+   "content": "@[[b1]] task for stage-1: implement the feature",
+   "id": "m2",
+   "insertedAt": "2026-01-01T10:01:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "p1",
+   "senderName": "planner",
+   "senderType": "Agent",
+   "threadId": null
+  },
+  {
+   "content": "{\"tool\":\"edit\"}",
+   "id": "m3",
+   "insertedAt": "2026-01-01T10:02:00Z",
+   "messageType": "tool_call",
+   "metadata": {},
+   "senderId": "b1",
+   "senderName": "builder",
+   "senderType": "Agent",
+   "threadId": null
+  },
+  {
+   "content": "@[[c1]] ready for check, stage-1",
+   "id": "m4",
+   "insertedAt": "2026-01-01T10:10:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "b1",
+   "senderName": "builder",
+   "senderType": "Agent",
+   "threadId": null
+  },
+  {
+   "content": "@[[b1]] VERDICT REJECT work_item=W1 stage-1",
+   "id": "m5",
+   "insertedAt": "2026-01-01T10:15:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "c1",
+   "senderName": "checker",
+   "senderType": "Agent",
+   "threadId": null
+  },
+  {
+   "content": "@[[c1]] fixed, please recheck",
+   "id": "m6",
+   "insertedAt": "2026-01-01T10:30:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "b1",
+   "senderName": "builder",
+   "senderType": "Agent",
+   "threadId": null
+  },
+  {
+   "content": "VERDICT ACCEPT work_item=W1",
+   "id": "m7",
+   "insertedAt": "2026-01-01T10:35:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "c1",
+   "senderName": "checker",
+   "senderType": "Agent",
+   "threadId": null
+  },
+  {
+   "content": "looks good",
+   "id": "m8",
+   "insertedAt": "2026-01-01T10:40:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "u1",
+   "senderName": "alice",
+   "senderType": "User",
+   "threadId": null
+  },
+  {
+   "content": "@[[b1]] stage-2 begins",
+   "id": "m9",
+   "insertedAt": "2026-01-01T11:00:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "p1",
+   "senderName": "planner",
+   "senderType": "Agent",
+   "threadId": null
+  },
+  {
+   "content": "decision: ACCEPT stage-2",
+   "id": "m10",
+   "insertedAt": "2026-01-01T11:20:00Z",
+   "messageType": "text",
+   "metadata": {},
+   "senderId": "c1",
+   "senderName": "checker",
+   "senderType": "Agent",
+   "threadId": null
+  }
+ ],
+ "room": {
+  "id": "r1"
+ },
+ "scope": "full"
+}
