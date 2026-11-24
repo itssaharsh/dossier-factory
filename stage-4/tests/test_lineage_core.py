@@ -40,6 +40,11 @@ class LineageTest(unittest.TestCase):
 
     def test_canonical_equal_to_own_url_is_none(self):
         self.assertIsNone(self.lin("https://x.test/a", Canonical="https://x.test/a").canonical)
+        self.assertIsNone(self.lin("https://x.test/a", Canonical="https://WWW.X.test/a").canonical)  # normalised host
+        self.assertEqual(self.lin("https://x.test/a", Canonical="http://x.test/a").canonical, "http://x.test/a")  # scheme
+        self.assertEqual(self.lin("https://x.test/a", Canonical="https://x.test/b").canonical, "https://x.test/b")
+        self.assertIsNone(self.lin("https://x.test/a", Canonical="ftp://y.test/a").canonical)  # not http(s)
+        self.assertIsNone(self.lin("https://x.test/a", Canonical="not a url").canonical)
         self.assertEqual(self.lin("https://x.test/a", Canonical="https://y.test/a").canonical, "https://y.test/a")
 
     def test_lookalike(self):
@@ -303,12 +308,40 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(shared.remaining, 10)
         self.assertEqual(b.remaining, 10)
 
-    def test_settle_returns_the_difference(self):
+    def test_token_protocol(self):
         shared = SharedLedger(100)
         b = Budget(80, shared)
-        b.reserve(10)
-        b.settle(10, 0)
+        t = b.reserve(10, {"kind": "search"})
+        self.assertIsNotNone(t)
+        self.assertEqual((b.spent, shared.spent), (10, 10))
+        b.settle(t, 0)  # refused: costs nothing
         self.assertEqual((b.spent, shared.spent), (0, 0))
+        t = b.reserve(10)
+        b.settle(t, 10)  # answered or timed out: the full price stays
+        b.settle(t, 0)   # a token settles once
+        self.assertEqual((b.spent, shared.spent), (10, 10))
+        self.assertIsNone(Budget(80).reserve(81))
+
+    def test_subclass_hooks(self):
+        seen = []
+
+        class Durable(Budget):
+            def reserve(self, units, info=None):
+                t = super().reserve(units, info)
+                seen.append(("reserve", units, (info or {}).get("kind"), t is not None))
+                return t
+
+            def settle(self, token, billed):
+                seen.append(("settle", billed))
+                super().settle(token, billed)
+
+        from tests.test_research_engine import FakeRouter, build
+        r = build(FakeRouter(), budget=Durable(80))
+        reserves = [s for s in seen if s[0] == "reserve"]
+        settles = [s for s in seen if s[0] == "settle"]
+        self.assertEqual(len(reserves), len(settles))  # every reserved call is settled
+        self.assertTrue(all(s[2] in ("search", "extract", "research") for s in reserves))
+        self.assertEqual(sum(s[1] for s in settles), r.spent_units)
 
     def test_resume_after_restart(self):
         b = Budget(80, spent=75)

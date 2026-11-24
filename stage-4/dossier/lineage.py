@@ -56,6 +56,25 @@ def host_of(url: Any) -> Optional[str]:
     return normalise_domain(h) or h
 
 
+def _is_http_url(u: str) -> bool:
+    try:
+        p = urlsplit(u)
+    except ValueError:
+        return False
+    return p.scheme.lower() in ("http", "https") and bool(p.hostname)
+
+
+def same_url(a: str, b: str) -> bool:
+    """Two URLs are the same when scheme, normalised host and the rest are equal (RUL4-1)."""
+    try:
+        pa, pb = urlsplit(a.strip()), urlsplit(b.strip())
+    except ValueError:
+        return False
+    return (pa.scheme.lower() == pb.scheme.lower() and host_of(a) == host_of(b)
+            and (pa.port or None) == (pb.port or None)
+            and (pa.path, pa.query, pa.fragment) == (pb.path, pb.query, pb.fragment))
+
+
 # ---------------------------------------------------------------------------- lineage of a page
 
 
@@ -74,8 +93,8 @@ def page_lineage(url: str, headers: dict) -> PageLineage:
     reg = normalise_domain(headers.get("Registrant")) or host
     fpb = normalise_domain(headers.get("First-Published-By"))
     canon = (headers.get("Canonical") or "").strip() or None
-    if canon is not None and canon == url.strip():
-        canon = None
+    if canon is not None and (not _is_http_url(canon) or same_url(canon, url)):
+        canon = None  # not an http(s) URL, or the page's own URL
     k = (headers.get("Kind") or "").strip()
     stated = k if k in VALID_KINDS else None
     lookalike = stated == "own" and reg != host
