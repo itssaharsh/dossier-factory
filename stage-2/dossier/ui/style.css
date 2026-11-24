@@ -227,3 +227,19 @@ input[aria-invalid="true"] { border-color: var(--failed); }
 .alt-sources li { display: flex; flex-direction: column; gap: 2px; }
 .alt-sources q { color: var(--text); }
 .time .raw { white-space: nowrap; }
+
+/* evidence and contested screens */
+.field-evidence .section-head { flex-wrap: wrap; gap: var(--s2); }
+.evidence-meta { display: inline-flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.evidence-field { display: flex; flex-direction: column; gap: var(--s3); }
+.candidate { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--s3) var(--s4); display: flex; flex-direction: column; gap: var(--s2); min-width: 0; box-shadow: var(--shadow); }
+.candidate-selected { border-color: var(--known); border-left-width: 4px; background: var(--known-bg); }
+.cand-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s3); flex-wrap: wrap; }
+.cand-value { margin: 0; font-size: var(--fs-lg); min-width: 0; }
+.contested-item { display: flex; flex-direction: column; gap: var(--s2); align-items: flex-start; padding: var(--s4); }
+.contested-item p { margin: 0; }
+.contested-head h2 { margin: 0; }
+.contested-item .alt-sources { list-style: none; margin: 0; padding: 0 0 0 var(--s3); display: flex; flex-direction: column; gap: var(--s2); width: 100%; }
+.contested-item .alt-sources .alt-sources { padding-left: var(--s3); }
+@media (max-width: 640px) { .cand-top { flex-direction: column; } }
+.contested-item .btn { white-space: normal; max-width: 100%; }
