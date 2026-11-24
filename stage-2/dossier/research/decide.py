@@ -7,6 +7,7 @@ from typing import Any, Iterable, Optional
 from urllib.parse import urlsplit
 
 from . import support
+from .. import selection
 from .support import FIELDS
 
 MAX_EXCERPT = 500
@@ -25,6 +26,7 @@ class Candidate:
     kind: str = ""  # page kind from header (own, filing, news, aggregator) or ""
     when: str = ""  # Effective / Published header, for recency
     own: bool = False
+    published_at: Optional[str] = None
     names_domain: bool = False
     verified: bool = True  # the excerpt is inside a page text this build was served
 
@@ -34,6 +36,17 @@ def host_of(url: str) -> str:
         return (urlsplit(url).hostname or "").lower()
     except ValueError:
         return ""
+
+
+VALID_KINDS = ("own", "filing", "news", "aggregator")
+
+
+def kind_of(headers: dict, url: str, domain: str) -> str:
+    """Stage 2 "Page kind": the Kind header when valid, else own for the company's host, else aggregator."""
+    k = (headers.get("Kind") or "").strip()
+    if k in VALID_KINDS:
+        return k
+    return "own" if host_of(url) == domain else "aggregator"
 
 
 def is_own_site(url: str, domain: str) -> bool:
@@ -102,13 +115,14 @@ class Evidence:
             v, ex = found
             if only is not None and not same_value(only[f], v):
                 continue
-            key = (f, repr(v), url, ex)
+            key = (f, repr(v), url)  # a candidate is one value from one page, once
             if key in self._seen:
                 continue
             self._seen.add(key)
             self.cands.append(Candidate(
                 field=f, value=v, url=url, excerpt=ex, provider=provider, source=source,
-                kind=info.get("Kind", "").lower(),
+                kind=kind_of(info, url, self.domain),
+                published_at=selection.normalise_time(info.get("Published")),
                 when=info.get("Effective") or info.get("Published") or "",
                 own=is_own_site(url, self.domain),
                 names_domain=url in self.domain_pages or bool(support.occurrences(ex, self.domain)),
@@ -124,57 +138,23 @@ class Evidence:
     def own_resolved(self) -> set[str]:
         return {c.field for c in self.cands if c.own}
 
-    def decide(self) -> dict[str, dict[str, Any]]:
-        out: dict[str, dict[str, Any]] = {}
-        for f in FIELDS:
-            out[f] = self._decide_field(f)
-        return out
-
-    def _authority(self, c: Candidate) -> float:
-        if not c.verified:
-            return 1.2  # a research excerpt that is not in any page text we were served
-        if c.own:
-            a = 4.0
-        elif c.kind == "own":
-            a = 3.5
-        elif c.kind == "filing":
-            a = 3.0
-        elif c.kind == "news":
-            a = 2.0
-        elif c.kind == "aggregator":
-            a = 1.0
-        else:
-            a = 1.5  # unknown page kind
-        if not c.own and c.names_domain:
-            a += 0.5
-        return a
-
-    def _decide_field(self, f: str) -> dict[str, Any]:
-        groups: dict[str, list[Candidate]] = {}
+    def candidates(self, f: str) -> list[dict]:
+        out = []
         for c in self.cands:
             if c.field == f:
-                groups.setdefault(repr(c.value), []).append(c)
-        if not groups:
-            return {"value": None, "citations": []}
+                out.append({"value": c.value, "url": c.url, "excerpt": c.excerpt, "provider": c.provider,
+                            "kind": c.kind, "published_at": c.published_at})
+        return out
 
-        def score(cs: list[Candidate]):
-            auth = max(self._authority(c) for c in cs)
-            when = max((c.when for c in cs), default="")
-            urls = len({c.url for c in cs})
-            return (auth, when, urls)
-
-        best = max(groups.values(), key=score)
-        best = sorted(best, key=lambda c: (-self._authority(c), c.url, c.excerpt))
-        cites: list[dict[str, str]] = []
-        seen_urls: set[str] = set()
-        for c in best:
-            if c.url in seen_urls:
-                continue
-            seen_urls.add(c.url)
-            cites.append({"url": c.url, "excerpt": c.excerpt, "provider": c.provider})
-            if len(cites) >= MAX_CITATIONS:
-                break
-        return {"value": best[0].value, "citations": cites}
+    def decide(self) -> dict[str, dict[str, Any]]:
+        """Per field: the selected value, its citations and every candidate (stage 2 selection rule)."""
+        out: dict[str, dict[str, Any]] = {}
+        for f in FIELDS:
+            sel = selection.select_field(self.candidates(f))
+            cands = [{k: v for k, v in c.items() if k not in ("selected", "retrieved_at")}
+                     for c in sel["candidates"]]
+            out[f] = {"value": sel["value"], "citations": sel["citations"], "candidates": cands}
+        return out
 
 
 def same_value(claim: Any, value: Any) -> bool:

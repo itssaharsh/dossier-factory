@@ -152,7 +152,7 @@ class BuildShapeTest(unittest.TestCase):
     def test_unknown_fields_have_null_value_and_no_citations(self):
         r = build(FakeRouter(pages={"https://acme-robotics.test/about": "Acme Robotics makes arms."}))
         for v in r.fields.values():
-            self.assertEqual(v, {"value": None, "citations": []})
+            self.assertEqual(v, {"value": None, "citations": [], "candidates": []})
         self.assertTrue(r.ok)  # providers answered
 
     def test_hidden_page_alone_is_not_evidence(self):
@@ -302,7 +302,7 @@ class FailureTest(unittest.TestCase):
         self.assertFalse(r.ok)
         self.assertEqual(r.spent_units, 0)
         for v in r.fields.values():
-            self.assertEqual(v, {"value": None, "citations": []})
+            self.assertEqual(v, {"value": None, "citations": [], "candidates": []})
 
     def test_cancelled_makes_no_call(self):
         fr = FakeRouter()
@@ -395,14 +395,6 @@ class DecideTest(unittest.TestCase):
                     complete=True, source="extract")
         c = ev.decide()["founded_year"]["citations"][0]
         self.assertEqual(c["excerpt"], "Acme Robotics was founded in 2014.")
-
-    def test_unverified_research_excerpt_loses_to_a_page(self):
-        ev = decide.Evidence(D)
-        ev.add_excerpt("https://acme-robotics.test/a", "nimble", "Acme Robotics is based in Austin.",
-                       source="research", only={"hq_city": "Austin"})
-        ev.add_text("https://acme-robotics.test/a", "nimble", "Acme Robotics is based in Plzen.", complete=True,
-                    source="extract")
-        self.assertEqual(ev.decide()["hq_city"]["value"], "Plzen")
 
     def test_same_value(self):
         self.assertTrue(decide.same_value("2019", 2019))

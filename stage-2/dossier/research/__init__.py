@@ -21,9 +21,10 @@ FIELD_NAMES = (
 class BuildResult:
     ok: bool = False  # False = no provider call succeeded
     spent_units: int = 0
-    # {name: {"value": ..|None, "citations": [{url, excerpt, provider}]}}
+    # {name: {"value": ..|None, "citations": [{url, excerpt, provider}],
+    #         "candidates": [{value, url, excerpt, provider, kind, published_at}]}}  (selected first)
     fields: dict[str, dict[str, Any]] = field(
-        default_factory=lambda: {n: {"value": None, "citations": []} for n in FIELD_NAMES}
+        default_factory=lambda: {n: {"value": None, "citations": [], "candidates": []} for n in FIELD_NAMES}
     )
     # raw call records: provider, kind, query/urls, depth, units, status, raw response text, timestamps
     calls: list[dict[str, Any]] = field(default_factory=list)
