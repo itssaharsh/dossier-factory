@@ -108,7 +108,7 @@ class TestStage1Import(Base):
         self.assertEqual(ceo["value"], "Dana Ruiz")
         self.assertEqual([c["value"] for c in ceo["candidates"]], ["Dana Ruiz", "Sam Ortiz"])
         self.assertEqual(ceo["candidates"][0]["retrieved_at"], "2026-03-01T09:00:00+00:00")
-        self.assertEqual(ceo["candidates"][0]["kind"], "own")
+        self.assertIsNone(ceo["candidates"][0]["kind"])  # RUL2-8: null unless the export records it
         self.assertEqual(d["fields"]["founded_year"]["value"], 2014)
         self.assertEqual(d["fields"]["founded_year"]["status"], "known")
         s, d2 = self.req("GET", "/dossiers/none.test", token=token)
