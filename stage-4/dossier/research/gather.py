@@ -221,7 +221,8 @@ class Gatherer:
         while True:
             if not self.can_start(units, provider=provider):
                 return None
-            if not self.ledger.reserve(units):  # reserved BEFORE the call; a cap never exceeded
+            token = self.ledger.reserve(units, {"provider": provider, "kind": kind, "units": units, **info})
+            if token is None:  # reserved BEFORE the call; a cap never exceeded
                 return None
             wait = max(1.0, min(timeout, self.left() - 2.0))
             rec: dict[str, Any] = {"provider": provider, "kind": kind, **info, "units": units,
@@ -238,6 +239,7 @@ class Gatherer:
             rec["finished_at"] = now_iso()
             self.tl.status = 200 if err is None else None
             if err is None:
+                self.ledger.settle(token, units)
                 rec["status"] = 200
                 rec["response"] = _dump(raw_of(result))
                 with self.lock:
@@ -248,7 +250,7 @@ class Gatherer:
                 return result
             status = self._refused(err)
             if status is not None:
-                self.ledger.refund(units)
+                self.ledger.settle(token, 0)
                 rec["units"] = 0
                 rec["status"] = status if status > 0 else "not_sent"
             else:
