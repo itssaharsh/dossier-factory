@@ -28,7 +28,12 @@ STATEMENT = {
     "founded_year": ["founded", "founding", "established", "incorporated"],
     "headcount_range": ["employs", "employees", "staff", "people", "headcount", "workforce"],
     "funding_total": ["raised", "funding", "invested", "investment"],
+    "cfo": ["chief financial officer", "CFO"],
+    "coo": ["chief operating officer", "COO"],
+    "cto": ["chief technology officer", "CTO"],
 }
+PERSON_FIELDS = ("ceo", "cfo", "coo", "cto")
+TITLES = ("cfo", "coo", "cto")
 NEGATING = ["in talks to", "plans to", "planning to", "wants to", "expects to", "hopes to",
             "aims to", "seeking", "could", "would", "might", "reportedly", "rumoured", "former",
             "formerly", "will become", "not"]
@@ -349,10 +354,10 @@ def hq_values(s: str) -> set:
     return out
 
 
-def ceo_values(s: str, domain: str) -> set:
+def ceo_values(s: str, domain: str, field: str = "ceo") -> set:
     chars = list(s)
     spans = find_phrase(s, company_name(domain))
-    for ph in STATEMENT["ceo"]:
+    for ph in STATEMENT[field]:
         spans += find_phrase(s, ph)
     for (a, b) in spans:
         for k in range(a, b):
@@ -413,7 +418,7 @@ def values(excerpt: str, field: str, domain: str):
     phrases = []
     for ph in STATEMENT[field]:
         for (a, b) in find_phrase(view, ph):
-            if field == "ceo" and any(mask[a:b]):
+            if field in PERSON_FIELDS and any(mask[a:b]):
                 continue
             phrases.append((a, b))
     if not phrases:
@@ -425,8 +430,8 @@ def values(excerpt: str, field: str, domain: str):
         return legal_values(view, domain)
     if field == "hq_city":
         return hq_values(view)
-    if field == "ceo":
-        return ceo_values(view, domain)
+    if field in PERSON_FIELDS:
+        return ceo_values(view, domain, field)
     if field == "founded_year":
         return year_values(view)
     if field == "headcount_range":

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Stage-2 acceptance probes. One command runs them all (from the repository root):
-#   stage-2/acceptance/run_probes.sh                 every probe: carried-over stage-1 probes with
-#                                                    stage-2 rules, stage-2 API, upgrade, browser (UI)
-#   stage-2/acceptance/run_probes.sh -k U_           only browser probes (-k/--skip match probe ids)
+# Stage-3 acceptance probes. One command runs them all (from the repository root):
+#   stage-3/acceptance/run_probes.sh                 every probe: carried-over stage-1 probes with
+#                                                    stage-3 rules, stage-3 API, upgrades from frozen stage-1 and stage-2, restart drills, browser (UI)
+#   stage-3/acceptance/run_probes.sh -k U_           only browser probes (-k/--skip match probe ids)
 # Needs docker and a Python with playwright (default /work/probe-venv/bin/python; override with
-# PROBE_PYTHON). Builds the kit mock web (MOCK_WEB_DIR), the service from stage-2/ and, for the
-# upgrade probe, the frozen stage-1/ service. Exit 0 = every non-advisory probe passed.
+# PROBE_PYTHON). Builds the kit mock web (MOCK_WEB_DIR), the service from stage-3/ and, for the
+# upgrade probes, the frozen stage-1/ and stage-2/ services. Exit 0 = every non-advisory probe passed.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PY="${PROBE_PYTHON:-/work/probe-venv/bin/python}"
