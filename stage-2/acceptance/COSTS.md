@@ -1,4 +1,6 @@
-# Stage 1 cost model (from §3 rule 2, §9 Providers and cost, §build rules)
+# Stage 2 cost model (stage-1 model plus Web access, Rate limits, Candidates)
+
+(Stage 1 text below is unchanged except where the Stage 2 section overrides it.)
 
 Unit = one metered provider-call charge. Hard cap: **80 units per build** (one `POST /dossiers`
 or `POST /dossiers/{domain}/refresh`). A build must stop making calls *before* spend would
@@ -18,7 +20,7 @@ exceed 80, then complete with what it has. Budget is per build, not per dossier 
 | nimble research run | 25 at start; poll/collect free |
 
 WebRouter `search_depth` = lite|fast|deep. Search returns <=10 results whatever is asked.
-Nimble extract must NOT set `render` (mock: render costs 3/URL, a spec violation).
+Stage 1 forbade `render`; Stage 2 allows it at 3/URL (see below).
 
 ## Accounting rules
 - Refused with an error status (500/429 etc.): **0 units**. Retrying costs nothing when refused.
@@ -30,8 +32,7 @@ Nimble extract must NOT set `render` (mock: render costs 3/URL, a spec violation
 - Research run: 25 when started; checking/collecting free. Do not start a second run.
 - Pre-flight: before every call compute `spent + price(call) <= 80`; if not, stop calling.
   Count a call's price as spent the moment it is sent (timeouts are charged).
-- Kernel/Browserbase are not in the stage-1 §9 table (mock charges: BB open 2, page 1, agent
-  run 4; Kernel page 1). Treat as out of budget: do not use.
+- Kernel/Browserbase: see Stage 2 section.
 
 ## Cheapest-evidence ladder (unit per unit of evidence)
 1. nimble lite search = 1 (snippet only, first 300 chars) - cheapest discovery; query with the
@@ -55,3 +56,56 @@ spend per correct field on the fixed workload (lower is better at equal correctn
 Correctness first: never skip evidence that costs <=1 unit/URL at the price of a wrong or
 unsupported field. Findings go to the builder concerned; quality-gate rejects on a spend rise at
 equal-or-lower correctness.
+
+# Stage 2 additions
+Every build still <= 80 units (§9 cap unchanged).
+
+## New prices (Web access)
+| Call | Units |
+|---|---|
+| nimble extract with `provider_options={"render": True}` | 3 per URL requested (also if no page returned) |
+| kernel open session | 0 |
+| browserbase open session | 2 |
+| each page served to a session (kernel or browserbase) | 1 |
+| browserbase browse run | 4 |
+Failed open, failed page load, release a session: 0. Max 4 open sessions per provider; the 5th
+open is answered 429 (0 units). A session with no client for 60 s is closed. Close sessions you
+open (release is free) so the 4-slot cap never blocks later builds.
+
+## Render policy (the cost lever)
+- Plain nimble extract = 1/URL serves `static_text` (what the page says before scripts run).
+  Rendered extract = 3/URL serves what the browser shows. Neither is "better": use render
+  ONLY for a page whose plain text lacks the field value and where the page is the company's own
+  (or names its exact domain). Never render-by-default; tripling cost of every URL is a
+  regression at equal correctness.
+- Kernel/Browserbase are never cheaper than nimble render for one page (BB 2+1 = 3, kernel 1 but
+  needs a CDP client). Do not use browserbase browse (4) unless a page needs a disclosure click
+  (spec says the graded corpus has none; the README says nimble render suffices for all graded text).
+- A rendered extract of a URL whose plain text already supported the value is pure waste (+2).
+
+## 429 and retry accounting
+- 429 costs 0. Retrying costs 0 units but costs time.
+- Same call (provider, op, args) within 1 s of a 429 is answered 429 again, so wait >= 1 s before
+  retrying the same call (retrying sooner burns one of the <=3 consecutive 429s for nothing).
+  After 3 consecutive 429s the next attempt is answered normally.
+- Time spent waiting after a 429 does not count toward the 10 s bound (stage-1 §8).
+- Do not change the call's arguments to dodge a 429 (a different call is a different charge).
+- A fault on search/extract does not change the cost of the eventual successful call.
+- Timeouts (delay fault): charged in full whether or not answered; don't resend a call that
+  timed out unless the budget still covers it (spent + price <= 80).
+
+## Candidates (§Candidates)
+- A candidate = one value supported by one page excerpt; all supporting pages count.
+- The evidence now also includes the page each research claim cites, even if the citation does
+  not support the claim. Reading that page costs an extract (1/URL nimble) unless it was already
+  served by a search/extract in this build. Do not re-extract a URL already served.
+- A research claim not supported by its citation is not a candidate (still pay 25 for the run; so
+  start research only when the budget leaves room for the cited pages too).
+
+## Budget priority when 80 cannot cover everything
+Spend first on pages naming the company's exact domain / own site (spec ranks these highest),
+then pages that disambiguate contested same-name companies; last on aggregators.
+
+## Stage 2 metric
+spend per correct KNOWN field (known & value allowed & citations verified), same 80 cap, now with
+429 weather on for a second fixed pass (--weather) and render/contested pages in the workload.

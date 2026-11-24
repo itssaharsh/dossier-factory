@@ -99,9 +99,12 @@ def measure(args):
                  {"email": FIXTURE["users"][0]["email"], "password": FIXTURE["users"][0]["password"]})
     tok = lg["token"]
     rows, tot = [], dict(spend=0, produced=0, correct=0, bad_cite=0, cap_breaches=0, builds=0,
-                         uncited_units=0, spent_units_mismatch=0, failed_builds=0)
+                         uncited_units=0, spent_units_mismatch=0, failed_builds=0,
+                         render_units=0, refused_429=0, known_correct=0, browser_units=0)
     for d in domains:
         mock.reset(0)
+        if args.weather:
+            http("POST", args.mock.rstrip("/") + "/_mock/weather", {"on": True}, mock.h)
         secs, st, doc = build_and_wait(args.service, tok, d)
         calls = mock.log()
         spend = spend_of(calls)
@@ -132,15 +135,21 @@ def measure(args):
             x["n"] += 1; x["units"] += c.get("cost", 0); x["refused"] += c.get("status", 200) >= 400
             if c.get("cost", 0) and not any(ct in norm(s.get("text", "")) for ct in cited for s in (c.get("served") or [])):
                 uncited += c["cost"]
+        render_units = sum(c.get("cost", 0) for c in calls if c.get("provider") == "nimble" and c.get("method") == "extract" and c.get("cost", 0) > len(c.get("urls") or []))
+        browser_units = sum(c.get("cost", 0) for c in calls if c.get("provider") in ("kernel", "browserbase"))
+        n429 = sum(1 for c in calls if c.get("status") == 429)
+        known_ok = sum(1 for v in per.values() if v == "ok")
         mism = isinstance(doc, dict) and doc.get("spent_units") != spend
         rows.append(dict(domain=d, state=st, secs=round(secs, 2), spend=spend, spent_units=(doc or {}).get("spent_units"),
                          budget_share=round(spend / CAP, 3), produced=prod, correct=corr, bad_citations=badc,
-                         uncited_units=uncited, fields=per, calls=by))
+                         uncited_units=uncited, render_units=render_units, browser_units=browser_units, refused_429=n429, fields=per, calls=by))
         tot["spend"] += spend; tot["produced"] += prod; tot["correct"] += corr; tot["bad_cite"] += badc
         tot["cap_breaches"] += spend > CAP; tot["builds"] += 1; tot["uncited_units"] += uncited
+        tot["render_units"] += render_units; tot["browser_units"] += browser_units; tot["refused_429"] += n429; tot["known_correct"] += known_ok
         tot["spent_units_mismatch"] += bool(mism); tot["failed_builds"] += st != "ready"
         print(f"{d}: {st} {secs:.1f}s spend={spend}/{CAP} produced={prod} correct={corr} uncited_units={uncited}", file=sys.stderr)
     tot["spend_per_correct"] = round(tot["spend"] / tot["correct"], 3) if tot["correct"] else None
+    tot["spend_per_known_correct"] = round(tot["spend"] / tot["known_correct"], 3) if tot["known_correct"] else None
     tot["avg_budget_share"] = round(tot["spend"] / (CAP * tot["builds"]), 3) if tot["builds"] else None
     tot["oracle"] = "probes/expected.py (spec-analyst) + citation substring check"
     return dict(service=rows, total=tot)
@@ -192,7 +201,7 @@ def main():
     ap.add_argument("--admin-token", default=os.environ.get("MOCK_ADMIN_TOKEN", ""))
     ap.add_argument("--corpus", required=True)
     ap.add_argument("--domains", type=int, default=0); ap.add_argument("--baseline", action="store_true")
-    ap.add_argument("--out")
+    ap.add_argument("--out"); ap.add_argument("--weather", action="store_true", help="turn mock weather (429s) on for each build")
     a = ap.parse_args()
     rep = {}
     if a.baseline:
