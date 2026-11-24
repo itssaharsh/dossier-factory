@@ -28,8 +28,7 @@ def derive_candidates(domain: str, raw_pages: Iterable[dict]) -> dict[str, list[
     # prefer the fullest text of each page (extract / fast over lite snippets), keeping its provider
     by_url: dict[str, list[dict]] = {}
     for p in pages:
-        if p.get("partial"):
-            continue  # research excerpts are not page texts
+        # research citation snippets are served text too (RUL2-8): a `partial` entry is one
         by_url.setdefault(p["url"], []).append(p)
     out: dict[str, list[dict]] = {f: [] for f in FIELDS}
     for url, versions in by_url.items():

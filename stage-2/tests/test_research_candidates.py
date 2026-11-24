@@ -90,14 +90,23 @@ class CandidateTest(unittest.TestCase):
         self.assertEqual(f["candidates"][0]["kind"], "own")
         self.assertEqual(len(f["citations"]), 1)
 
+    def test_www_host_is_own_but_a_subdomain_is_not(self):
+        e = self.ev({
+            "https://www.acme-robotics.test/a": "Acme Robotics was founded in 2014.",
+            "https://WWW.Acme-Robotics.test./b": "Acme Robotics was founded in 2015.",
+            "https://blog.acme-robotics.test/c": "Acme Robotics was founded in 2016.",
+            "https://www.www.acme-robotics.test/d": "Acme Robotics was founded in 2017."})
+        by = {c["value"]: c["kind"] for c in e.decide()["founded_year"]["candidates"]}
+        self.assertEqual(by, {2014: "own", 2015: "own", 2016: "aggregator", 2017: "aggregator"})
+
     def test_default_kind_and_bad_headers(self):
         e = self.ev({
             "https://acme-robotics.test/a": "Acme Robotics was founded in 2014.",
-            "https://www.acme-robotics.test/b": "Kind: weird\nPublished: 2026-01-01\n\nAcme Robotics was founded in 2015.",
+            "https://blog.acme-robotics.test/b": "Kind: weird\nPublished: 2026-01-01\n\nAcme Robotics was founded in 2015.",
             "https://other.test/c": "Kind: filing\nPublished: not a time\n\nAcme Robotics was founded in 2016."})
         by = {c["value"]: c for c in e.decide()["founded_year"]["candidates"]}
         self.assertEqual(by[2014]["kind"], "own")          # no Kind line, host is the company's domain
-        self.assertEqual(by[2015]["kind"], "aggregator")   # unlisted value; host www.acme-robotics.test is not the domain
+        self.assertEqual(by[2015]["kind"], "aggregator")   # unlisted value; host blog.acme-robotics.test is not the domain
         self.assertIsNone(by[2015]["published_at"])        # not RFC 3339
         self.assertEqual(by[2016]["kind"], "filing")
         self.assertIsNone(by[2016]["published_at"])
@@ -149,6 +158,10 @@ class MigrateTest(unittest.TestCase):
         self.assertIsNone(out["ceo"][0]["kind"])
         self.assertIsNone(out["ceo"][0]["published_at"])
         self.assertEqual(out["legal_name"], [])
+        # the research citation snippet (partial) is served text: its page gets a candidate
+        out2 = migrate.derive_candidates(D, [{"url": "https://reg.test/e", "provider": "nimble", "title": "",
+                                             "text": "Acme Robotics was incorporated in 2008.", "partial": True}])
+        self.assertEqual([(c["value"], c["url"]) for c in out2["founded_year"]], [(2008, "https://reg.test/e")])
         sel = selection.select_field(out["ceo"], "2026-03-01T09:00:00+00:00")
         self.assertEqual((sel["status"], sel["value"]), ("known", "Sam Ortiz"))
 

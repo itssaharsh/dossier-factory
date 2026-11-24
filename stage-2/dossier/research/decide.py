@@ -37,12 +37,23 @@ def is_own_site(url: str, domain: str) -> bool:
     return h == domain or h.endswith("." + domain)
 
 
+def normalised_host(url: str) -> str:
+    """The URL's host normalised as a domain (RUL2-2): lowercase, one trailing '.' and one leading 'www.' dropped."""
+    h = host_of(url)
+    if h.endswith("."):
+        h = h[:-1]
+    if h.startswith("www."):
+        h = h[4:]
+    return h
+
+
 def kind_of(headers: dict, url: str, domain: str) -> str:
-    """Page kind: the Kind header when valid, else own for the company's host, else aggregator."""
+    """Page kind: the Kind header when valid, else own when the normalised host is the company's domain
+    (a subdomain such as blog.<domain> is not), else aggregator."""
     k = (headers.get("Kind") or "").strip()
     if k in VALID_KINDS:
         return k
-    return "own" if host_of(url) == domain else "aggregator"
+    return "own" if normalised_host(url) == domain else "aggregator"
 
 
 def has_js_marker(text: str) -> bool:
