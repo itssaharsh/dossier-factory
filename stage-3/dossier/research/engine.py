@@ -18,6 +18,7 @@ FIELD_QUERY_WORDS = {
     "founded_year": "founded established incorporated",
     "headcount_range": "employees headcount staff",
     "funding_total": "raised funding investment",
+    "executives": "chief financial officer CFO chief operating officer COO chief technology officer CTO",
 }
 
 
@@ -107,7 +108,7 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
             _ingest(ev, pool, served, g.live)
 
     # 3. cheap searches naming the company and one field's phrases: they surface the remaining pages
-    todo = list(FIELDS)  # every candidate of every field counts, so every field's phrases are searched
+    todo = list(FIELD_QUERY_WORDS)  # every candidate of every field counts, so every field's phrases are searched
     todo = todo[:max(0, g.remaining_units() - RESERVE_RESEARCH)]
     if todo:
         queries = [f"{name} {FIELD_QUERY_WORDS[f]}" for f in todo]
@@ -136,7 +137,16 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
         _ingest(ev, pool, g.extract(todo_urls), g.live)
 
     # 6. browser text: pages whose text says a browser fills part of it in are read rendered
-    marked = [u for u in ev.versions if not ev.is_rendered(u) and decide.has_js_marker(ev.best_text(u))]
+    def can_yield(u: str) -> bool:
+        """Only a page that can yield a candidate for this company is worth a render (cost finding C2-1):
+        its own site, or a page whose text names the exact domain or the company."""
+        if is_own_site(u, domain):
+            return True
+        t = ev.best_text(u)
+        return bool(support.occurrences(t, domain) or support.occurrences(t, support.company_name(domain)))
+
+    marked = [u for u in ev.versions
+              if not ev.is_rendered(u) and decide.has_js_marker(ev.best_text(u)) and can_yield(u)]
     marked.sort(key=lambda u: (0 if is_own_site(u, domain) else 1, u))
     if RENDER_UNMARKED_OWN:
         marked += [u for u in sorted(ev.versions) if is_own_site(u, domain) and u not in marked
