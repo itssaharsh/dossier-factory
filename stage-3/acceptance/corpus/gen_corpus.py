@@ -148,3 +148,49 @@ company("probe-theta.test", [
           "2026-03-01T00:00:00Z"),
     page2("https://probe-theta.test.evil.test/x", "Probe Theta Ltd is the registered company.", "Own", None),
 ])
+
+
+# ---------------------------------------------------------------- stage 3: history, true_from, versions
+def page3(url, text, epochs, effective=None, published=None, kind="own", title=None):
+    p = page(url, text, epochs=epochs, kind=kind, title=title)
+    p["true_from"] = effective
+    p["published_at"] = published
+    return p
+
+
+I = "https://probe-iota.test"
+company("probe-iota.test", [
+    # legal_name: AS (2018-01-01) -> ASA same date = correction at epoch 1
+    page3(I + "/legal", "Probe Iota AS is the legal name of the company.", (0,), "2018-01-01"),
+    page3(I + "/legal", "Probe Iota ASA is the legal name of the company.", (1, 2, 3), "2018-01-01"),
+    # hq_city: Oslo 2020 -> Bergen 2026-02-01 (change) -> same -> Stavanger 2019-06-01 (correction)
+    page3(I + "/about", "Probe Iota is headquartered in Oslo.", (0,), "2020-01-01"),
+    page3(I + "/about", "Probe Iota is headquartered in Bergen.", (1, 2), "2026-02-01"),
+    page3(I + "/about", "Probe Iota is headquartered in Stavanger.", (3,), "2019-06-01"),
+    # ceo: published crossing UTC midnight -> 2025-12-31; same value new Effective (nothing);
+    # gone at epoch 2 (change to null); back at epoch 3 (change)
+    page3(I + "/ceo", "Probe Iota CEO: Ana Berg.", (0,), None, "2026-01-01T01:00:00+02:00"),
+    page3(I + "/ceo", "Probe Iota CEO: Ana Berg.", (1,), "2025-11-01"),
+    page3(I + "/ceo", "Probe Iota CEO: Ana Berg.", (3,), "2025-11-01"),
+    # founded_year: invalid Effective falls back to Published
+    page3(I + "/history", "Probe Iota was founded in 2001.", (0, 1, 2, 3), "2026-02-30", "2025-03-03T10:00:00Z"),
+    # funding: none, then $5M (change after initial-unknown), then $4M with no dates (change, null)
+    page3(I + "/funding", "Probe Iota has raised $5M.", (1,), "2026-01-15"),
+    page3(I + "/funding", "Probe Iota has raised $4M.", (2, 3), None, None),
+    # executives
+    page3(I + "/team", "Probe Iota CFO: Ina Holm.", (0,), "2024-01-01"),
+    page3(I + "/team", "Probe Iota CFO: Ina Holm.\nProbe Iota CTO: Ola Lie.", (1,), "2024-01-01"),
+    page3(I + "/team", "Probe Iota CFO: Ina Dahl.\nProbe Iota CTO: Ola Lie.", (2,), "2023-06-01"),
+    page3(I + "/team", "Probe Iota CFO: Ina Holm.\nProbe Iota CTO: Ola Lie.", (3,), "2022-01-01"),
+    page3(I + "/ops", "Probe Iota COO: Siv Rud.", (3,), "2026-03-01"),
+])
+
+K = "https://probe-kappa.test"
+company("probe-kappa.test", [
+    page3(K + "/hq", "Probe Kappa is headquartered in Oslo.", (0,), "2020-01-01"),
+    page3(K + "/hq", "Probe Kappa is headquartered in Bergen.", (1,), "2024-01-01"),
+    page3(K + "/hq", "Probe Kappa is headquartered in Trondheim.", (2,), "2022-01-01"),
+    page3(K + "/hq", "Probe Kappa moved its archive to a new building.", (3,), "2023-01-01"),
+    page3(K + "/hq", "Probe Kappa is headquartered in Lyon.", (4,), None, None),
+    page3(K + "/team", "Probe Kappa CEO: Rolf Aas.", (0, 1, 2, 3, 4), "2019-01-01"),
+])

@@ -1,0 +1,123 @@
+{
+ "domain": "probe-kappa.test",
+ "names": [
+  "Probe Kappa"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-kappa.test/hq",
+   "kind": "own",
+   "epochs": [
+    0
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2020-01-01",
+   "title": "probe-kappa.test",
+   "text": "Probe Kappa is headquartered in Oslo.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-kappa.test"
+   }
+  },
+  {
+   "url": "https://probe-kappa.test/hq",
+   "kind": "own",
+   "epochs": [
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2024-01-01",
+   "title": "probe-kappa.test",
+   "text": "Probe Kappa is headquartered in Bergen.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-kappa.test"
+   }
+  },
+  {
+   "url": "https://probe-kappa.test/hq",
+   "kind": "own",
+   "epochs": [
+    2
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2022-01-01",
+   "title": "probe-kappa.test",
+   "text": "Probe Kappa is headquartered in Trondheim.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-kappa.test"
+   }
+  },
+  {
+   "url": "https://probe-kappa.test/hq",
+   "kind": "own",
+   "epochs": [
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2023-01-01",
+   "title": "probe-kappa.test",
+   "text": "Probe Kappa moved its archive to a new building.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-kappa.test"
+   }
+  },
+  {
+   "url": "https://probe-kappa.test/hq",
+   "kind": "own",
+   "epochs": [
+    4
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "probe-kappa.test",
+   "text": "Probe Kappa is headquartered in Lyon.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-kappa.test"
+   }
+  },
+  {
+   "url": "https://probe-kappa.test/team",
+   "kind": "own",
+   "epochs": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2019-01-01",
+   "title": "probe-kappa.test",
+   "text": "Probe Kappa CEO: Rolf Aas.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-kappa.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}
