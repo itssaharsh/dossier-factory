@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import auth, idem, ui
+from . import auth, batches, idem, ui
 from . import clock as clk
 from . import errors
 from . import temporal
@@ -175,6 +175,10 @@ class Service:
             route = {"GET": self.list_dossiers, "POST": self.create_dossier}
         elif path == "/changes":
             route = {"GET": self.changes}
+        elif path == "/batches":
+            route = {"POST": self.create_batch}
+        elif len(segs) == 2 and segs[0] == "batches":
+            route = {"GET": self.get_batch}
         elif len(segs) == 2 and segs[0] == "dossiers":
             route = {"GET": self.get_dossier}
         elif len(segs) == 3 and segs[0] == "dossiers" and segs[2] == "history":
@@ -389,6 +393,72 @@ class Service:
             if launch:
                 self.builds.launch(domain, launch)
         return status, resp
+
+    def _new_dossier(self, st, domain: str, at: str) -> tuple[dict, list]:
+        did, n = self.store.next_id("dossier", "d_", {d["dossier_id"] for d in st["dossiers"].values()})
+        dossier = {"dossier_id": did, "domain": domain, "created_at": at,
+                   "outcome": None, "fields": empty_fields(), "researched_at": None,
+                   "spent_units": 0, "builds": [], "building": None,
+                   "history": {n_: [] for n_ in ALL_FIELDS}, "learned": {}}
+        return dossier, [(("seq", "dossier"), n)]
+
+    def create_batch(self, ctx):
+        uid = self.authenticate(ctx)
+        key_raw = ctx["headers"].get("Idempotency-Key")
+        if not key_raw:
+            raise errors.missing_idem()
+        obj = parse_object(ctx["body"])
+        key = idem.header_key(key_raw)
+        canon = batches.canonical_body(obj)
+        rid = idem.record_id(uid, key, "POST", ctx["raw_path"])
+        with self.store.lock:
+            st = self.store.state
+            replay = idem.lookup(st, rid, canon)
+            if replay is not None:
+                return 200, replay
+            domains, budget = batches.validate(obj, normalise_domain)
+            at = clk.fmt(ctx["received"])
+            taken = set(st.get("batches") or {})
+            batch_id, n = self.store.next_id("batch", "bt_", taken)
+            batch = batches.new_batch(batch_id, uid, domains, budget, at)
+            ops = [(("seq", "batch"), n)]
+            launches = []
+            pending = {}  # dossiers created by this request, so the build manager can see them
+            for dom in domains:
+                if dom in st["dossiers"]:
+                    continue  # an existing dossier is not researched by the batch
+                dossier, dops = self._new_dossier(st, dom, at)
+                ops += dops
+                # ids must stay unique within this request
+                st["seq"]["dossier"] = dops[0][1]
+                bops, bid = self.builds.start(dom, at, dossier, batch_id=batch_id)
+                st["seq"]["build"] = bops[0][1]
+                pending[dom] = dossier
+                ops += [(("dossiers", dom), dossier)] + bops
+                batch["builds"][dom] = bid
+                launches.append((dom, bid))
+            ops.append((("batches", batch_id), batch))
+            # the 202 body: every new dossier is building, existing ones keep their state
+            view = {"batch_id": batch_id, "state": "running" if launches else "done",
+                    "budget_units": budget, "spent_units": 0,
+                    "dossiers": [{"domain": dom, "state": "building" if dom in pending
+                                  else Store.dossier_state(st["dossiers"][dom])} for dom in domains]}
+            ops.append((("idem", rid), idem.make_record(uid, key, "POST", ctx["raw_path"], canon, 202, view, at)))
+            self.store.commit(ops)
+            self.builds.open_batch(batch_id, budget)
+            for dom, bid in launches:
+                self.builds.launch(dom, bid)
+        return 202, view
+
+    def get_batch(self, ctx):
+        uid = self.authenticate(ctx)
+        bid = ctx["segs"][1]
+        with self.store.lock:
+            st = self.store.state
+            b = (st.get("batches") or {}).get(bid)
+            if b is None or b.get("user_id") != uid:
+                raise errors.not_found("no such batch")
+            return 200, json.loads(json.dumps(batches.view(st, b, Store.dossier_state)))
 
     def refresh(self, ctx):
         uid = self.authenticate(ctx)

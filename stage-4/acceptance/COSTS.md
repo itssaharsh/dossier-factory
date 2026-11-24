@@ -121,3 +121,62 @@ then pages that disambiguate contested same-name companies; last on aggregators.
 ## Stage 2 metric
 spend per correct KNOWN field (known & value allowed & citations verified), same 80 cap, now with
 429 weather on for a second fixed pass (--weather) and render/contested pages in the workload.
+
+# Stage 4 additions (batches, provider failure, restarts, origins, investors)
+Stage-1..3 prices and the 80-unit build cap stand. New accounting rules:
+
+## Batches (`POST /batches`)
+- One shared `budget_units` (1..100000); batch `spent_units` = sum of its builds' provider-call
+  costs and never exceeds `budget_units`. Each build <= 80, and also counted in its dossier's
+  `spent_units`. A domain that already has a dossier costs the batch 0 and is not researched.
+- Check `batch_spent + price(call) <= budget_units` before EVERY call of every build (shared
+  counter, atomic across concurrent builds). When the next call would exceed the budget, stop
+  all calls and finish builds with what they hold.
+- Spend priority when the budget cannot cover everyone: each build's first spend goes to the
+  domain search and the own-site / exact-domain pages (cheapest, highest-ranked evidence); the
+  25-unit research run and renders come after. Do not let one build starve the rest on
+  extras: cap per-build spend at min(80, budget/remaining builds) for non-essential calls.
+
+## Provider failure (§9: refused call = 0 units)
+- 5xx/429 answers cost 0: retry the same call a few times with a short wait (>=1 s after a 429);
+  a retry never costs units unless it is answered or times out.
+- A timeout (no answer) costs the full table price, retried or not: do not resend a timed-out
+  call unless spent + price still fits the cap/budget.
+- Every research run failed: still `ready`; nimble search/extract carry the evidence; do not
+  start a second research run after a failed one is refused (a refused run costs 0, so retrying
+  is free, but a *started* run is 25).
+- One provider fully down (nimble up): go through the other; tavily is 8x on lite search
+  (8/16/16) and 2/URL on extract: use tavily only for the calls nimble cannot answer.
+- Everything failing: `failed` within the time bound; spend stays whatever was billed (0).
+
+## Restarts
+- A build split by a restart is one build: calls before + after together <= 80 and the batch
+  never exceeds `budget_units`. Persist the running spend counter after every call
+  (before sending, as timeouts are billed) and reload it on restart; the restarted build must
+  not re-fetch URLs it already served (repeated URL = pure waste).
+- `spent_units` counts every billed unit before and after the stop (calls in flight may count
+  even if unbilled).
+
+## Origins / canonical (Lineage)
+- Origin of a page: First-Published-By domain (rule 1) else follow `Canonical` (rule 2, <=3
+  hops, then use the URL host) else lookalike -> company domain else registrant.
+- A build must obtain each original rule 2 needs. Cost: nimble extract = 1 per original URL
+  (render never needed for the origin; the original only supplies its own header lines).
+- Do NOT fetch an original when (a) rule 1 already gives the origin (First-Published-By set),
+  (b) the page yields no candidate (its origin is never reported), (c) the page is a lookalike
+  (rule 3), or (d) the URL was already served in this build. Fetch each distinct original once,
+  and only up to 3 hops. An original not served by any provider (extract failed/no page) is
+  charged 1 anyway: do not guess canonical URLs, only fetch URLs written in a Canonical line.
+
+## Investors (eighth field)
+- Candidates are investor names in sentences of pages already in the evidence; research claims
+  are never candidates. It needs no new provider operation: the phrases `investor(s)`,
+  `backed by`, ... are searched with the pages already read. Budget for AT MOST ONE extra lite
+  search (1 unit) naming the company plus `investors backed by funded`; prefer none when the
+  pages already read yield candidates.
+
+## Stage 4 metric (scored)
+Web-research spend per correct field on the fixed stage-4 workload: lower at equal correctness.
+measure.py counts seven fields (six + executives; investors once the oracle is shipped),
+reports repeated_url_units and uncited_units, and `--batch` checks batch spend vs budget and the
+per-build cap. Reference: stage 3 gate run 534 units / 12 builds, 7.42 per correct field.

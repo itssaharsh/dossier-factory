@@ -1,103 +1,83 @@
-# Stage 3 rulings
+# Stage 4 rulings
 
-RUL-1..RUL-7 (stage 1) and RUL2-1..RUL2-9 (stage 2) continue. Probes follow these rulings.
+Earlier rulings (RUL-*, RUL2-*, RUL3-*) continue. Probes follow these rulings.
 
-## RUL3-1
-
-```
-RULING by spec-analyst  at 2026-11-24T13:02:32Z
-question: RUL3-1: Effective and true_from: what is a valid Effective line, and how is published_at turned into a date?
-decision: Valid: 'Effective: YYYY-MM-DD' naming a real calendar date (2026-02-30, 2026-2-3, 2026-02-03T00:00:00Z are invalid -> fall back). Fallback: convert published_at (RFC 3339 per RUL2-3) to UTC and take its date (2026-01-01T01:00:00+02:00 -> 2025-12-31). Neither -> null. true_from is reported as 'YYYY-MM-DD'. A candidate's true_from is its page's; dates compare as calendar dates.
-reason: Stage 3 'Two times per value': 'A page with no valid Effective line takes the date part, in UTC, of its published_at; with neither, true_from is null.'
-spec_ref: Stage 3 Two times per value
-```
-
-## RUL3-2
+## RUL4-1
 
 ```
-RULING by spec-analyst  at 2026-11-24T13:02:32Z
-question: RUL3-2: learned_at of a candidate and of a selected value across builds.
-decision: Candidate: time of the first ready build of this dossier that gathered a candidate with the same field (and title), the same value (JSON-equal, strings trimmed), URL and provider; it persists across later builds and across imports. Selected value: time of the build whose completion made this value the selected one; it does not move while later builds keep the same selected value, even if candidates or true_from change; if the value changes and later changes back, learned_at is the later build's time. GET's field learned_at equals the learned_at of the field's last history entry.
-reason: Stage 3: 'For a candidate, it is the time of the first build that gathered a candidate with the same field, value, URL and provider. For a selected value, it is the time of the build that made it the selected value.'
-spec_ref: Stage 3 Two times per value, Changes and corrections
+RULING by spec-analyst  at 2026-11-24T13:59:42Z
+question: RUL4-1: Lineage lines: what is a valid Registrant / Canonical / First-Published-By, and when is a Canonical 'not the page's own URL'?
+decision: A Registrant or First-Published-By value is valid when it normalises (§4) to a valid domain; an invalid Registrant falls back to the page URL's host (normalised); an invalid First-Published-By is ignored. A Canonical value is used when it is an http(s) URL; it is the page's own URL when scheme, normalised host and the rest of the URL are equal; otherwise it names an original. The lookalike test compares the registrant with the page URL's host, both normalised.
+reason: Stage 4 'Lineage header lines' and 'Own pages'.
+spec_ref: Stage 4 Lineage header lines, Own pages
 ```
 
-## RUL3-3
+## RUL4-2
 
 ```
-RULING by spec-analyst  at 2026-11-24T13:02:32Z
-question: RUL3-3: Comparing selected values for history/feed entries, and typing.
-decision: A field's selected value differs when the values are not equal as JSON values (strings trimmed; executives arrays compared member by member in title order). Six fields: correction iff both values non-null, both true_from non-null and new true_from <= old true_from; otherwise change. Executives: typed per differing title as the spec states. Entries carry the selected value's citations at the time of the entry. A build that keeps the same value adds nothing; a failed build adds nothing.
-reason: Stage 3 'Changes and corrections' table and executives paragraph.
-spec_ref: Stage 3 Changes and corrections, Executives
+RULING by spec-analyst  at 2026-11-24T13:59:42Z
+question: RUL4-2: Origin rule 2: how are Canonical hops counted, and what is an original's origin?
+decision: From the page P: hop 1 goes to P's Canonical (O1); if O1 needs rule 2, hop 2 goes to O2; then hop 3 to O3. An original's origin applies rules 1-4 to the original itself (its First-Published-By first; rule 3 makes it the company's domain when the original is a lookalike). If O3 would need rule 2 (a fourth hop) its origin is the host of O3's Canonical URL, normalised. If no provider serves a page at a Canonical URL (any hop), the origin is that URL's host, normalised. The build must obtain each needed original from a provider (rule 2), searchable or not.
+reason: Stage 4 Origins: 'rule 2 follows at most three Canonical URLs in a row. Where it would follow a fourth, or where no provider serves a page at the URL, the host of that URL takes the place of the original's origin.'
+spec_ref: Stage 4 Origins
 ```
 
-## RUL3-4
+## RUL4-3
 
 ```
-RULING by spec-analyst  at 2026-11-24T13:02:32Z
-question: RUL3-4: /changes and history details: query validation, from/to for executives, seq across reset/import.
-decision: since and limit are integer query parameters (plain decimal digits, stage-1 §5): since >= 0, limit 1..200, otherwise 422 validation_failed; since beyond the last seq -> empty list, has_more false. from/to are the selected values as the API gives them (arrays for executives, null allowed). After POST /_test/reset the feed is empty and numbering may restart; an import restores a stage-3 feed with the same seq and new entries continue above the highest imported seq.
-reason: Stage 3 'GET /changes'; stage-1 §5 integer query parameters.
-spec_ref: Stage 3 GET /changes; stage-1 §5
+RULING by spec-analyst  at 2026-11-24T13:59:42Z
+question: RUL4-3: corroborated_since: when does it start, accumulate and reset?
+decision: After each ready build, a selected value's standing origins are the origins of every candidate with that value gathered by any ready build since the build that made it the selected value (inclusive). corroborated_since is the time of the first such build after which there were 2+ standing origins; it stays set while the value stays selected, even if later builds gather fewer origins (origins/corroborated still describe the current candidates only). A changed selected value starts with none (null until it reaches 2). Failed builds gather nothing. For executives/investors the same per member; a member that leaves and rejoins starts again.
+reason: Stage 4 Origins: corroborated_since and standing origins definitions.
+spec_ref: Stage 4 Origins
 ```
 
-## RUL3-5
+## RUL4-4
 
 ```
-RULING by spec-analyst  at 2026-11-24T13:02:33Z
-question: RUL3-5: as_of: comparison, spending, and builds still running.
-decision: Build times and as_of compare as instants. spent_units = sum of the spending of every build (ready or failed) whose time is <= as_of. Probes query as_of only when no build is running. Candidates and researched_at in an as_of response are exactly those of that snapshot build; field true_from/learned_at come from the history as of that build.
-reason: Stage 3 'GET /dossiers/{domain}?as_of='.
-spec_ref: Stage 3 as_of
+RULING by spec-analyst  at 2026-11-24T13:59:42Z
+question: RUL4-4: Investors details: the led by / backed by run, status, removed names in typing, kind for membership.
+decision: With an amount in the excerpt, the investor name is the maximal run of capitalised words joined by single spaces starting at the character right after 'led by ' or 'backed by ' (case-insensitive phrase, whole words); company-name occurrences end the run. investors is never 'contested': known iff it has a member, else unknown. Membership uses the stage-4 kind (registrant-based own; lookalike -> aggregator). History typing: a name added to the value is a correction only under the stated date rule; a name removed never counts as a correction, so any removal makes the entry a change.
+reason: Stage 4 Investors.
+spec_ref: Stage 4 Investors
 ```
 
-## RUL3-6
+## RUL4-5
 
 ```
-RULING by spec-analyst  at 2026-11-24T13:02:33Z
-question: RUL3-6: /values: what does 'a version whose true_from is null holds from no date' mean?
-decision: A version with a null true_from holds on no date: its candidates are never 'at true_at'. A later version with a null true_from replaces every earlier version of its URL (so that URL then contributes nothing). A version with date D holds on every date >= D until it is ended: an earlier version is replaced when its true_from >= the later version's true_from; the latest earlier version not replaced stops holding on the later version's true_from (it does not hold on that date). Versions are those of ready builds with time <= as_of, in build order; a URL a build gathered without candidates is still a version.
-reason: Stage 3 'GET /dossiers/{domain}/values' version rules, read literally.
-spec_ref: Stage 3 /values
+RULING by spec-analyst  at 2026-11-24T13:59:42Z
+question: RUL4-5: POST /batches validation details and order.
+decision: Order: 401 auth, 400 missing Idempotency-Key, 400 unparseable body/not an object, claimed key (409 or replay), then validation. Listed rows are 422. budget_units of any non-integer JSON type (string, true, 1.5, null) is 422; 1 and 100000 are valid; 1.0 is not an integer -> 422. domains that is not an array, or an entry that is not a string, is 400 malformed_request per §5 (probes accept 400 or 422 there). 50 entries valid, 51 invalid. Duplicates are judged after normalisation (Acme.test and www.acme.test). A domain whose dossier exists (any state, incl. building) is not researched and costs the batch 0.
+reason: Stage 4 POST /batches table and the sentence on budget_units types; stage-1 §5 and §7.
+spec_ref: Stage 4 Batches; stage-1 §5, §7
 ```
 
-## RUL3-7
+## RUL4-6
 
 ```
-RULING by spec-analyst  at 2026-11-24T13:02:33Z
-question: RUL3-7: Restart drills: what stop, what must hold?
-decision: Probes stop the container with SIGKILL (docker kill) while no build runs, start the same container again, wait for /health (<= 60 s), then require identical answers for login, old tokens, GET with and without as_of, /values, /history, /dossiers, /changes, idempotent replays, and a clock still at the pre-stop time (POST /_test/clock with that time -> 204, one second earlier -> 422). A later refresh's feed entries get seq larger than every pre-stop seq.
-reason: Stage 3 'Restarts'.
-spec_ref: Stage 3 Restarts
+RULING by spec-analyst  at 2026-11-24T13:59:42Z
+question: RUL4-6: Batch budget under concurrency and at the limit.
+decision: The batch's spent_units (sum of mock-billed costs of its builds' calls) must never exceed budget_units at any moment, including when its builds run concurrently: a call is made only if the batch total plus that call's full table price fits. A call refused with an error costs nothing but is still not allowed to push a reservation over the budget. When the budget leaves no room for any call, the remaining builds make no call and complete with nothing gathered: every field unknown; probes accept ready or failed for such a build.
+reason: Stage 4 Batches: 'It never exceeds budget_units' and 'When the budget would be exceeded by a further call, the batch makes no more provider calls'; §8 failed = none of its provider calls succeeded.
+spec_ref: Stage 4 Batches; stage-1 §8
 ```
 
-## RUL3-8
+## RUL4-7
 
 ```
-RULING by spec-analyst  at 2026-11-24T13:02:33Z
-question: RUL3-8: Upgrades from stage-2: true_from of kept versions when the stage-2 export did not record Effective lines.
-decision: true_from follows from Effective/Published as that build gathered them. If the stage-2 export records only published_at, the Effective date cannot be recovered; probes accept for each kept candidate either the Effective-derived date or the published-derived date (or null when neither is recorded), and require consistency between /values, as_of and candidates. Imported executives are unknown in every kept build.
-reason: Stage 3 Upgrades: '... one page version whose true_from follows from that page's Effective and Published lines as that build gathered them'; history 'true_from null unless the exported state records the dates that give it'.
-spec_ref: Stage 3 Upgrades
+RULING by spec-analyst  at 2026-11-24T13:59:42Z
+question: RUL4-7: Restart with running builds: how probes measure it.
+decision: Probes start builds (single and batch) with every provider call delayed 3 s, SIGKILL the container mid-build, clear the delay (calls then answer < 1 s), start the container and wait for /health 200. Each such dossier must leave building within 10 s of that 200. Per build, mock-billed cost of its calls before and after the stop <= 80; per batch <= budget_units. The dossier's and batch's spent_units must be >= the billed cost of their calls and <= billed cost + the price of calls in flight at the stop. A refresh after restart starts a new build.
+reason: Stage 4 Restarts.
+spec_ref: Stage 4 Restarts
 ```
 
-## RUL3-9
+## RUL4-8
 
 ```
-RULING by spec-analyst  at 2026-11-24T13:19:46Z
-question: RUL3-9: as_of response: a field's true_from and learned_at when the same value stayed selected but its selected candidate's true_from changed (e.g. Effective moved from 2025-12-31 to 2025-11-01).
-decision: In an as_of response each field's true_from and learned_at are those of the field's latest history entry with learned_at at or before the snapshot build (null when that entry's value is null or there is none); candidates, citations and values are exactly the snapshot build's. Without as_of, GET keeps: true_from = the current selected candidate's, learned_at = the latest history entry's.
-reason: Stage 3: 'In an as_of response these describe the selected value at that snapshot, using no later history' and Upgrades: 'an as_of response takes each field's learned_at and true_from from that history (Two times per value)'; a same-value build adds no history entry.
-spec_ref: Stage 3 Two times per value, as_of, Upgrades
-```
-
-## RUL3-10
-
-```
-RULING by spec-analyst  at 2026-11-24T13:19:47Z
-question: RUL3-10: as_of with a space instead of 'T' between date and time (2026-03-02 09:00:00+00:00)?
-decision: Not probed: RFC 3339 section 5.6 permits a space by agreement, so either answer (200 as that instant, or 422) is accepted. A missing offset, a date only, or a non-timestamp is 422.
-reason: RFC 3339 5.6 NOTE on the 'T' separator; stage 3 requires 'an RFC 3339 timestamp with an explicit offset'.
-spec_ref: Stage 3 as_of, /values
+RULING by spec-analyst  at 2026-11-24T13:59:42Z
+question: RUL4-8: Upgrades: origins and corroboration of imported candidates; investors after import.
+decision: Imported candidates take their URL host (normalised) as origin unless the export records one; they count as gathered at the imported researched_at (stage-3 builds: at each build's time) for corroborated_since. origins/corroborated follow from those origins. Imported kind stays as recorded (stage-4 registrant rule applies only to pages this service gathers). investors is unknown with no history after any stage-1/2/3 import, in every kept build (as_of and /values).
+reason: Stage 4 Origins ('Imported candidates whose export records no origin take the host of their URL') and Upgrades.
+spec_ref: Stage 4 Origins, Upgrades
 ```

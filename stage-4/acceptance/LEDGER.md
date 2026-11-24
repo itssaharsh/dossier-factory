@@ -1,99 +1,94 @@
-# Stage 3 requirement ledger
+# Stage 4 requirement ledger
 
-Source: stage-3 specification (Dossier — Stage 3: change over time). Stage-1 (R1.x, frozen
-43177be) and stage-2 (R2.x, frozen f4d6775) requirements continue except where a row marked
-**CHANGES** replaces them. Rulings RUL-1..7 and RUL2-1..9 continue; stage-3 rulings are RUL3-n
-(`RULINGS.md`). One command: `stage-3/acceptance/run_probes.sh`.
+Source: stage-4 specification (Dossier — Stage 4: independent sources, batches and provider
+failure). Stage-1 (R1.x, 43177be), stage-2 (R2.x, f4d6775) and stage-3 (R3.x, f9f0e7e)
+requirements continue except rows marked **CHANGES**. Rulings RUL-*, RUL2-*, RUL3-* continue;
+stage-4 rulings are RUL4-n (`RULINGS.md`). One command: `stage-4/acceptance/run_probes.sh`.
 
 ## Changes to earlier stages
 
 | Id | Section | Requirement | Probe |
 |---|---|---|---|
-| R3.1 | Executives | **CHANGES R1.5/R2.16**: every response listing a dossier's fields holds a seventh field `executives`, after the six. | P3_SHAPE (every build), carried-over probes |
-| R3.2 | Restarts | **CHANGES stage-1 §2 Disk / §10**: state survives an abrupt container stop and restart. | P3_RESTART |
-| R3.3 | Executives | Research runs still ask for the six fields only (output_schema properties ⊆ six). | P_RESEARCH_REQ (every build) |
-| R3.4 | Executives | UI testids name only the six fields; `/contested` empty-state ignores executives. | U_* (carried over), U3_CONTESTED_EXEC |
+| R4.1 | Investors | **CHANGES R3.1**: every fields map holds an eighth field `investors` after `executives`; feed entries of one build end with `investors`. | P4_SHAPE (every build), P4_INVESTORS |
+| R4.2 | Own pages | **CHANGES R2.9/RUL2-2**: kind `own` only when the page's registrant is the company's domain; any other page stating `Kind: own` (or defaulting to own) reports `aggregator`. | P4_LINEAGE (lookalike, own-kind on foreign registrant) |
+| R4.3 | Budget | **CHANGES R1.4**: spending never exceeds any budget (80 per build, batch budget_units). | P4_BATCH_BUDGET, P_BUDGET |
+| R4.4 | Idempotency | **CHANGES §7**: three idempotent write paths incl. POST /batches. | P4_BATCH_IDEM |
+| R4.5 | §8 | **CHANGES**: POST /batches is a request that makes provider calls; all others still make none. | P4_BATCH, P_NO_CALLS |
 
-## Two times per value
-
-| Id | Section | Requirement | Probe |
-|---|---|---|---|
-| R3.5 | true_from | Page `Effective: YYYY-MM-DD` gives true_from; invalid/missing Effective -> UTC date of published_at; neither -> null. | P3_TRUE_FROM (corpus probe-iota: valid, invalid, offset-crossing midnight) |
-| R3.6 | true_from | Candidates carry `true_from` of their page; selected value's true_from = selected candidate's. | P3_TRUE_FROM, P3_CAND_TIMES |
-| R3.7 | learned_at | Candidate learned_at = time of the first build that gathered (field[,title], value, URL, provider). | P3_CAND_TIMES (refresh at later clock keeps earlier learned_at; new page -> new time) |
-| R3.8 | learned_at | Selected value's learned_at = time of the build that made it selected (unchanged while it stays selected). | P3_FIELD_TIMES |
-| R3.9 | times | retrieved_at stays the time of the build that gathered the candidate in the current set. | P3_CAND_TIMES |
-| R3.10 | times | Each field of GET carries true_from and learned_at; both null when unknown. | P3_SHAPE |
-| R3.11 | times | In an as_of response they come from the history as of that snapshot (RUL3-9), no later history. | P3_AS_OF (history_times) |
-| R3.12 | selection | Selection rule unchanged. | carried-over P2 checks |
-
-## Executives
+## Lineage and origins
 
 | Id | Section | Requirement | Probe |
 |---|---|---|---|
-| R3.13 | value | Array of `{title, name}` for each title (cfo, coo, cto order) with a selected person; null + unknown when none. | P3_EXEC |
-| R3.14 | App. A | Each title is an App. A field with the ceo format/normalisation and its own phrases (cfo: chief financial officer, CFO; coo: chief operating officer, COO; cto: chief technology officer, CTO). | P3_EXEC (oracle) |
-| R3.15 | candidates | Candidate carries `title` and `value` (name); research claims never executives candidates. | P3_EXEC |
-| R3.16 | selection | Selection rule per title; `selected` true on each title's top candidate. | P3_EXEC |
-| R3.17 | order | candidates by title (cfo, coo, cto) then rank order. | P3_EXEC |
-| R3.18 | citations | For each member in order: every candidate with that title+name, rank order. | P3_EXEC |
-| R3.19 | status | unknown when null; contested when some title has 2+ names; else known. | P3_EXEC |
-| R3.20 | times | member true_from = title's selected candidate's; field true_from = latest member true_from, null if any null; candidate learned_at keyed by title, name, URL, provider. | P3_EXEC, P3_CAND_TIMES |
-| R3.21 | /values | Executives chosen per title from candidates at true_at. | P3_VALUES |
-| R3.22 | history | Executives entry typed by title: correction iff every differing title has members in both values with non-null true_from and new <= old; else change. | P3_HISTORY_EXEC |
+| R4.6 | Lineage | Registrant / Canonical / First-Published-By header lines; domains and Canonical host normalised (§4). | P4_LINEAGE |
+| R4.7 | Lineage | No valid Registrant -> registrant = page URL host normalised. | P4_LINEAGE |
+| R4.8 | Own | Lookalike = states Kind: own and registrant != own URL host (normalised). | P4_LINEAGE |
+| R4.9 | Origins | Origin = First-Published-By; else origin of the Canonical original (when Canonical != own URL); else company domain for a lookalike; else registrant. | P4_ORIGINS |
+| R4.10 | Origins | The build obtains each original rule 2 needs from a provider. | P4_ORIGINS (original non-searchable; must be served in the log) |
+| R4.11 | Origins | At most three Canonical hops in a row; a fourth hop, or an original no provider serves, uses that URL's host as origin. | P4_ORIGINS (3-hop and 4-hop chains, dangling canonical) |
+| R4.12 | Origins | Candidates carry `origin`. | P4_ORIGINS |
+| R4.13 | Origins | Field `origins` = sorted distinct origins of candidates with the selected value; [] when unknown. | P4_CORROBORATION |
+| R4.14 | Origins | `corroborated` = 2+ origins. | P4_CORROBORATION |
+| R4.15 | Origins | `corroborated_since` = time of the earliest ready build after which the selected value had 2+ standing origins (since it became selected); null otherwise; new selected value starts with none. | P4_CORR_SINCE (epochs) |
+| R4.16 | Origins | Imported candidates without an origin take their URL host; imported candidates count as gathered at the imported researched_at (stage-3 builds: at each build's time). | P4_UPGRADE_S1/S2/S3 |
+| R4.17 | Origins | executives/investors: origins/corroborated/corroborated_since follow members (every member needs 2+ origins). | P4_CORROBORATION, P4_INVESTORS |
 
-## Changes, corrections, history, feed
-
-| Id | Section | Requirement | Probe |
-|---|---|---|---|
-| R3.23 | history | First ready build: one `initial` entry per field with a value; no feed entry. | P3_HISTORY |
-| R3.24 | history | Field unknown after the first build gets a `change` when it first gets a value. | P3_HISTORY |
-| R3.25 | history | Ready build: each field whose selected value differs gets one history + one feed entry. | P3_HISTORY, P3_FEED |
-| R3.26 | typing | correction iff both non-null and new true_from <= old true_from (both non-null); else change (appear, disappear, null true_from). | P3_HISTORY (epoch scenarios: change, correction, disappear, null true_from) |
-| R3.27 | history | Same selected value adds nothing even if candidates/citations/true_from differ; failed build adds nothing. | P3_HISTORY |
-| R3.28 | history | GET /history: all seven fields, entries oldest first; value/true_from/learned_at/citations of the recorded selected value; null value -> null true_from + []. 404 unknown dossier. | P3_HISTORY |
-| R3.29 | feed | GET /changes: every change/correction entry of every dossier, `seq` positive unique increasing; one build's entries in field order then executives. | P3_FEED |
-| R3.30 | feed | Entry keys seq, domain, field, type, from, to, true_from (new value's), learned_at (build time). | P3_FEED |
-| R3.31 | feed | since default 0, integer >= 0, entries seq > since ascending; limit default 50, 1..200; has_more. Invalid -> 422. | P3_FEED_PAGING |
-| R3.32 | feed | Concurrent refreshes of one dossier run one build and add each entry once; no change twice, none missing. | P3_CONC_FEED |
-
-## as_of and values
+## Investors
 
 | Id | Section | Requirement | Probe |
 |---|---|---|---|
-| R3.33 | as_of | GET ?as_of= returns fields, candidates, researched_at of the latest ready build with time <= as_of (by build time, never true_from); state ready; spent_units = total of builds with time <= as_of. | P3_AS_OF |
-| R3.34 | as_of | Same-time ready builds: the last in build order; equivalent offsets are the same instant. | P3_AS_OF_TIES |
-| R3.35 | as_of | Not RFC 3339 with offset -> 422; none <= as_of -> 404; no dossier -> 404. | P3_AS_OF_ERRORS |
-| R3.36 | values | /values?true_at=&as_of= (as_of default now): per field value held on true_at by evidence known at as_of; page-version replacement/ending rules; selection rule; true_from of chosen; citations of candidates at true_at with chosen value. | P3_VALUES |
-| R3.37 | values | Null-true_from versions hold on no date and replace every earlier version of their URL (RUL3-6). | P3_VALUES (probe-kappa) |
-| R3.38 | values | A gathered version with no candidates still replaces/ends earlier versions. | P3_VALUES |
-| R3.39 | values | Errors: true_at missing/not YYYY-MM-DD, as_of bad -> 422; no dossier or no ready build <= as_of -> 404. | P3_VALUES_ERRORS |
-| R3.40 | values | Response keys domain, true_at, as_of, fields{value,true_from,citations} for all seven fields. | P3_VALUES |
+| R4.18 | App. A | Phrases investor, investors, led by, backed by, participated; name + phrases removed; runs of 2+ capitalised words ending Ventures/Capital/Partners/Fund/Investments/Holdings/Equity; with an amount, the run directly after `led by `/`backed by ` is a name. | P4_INVESTORS (oracle), oracle selftest |
+| R4.19 | App. A | Rules 1–4 of A.2 apply; an excerpt supports each investor name it contains. | P4_INVESTORS |
+| R4.20 | Investors | Candidate value = one investor name; research claims never candidates. | P4_INVESTORS |
+| R4.21 | Investors | Member = a candidate with kind own/filing, or 2+ distinct origins for that name. | P4_INVESTORS |
+| R4.22 | Investors | Value = members sorted by code point, null when none; known iff a member. | P4_INVESTORS |
+| R4.23 | Investors | selected true on every member candidate; candidates in stage-2 rank order; citations per member in value order, rank order. | P4_INVESTORS |
+| R4.24 | Investors | Member true_from = earliest non-null among its candidates; field true_from = latest member's, null if any null. | P4_INVESTORS |
+| R4.25 | Investors | /values decides membership from candidates at true_at. | P4_INVESTORS_VALUES |
+| R4.26 | Investors | History/feed typed by name (correction iff every name in exactly one value is a correction). | P4_INVESTORS_HISTORY |
+| R4.27 | Investors | UI: no stage-2 testids; /contested ignores it. | U_* carried over |
+
+## Batches
+
+| Id | Section | Requirement | Probe |
+|---|---|---|---|
+| R4.28 | POST /batches | 202 {batch_id, state running, budget_units, spent_units, dossiers[{domain,state}]} in given order, normalised. | P4_BATCH |
+| R4.29 | Validation | domains missing/empty/>50, invalid entry, duplicate after normalisation; budget_units missing/non-integer (any JSON type)/<1/>100000 -> 422. 50 and 1/100000 ok. | P4_BATCH_422 |
+| R4.30 | Idempotency | Key required; replay 200 same body; different body 409; scoped per user. | P4_BATCH_IDEM |
+| R4.31 | Ownership | Another user's batch -> 404; unknown -> 404. | P4_BATCH |
+| R4.32 | Batch | New domain gets a dossier and its first build; existing dossier not researched, costs 0. | P4_BATCH |
+| R4.33 | Budget | spent_units = cost of the batch's builds' calls; never > budget_units; each build <= 80; build cost also in dossier spent_units. | P4_BATCH_BUDGET |
+| R4.34 | Budget | Over budget: no more calls; remaining builds complete with what they have; fields known exactly when that supports. | P4_BATCH_BUDGET |
+| R4.35 | GET /batches/{id} | Same shape; running while any build runs, then done. | P4_BATCH |
+
+## Provider failure
+
+| Id | Section | Requirement | Probe |
+|---|---|---|---|
+| R4.36 | Failure | 5xx/429 answers: build continues, may retry via same or other provider. | P4_FAILURE_MATRIX |
+| R4.37 | Failure | Every call to one or more providers fails while nimble answers -> ready with fields the reachable evidence supports. | P4_FAILURE_MATRIX (tavily 500, tavily 429) |
+| R4.38 | Failure | Every research run fails, search/extract answered -> ready with fields search/extract evidence supports. | P4_FAILURE_MATRIX (research 500/429) |
+| R4.39 | Failure | Every call to every provider fails -> failed within §8 bound. | P4_FAILURE_MATRIX |
+| R4.40 | Failure | Refused calls cost nothing. | P4_FAILURE_MATRIX (spent == log cost) |
+
+## Restarts with running builds
+
+| Id | Section | Requirement | Probe |
+|---|---|---|---|
+| R4.41 | Restart | Stage-3 restart requirements hold for batches. | P4_RESTART |
+| R4.42 | Restart | A build running at the stop ends ready/failed within 10 s of first /health 200 (calls <= 1 s). Failed leaves fields. | P4_RESTART |
+| R4.43 | Restart | One build across restart: <= 80 units; batch total <= budget_units. | P4_RESTART (mock log costs) |
+| R4.44 | Restart | Every billed unit counted in dossier and batch spent_units (in-flight unbilled may count). | P4_RESTART |
+| R4.45 | Restart | Refresh after restart starts a new build. | P4_RESTART |
 
 ## Upgrades
 
 | Id | Section | Requirement | Probe |
 |---|---|---|---|
-| R3.41 | upgrade | Accept stage-1 and stage-2 exports of this team's frozen services. | P3_UPGRADE_S1, P3_UPGRADE_S2 |
-| R3.42 | upgrade | Each imported field with a value: one `initial` entry, learned_at = researched_at, true_from null unless recorded. Feed empty. | P3_UPGRADE_S1, P3_UPGRADE_S2 |
-| R3.43 | upgrade | First build after import compares with imported values (change/correction entries). | P3_UPGRADE_S1 |
-| R3.44 | upgrade | Tokens, dossiers, idempotent responses survive. | P3_UPGRADE_S1, P3_UPGRADE_S2 |
-| R3.45 | upgrade | Stage-1 import = one ready build at researched_at; candidates learned_at = retrieved_at; as_of before -> 404; null researched_at -> 404 until a build. | P3_UPGRADE_S1 |
-| R3.46 | upgrade | Stage-2 import keeps builds (time, outcome, spending), candidates, page versions; as_of/values/learned_at as if made here; history still initial-only. | P3_UPGRADE_S2 |
-| R3.47 | upgrade | Imported executives unknown, no history; first ready build with a value adds change (or initial on first ready build). | P3_UPGRADE_S1, P3_UPGRADE_S2 |
-| R3.48 | upgrade | Stage-3 export -> stage-3 import: history, feed, builds, as_of, values unchanged. | P3_EXPORT_ROUNDTRIP |
-
-## Concurrency and restarts
-
-| Id | Section | Requirement | Probe |
-|---|---|---|---|
-| R3.49 | concurrency | Concurrent refreshes and reads serializable; feed complete and duplicate-free. | P3_CONC_FEED, P_MODEL_RANDOM |
-| R3.50 | restarts | After kill -9 + start (no build running): logins and tokens valid; GET with/without as_of, values, history, list identical. | P3_RESTART |
-| R3.51 | restarts | Feed same entries/seq; new entries after restart have larger seq. | P3_RESTART |
-| R3.52 | restarts | Completed idempotent request replays as §7. | P3_RESTART |
-| R3.53 | restarts | Clock reads the pre-stop time until reset/clock moves it. | P3_RESTART |
-| R3.54 | restarts | Health within 60 s after restart. | P3_RESTART |
+| R4.46 | Upgrade | Accept stage-1/2/3 exports (frozen 43177be / f4d6775 / f9f0e7e); preserve dossiers, candidates, history, feed, idempotent responses. | P4_UPGRADE_S1, P4_UPGRADE_S2, P4_UPGRADE_S3 |
+| R4.47 | Upgrade | Stage-3 export keeps builds: as_of and /values answer as stage 3 did, with the new keys. | P4_UPGRADE_S3 |
+| R4.48 | Upgrade | Imported investors unknown in state and kept builds, no history; first ready build with a value adds change (initial on first ready build). | P4_UPGRADE_S1..S3 |
+| R4.49 | Upgrade | Imported citations remain citations served to this service. | P4_UPGRADE_S3 |
 
 ## Coverage
 
-54 stage-3 requirements, all probed. Earlier ledgers continue (stage 1: 145 probed; stage 2: 65 probed).
+49 stage-4 requirements, all probed. Earlier ledgers continue.
