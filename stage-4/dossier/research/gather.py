@@ -66,6 +66,10 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
+def tavily_configured() -> bool:
+    return bool(os.environ.get("TAVILY_API_KEY"))
+
+
 def is_live() -> bool:
     base = os.environ.get("NIMBLE_BASE_URL")
     if not base:
@@ -133,6 +137,7 @@ class Gatherer:
         self.live = is_live() if live is None else live
         self.t0 = clock()
         self.lock = threading.Lock()
+        self.tl = threading.local()  # status of this thread's last call
         self.calls: list[dict[str, Any]] = []
         self.pages: list[dict[str, Any]] = []
         self.successes = 0
@@ -231,6 +236,7 @@ class Gatherer:
             except BaseException as exc:  # noqa: BLE001
                 err = exc
             rec["finished_at"] = now_iso()
+            self.tl.status = 200 if err is None else None
             if err is None:
                 rec["status"] = 200
                 rec["response"] = _dump(raw_of(result))
@@ -255,6 +261,7 @@ class Gatherer:
                 else:
                     rec["status"] = getattr(orig, "status_code", None) or "connection_error"
             rec["response"] = f"{type(err).__name__}: {err}"
+            self.tl.status = rec["status"]
             with self.lock:
                 self.calls.append(rec)
             retryable = (status is not None and status > 0 and (status == 429 or status >= 500)) or \
@@ -318,36 +325,48 @@ class Gatherer:
 
     # ------------------------------------------------------------------ extract
     def extract(self, urls: list[str], render: bool = False) -> list[Served]:
-        """Nimble extract, one call per URL (1 unit each, 3 with render), a few in parallel."""
+        """Nimble extract, one call per URL (1 unit each, 3 with render), a few in parallel.  A URL whose
+        nimble call failed (a refusal that outlasted its retries, a timeout) is tried through tavily
+        (2 units) when it is configured: the other provider."""
         urls = list(dict.fromkeys(urls))
         if not urls:
             return []
         results: list[Optional[Served]] = [None] * len(urls)
 
-        def one(i: int, url: str) -> None:
+        def attempt(provider: str, url: str) -> Optional[Served]:
             router = self.router
 
             def go():
-                if render:
+                if provider == "nimble" and render:
                     return router.extract([url], provider="nimble", timeout=None,
                                           provider_options={"render": True})
-                return router.extract([url], provider="nimble", timeout=None)
+                return router.extract([url], provider=provider, timeout=None)
 
-            resp = self._invoke(provider="nimble", kind="extract",
-                                units=RENDER_COST if render else EXTRACT_COST["nimble"],
-                                info={"urls": [url], "render": render}, fn=go, timeout=EXTRACT_TIMEOUT,
-                                raw_of=lambda r: r.raw)
+            units = (RENDER_COST if render else EXTRACT_COST["nimble"]) if provider == "nimble" else EXTRACT_COST["tavily"]
+            resp = self._invoke(provider=provider, kind="extract", units=units,
+                                info={"urls": [url], "render": render and provider == "nimble"}, fn=go,
+                                timeout=EXTRACT_TIMEOUT, raw_of=lambda r: r.raw)
             if resp is None or not resp.documents:
-                return
+                return None
             doc = resp.documents[0]
             text = doc.content or ""
             raw = resp.raw if isinstance(resp.raw, list) and resp.raw else None
-            if raw and isinstance(raw[0], dict):
+            if provider == "nimble" and raw and isinstance(raw[0], dict):
                 md = ((raw[0].get("data") or {}).get("markdown"))
                 if isinstance(md, str) and md:
                     text = md
-            results[i] = Served(url=url, provider="nimble", title="", text=text, complete=True,
-                                source="extract", rendered=render)
+            return Served(url=url, provider=provider, title="", text=text, complete=True,
+                          source="extract", rendered=render and provider == "nimble")
+
+        def one(i: int, url: str) -> None:
+            got = None
+            if not self.down("nimble"):
+                got = attempt("nimble", url)
+                if got is None and getattr(self.tl, "status", None) == "no_page":
+                    return  # the provider answered: there is no page at that URL
+            if got is None and not render and tavily_configured():
+                got = attempt("tavily", url)
+            results[i] = got
 
         workers = 4 if len(urls) > 1 else 1
         futs = []
@@ -360,8 +379,8 @@ class Gatherer:
                 except Exception:  # noqa: BLE001  (one URL failing never stops the others)
                     pass
         out = [r for r in results if r is not None]
-        for s in out:
-            self._record_page(s)
+        for s_ in out:
+            self._record_page(s_)
         return out
 
     # ------------------------------------------------------------------ research
