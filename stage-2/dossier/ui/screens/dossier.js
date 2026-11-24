@@ -33,7 +33,7 @@ function sourceLine(c, { withLink = true } = {}) {
     h("span", null, `via ${providerText(c.provider)}`));
 }
 
-function fieldCard(name, f) {
+function fieldCard(name, f, pending) {
   const status = f.status || "unknown";
   const cands = Array.isArray(f.candidates) ? f.candidates : [];
   const cits = Array.isArray(f.citations) ? f.citations : [];
@@ -47,7 +47,9 @@ function fieldCard(name, f) {
     kids.push(h("p", { class: "field-value", "data-testid": `field-value-${name}`, "data-value": dataValue(f.value), title: dataValue(f.value) },
       fmtValue(name, f.value)));
   } else {
-    kids.push(h("p", { class: "field-value-none" }, "Not found — no source in the evidence states this."));
+    kids.push(h("p", { class: "field-value-none" }, pending
+      ? "Waiting for research — no value yet."
+      : "Not found — no source in the evidence states this."));
   }
   if (status === "contested") {
     const others = [];
@@ -164,7 +166,8 @@ export function render({ root, params }) {
     const counts = { known: 0, contested: 0, unknown: 0 };
     for (const n of FIELDS) counts[(d.fields[n] && d.fields[n].status) || "unknown"] += 1;
     summary.textContent = `${counts.known} known · ${counts.contested} contested · ${counts.unknown} unknown`;
-    body.replaceChildren(h("div", { class: "fields" }, FIELDS.map((n) => fieldCard(n, d.fields[n] || { status: "unknown", value: null, citations: [], candidates: [] }))));
+    body.replaceChildren(h("div", { class: "fields" }, FIELDS.map((n) => fieldCard(n, d.fields[n] || { status: "unknown", value: null, citations: [], candidates: [] },
+      d.state === "building" && !d.researched_at))));
     if (d.state === "building") startPolling();
     else stopPolling();
   }
