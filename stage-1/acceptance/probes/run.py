@@ -146,10 +146,15 @@ def finish(t0):
           f"time: {time.time() - t0:.0f}s")
     for r in fails:
         print(f"  FAILED {r[1]} :: {r[4][:400]}")
-    out = os.environ.get("PROBE_RESULTS", "/tmp/stage1-probe-results.json")
-    with open(out, "w") as f:
-        json.dump([{"probe": r[0], "check": r[1], "ok": r[2], "advisory": r[3], "detail": r[4]} for r in rows], f, indent=1)
-    print(f"results: {out}")
+    out = os.environ.get("PROBE_RESULTS") or os.path.join(
+        tempfile.gettempdir(), f"stage1-probe-results-{os.getuid()}.json")
+    try:
+        with open(out, "w") as f:
+            json.dump([{"probe": r[0], "check": r[1], "ok": r[2], "advisory": r[3], "detail": r[4]}
+                       for r in rows], f, indent=1)
+        print(f"results: {out}")
+    except OSError as e:
+        print(f"results not written ({out}: {e}); verdict unaffected")
     return 1 if fails else 0
 
 
