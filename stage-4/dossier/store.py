@@ -28,9 +28,10 @@ from datetime import datetime
 
 from . import clock as clk
 
-STATE_VERSION = 3  # 2: candidates + contested; 3: executives, true_from/learned_at, history, feed, kept builds
+STATE_VERSION = 4  # 4: origins, corroboration, investors, batches, call ledgers; 2: candidates + contested; 3: executives, true_from/learned_at, history, feed, kept builds
 FIELD_NAMES = ("legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total")
-ALL_FIELDS = FIELD_NAMES + ("executives",)  # stage 3: executives is the seventh field
+FIELDS7 = FIELD_NAMES + ("executives",)  # stage 3: executives is the seventh field
+ALL_FIELDS = FIELDS7 + ("investors",)  # stage 4: investors is the eighth
 DELETE = object()
 
 
@@ -43,7 +44,8 @@ class Append:
 
 def empty_fields() -> dict:
     return {n: {"value": None, "status": "unknown", "true_from": None, "learned_at": None,
-                "citations": [], "candidates": []}
+                "citations": [], "candidates": [], "origins": [], "corroborated": False,
+                "corroborated_since": None}
             for n in ALL_FIELDS}
 
 
@@ -370,21 +372,47 @@ def _valid_field_v3(name: str, f) -> bool:
         all(isinstance(m, dict) and isinstance(m.get("name"), str) for m in members)
 
 
+def _valid_field_v4(name: str, f) -> bool:
+    """A stage-4 field: the stage-3 shape plus origins / corroborated / corroborated_since;
+    investors is a member field (value = sorted member names, never contested)."""
+    if not isinstance(f, dict):
+        return False
+    origins = f.get("origins")
+    if not isinstance(origins, list) or not all(isinstance(o, str) for o in origins) \
+            or not isinstance(f.get("corroborated"), bool) or not _valid_ts_or_none(f.get("corroborated_since")):
+        return False
+    cands = f.get("candidates")
+    if not isinstance(cands, list) or not all(isinstance(c, dict) and isinstance(c.get("origin", ""), str)
+                                              for c in cands):
+        return False
+    if name != "investors":
+        return _valid_field_v3(name, f)
+    if f.get("status") not in ("known", "unknown") or not isinstance(f.get("citations"), list):
+        return False
+    v = f.get("value")
+    if v is None:
+        return f["status"] == "unknown"
+    return f["status"] == "known" and isinstance(v, list) and v and all(isinstance(x, str) for x in v) \
+        and all(_valid_citation(c) and isinstance(c.get("selected"), bool) for c in cands)
+
+
 def prepare_import(st):
     """The state to install for an imported `state` object, or None when it is invalid.
     Stage-1 (state_version 1) and stage-2 (2) states are validated as their service served
     them, then migrated (spec stage 3 "Upgrades"); stage-3 states are validated as served."""
-    from .migrate_import import migrate
+    from .migrate_import import migrate, migrate_v4
     if not isinstance(st, dict):
         return None
     v = st.get("state_version")
     if isinstance(v, bool):
         return None
-    if v in (1, 2):
+    if v in (1, 2, 3):
         if not validate_state(st, v):
             return None
         try:
-            st = migrate(st, v)
+            if v in (1, 2):
+                st = migrate(st, v)
+            st = migrate_v4(st)
         except Exception:  # noqa: BLE001 - a state the migration cannot read is invalid
             import logging
             logging.getLogger("dossier.store").exception("import migration failed")
@@ -399,8 +427,8 @@ def validate_state(st, version: int = STATE_VERSION) -> bool:
     from .errors import ApiError
     if not isinstance(st, dict) or st.get("state_version") != version:
         return False
-    valid_field = {1: _valid_field_v1, 2: _valid_field_v2}.get(version, _valid_field_v3)
-    names = ALL_FIELDS if version >= 3 else FIELD_NAMES
+    valid_field = {1: _valid_field_v1, 2: _valid_field_v2, 3: _valid_field_v3}.get(version, _valid_field_v4)
+    names = {1: FIELD_NAMES, 2: FIELD_NAMES, 3: FIELDS7}.get(version, ALL_FIELDS)
     for k in ("users", "emails", "tokens", "dossiers", "builds", "idem", "seq"):
         if not isinstance(st.get(k), dict):
             return False
@@ -471,8 +499,17 @@ def validate_state(st, version: int = STATE_VERSION) -> bool:
             last = e["seq"]
         if last > st["seq"].get("feed", 0):
             return False
+    if version >= 4:
+        bt = st.get("batches")
+        if not isinstance(bt, dict):
+            return False
+        for b in bt.values():
+            if not isinstance(b, dict) or b.get("user_id") not in st["users"] \
+                    or not isinstance(b.get("domains"), list) or not _is_int(b.get("budget_units")) \
+                    or not isinstance(b.get("builds"), dict):
+                return False
         for d in st["dossiers"].values():
             h = d.get("history")
-            if not isinstance(h, dict) or not all(isinstance(h.get(n, []), list) for n in ALL_FIELDS):
+            if not isinstance(h, dict) or not all(isinstance(h.get(n, []), list) for n in names):
                 return False
     return True
