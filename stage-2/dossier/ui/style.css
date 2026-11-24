@@ -69,7 +69,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .current-user { font-size: var(--fs-sm); color: var(--muted); }
 .current-user #current-user-name { color: var(--text); font-weight: 600; }
 
-main { padding-top: var(--s5); padding-bottom: var(--s7); }
+main#main { padding-top: var(--s5); padding-bottom: var(--s7); }
 .page-head { display: flex; flex-direction: column; gap: var(--s2); margin-bottom: var(--s5); }
 .page-head .lead { color: var(--muted); }
 .crumbs { font-size: var(--fs-sm); color: var(--muted); }
