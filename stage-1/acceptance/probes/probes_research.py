@@ -176,6 +176,7 @@ def p_retry(ctx):
 def p_own_first(ctx):
     tok = ctx.reset()
     from oracle import ws
+    from expected import served_text
     for d in ("brightwater-labs.test", "tidemark-energy.test"):
         ctx.create(tok, d)
         ctx.wait(tok, d)
@@ -186,7 +187,7 @@ def p_own_first(ctx):
         comp = ctx.corpus[d]
         own = [p for p in comp["pages"] if 0 in p["epochs"] and p.get("searchable", True)
                and p["url"].split("/")[2].endswith(d)]
-        missing = [p["url"] for p in own if not any(ws(p["text"]) in t for t in served.get(p["url"], []))]
+        missing = [p["url"] for p in own if not any(ws(served_text(p)) in t for t in served.get(p["url"], []))]
         ctx.check(f"{d}.own_site_gathered", not missing, f"own-site pages not gathered in full: {missing}")
 
 

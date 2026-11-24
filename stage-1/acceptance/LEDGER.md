@@ -7,6 +7,16 @@ Rulings referenced as RUL-n are in `RULINGS.md`.
 
 Legend: `untestable: ...` = no black-box probe; reason given.
 
+Probe names map to check ids printed by the runner: P_ALPHA..P_ETA = `P_TRAPS.probe-<name>.*`;
+P_CITE_SERVED / P_CITE_WHOLE / P_CITE_SUPPORTS / P_KNOWN_EXACT / P_BUDGET / P_SPENT /
+P_DOMAIN_QUERY / P_NO_RENDER / P_RESEARCH_REQ are checks run on every build (in P_TRAPS,
+P_KNOWN_EXACT, P_REFRESH, P_CONC_BUILDS, ...); P_SIGNUP / P_LOGIN = `P_SIGNUP_LOGIN`;
+P_LIMIT / P_OFFSET = `P_QUERY_INT`; P_IDEM_* (except P_IDEM_CONC) = checks inside `P_IDEM`;
+P_CREATE_EXISTING = `P_CREATE`; P_CREATE_CONC = checks inside `P_IDEM_CONC`; P_ONE_BUILD and
+P_GET_STATES = `P_GET_DURING_REFRESH`; P_IMPORT_REPEAT / P_IMPORT_CLOCK = inside
+`P_IMPORT_CROSS`; P_EXPORT_NO_PLAINTEXT = inside `P_EXPORT`; P_NIMBLE_ONLY / P_DEFAULT_PORT =
+`P_NIMBLE_ONLY_DEFAULT_PORT`; P_BOOT / P_HEALTH.within_60s run before all probes.
+
 ## §1 Scope
 
 | Id | § | Requirement | Probe |
@@ -83,6 +93,8 @@ Legend: `untestable: ...` = no black-box probe; reason given.
 | R1.55 | 4 | Seeded users log in immediately; `user_id` = fixture `id`. | P_FIXTURE |
 | R1.56 | 4 | Fixture with duplicate emails -> 422, changes nothing (old users/dossiers/clock intact). | P_FIXTURE_DUP |
 | R1.57 | 4 | A value supported only by a page no search returns (searchable=false) and by no research claim is not known. | P_ETA |
+| R1.148 | 4, 9 | Evidence is the text providers serve without `render` (a page's static text); text only a rendered extract shows is not evidence in stage 1. | P_TRAPS.probe-alpha (numbers page), P_KNOWN_EXACT (sample static pages), P_NO_RENDER |
+| R1.149 | 4, RUL-1 | A truncated served text's cut-off last sentence is never cited or used. | P_TRAPS.probe-epsilon (workshop page) |
 
 ## §5 Errors
 
@@ -219,4 +231,5 @@ Legend: `untestable: ...` = no black-box probe; reason given.
 | R1.146 | TASK | Text without markdown links behaves exactly per spec. | all Appendix A probes |
 | R1.147 | TASK | Retry provider 5xx a few times with short waits within the time limits. | P_RETRY_5XX |
 
-Coverage: 147 requirements; 142 probed; 5 untestable black-box (R1.10, R1.11, R1.14 partial, R1.95, and R1.78 only indirectly).
+Coverage: 149 requirements; 145 probed (R1.14 and R1.78 only partly); 4 untestable black-box
+(R1.10, R1.11, R1.14 egress, R1.95 live-provider timing). Rulings RUL-1..RUL-7.

@@ -32,6 +32,12 @@ def load_corpus(corpus_dir: str) -> dict:
     return out
 
 
+def served_text(pg: dict) -> str:
+    """Text a search or a non-rendered extract serves: the page's static_text when the
+    corpus gives one (the text before any script runs), else its text."""
+    return pg.get("static_text") or pg.get("text", "")
+
+
 def pages_in_epoch(corpus: dict, epoch: int):
     for dom, d in corpus.items():
         for pg in d.get("pages", []):
@@ -45,7 +51,7 @@ def expected(corpus: dict, domain: str, epoch: int) -> dict:
     for owner, pg in pages_in_epoch(corpus, epoch):
         if not pg.get("searchable", True):
             continue
-        for sent in sentences(pg.get("text", "")):
+        for sent in sentences(served_text(pg)):
             for f in FIELDS:
                 v = supported_value(sent, f, domain)
                 if v is not None:
@@ -71,7 +77,8 @@ def page_sentences(corpus: dict, url: str) -> set:
     for d in corpus.values():
         for pg in d.get("pages", []):
             if pg.get("url") == url:
-                out.update(" ".join(s.split()) for s in sentences(pg.get("text", "")))
+                for t in (pg.get("text", ""), pg.get("static_text") or ""):
+                    out.update(" ".join(s.split()) for s in sentences(t))
     return out
 
 

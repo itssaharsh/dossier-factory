@@ -79,6 +79,26 @@
     "first_published_by": null,
     "registrant": "probe-alpha.test"
    }
+  },
+  {
+   "static_text": "Probe Alpha figures: loading.",
+   "url": "https://probe-alpha.test/numbers",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Alpha numbers",
+   "text": "Probe Alpha has raised $99M in total.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-alpha.test"
+   }
   }
  ],
  "research": {
