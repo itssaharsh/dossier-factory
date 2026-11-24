@@ -30,7 +30,15 @@ from . import clock as clk
 
 STATE_VERSION = 2  # 2: fields carry candidates and status known|contested|unknown
 FIELD_NAMES = ("legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total")
+ALL_FIELDS = FIELD_NAMES + ("executives",)  # stage 3: executives is the seventh field
 DELETE = object()
+
+
+class Append:
+    """A commit op value that appends items to the list at its path (e.g. the change feed)."""
+
+    def __init__(self, items):
+        self.items = list(items)
 
 
 def empty_fields() -> dict:
@@ -63,7 +71,10 @@ class Store:
             os.makedirs(data_dir, exist_ok=True)
             self._path = os.path.join(data_dir, "journal.jsonl")
             self._replay()
-            self._journal = open(self._path, "a", encoding="utf-8")
+            # Compact: one snapshot record replaces the replayed journal (and drops a torn
+            # final line a kill may have left), so later appends start on a clean line and
+            # the next start replays one record.
+            self._snapshot(self.state, self.clock)
 
     # ---- clock -------------------------------------------------------------------------
     def now(self) -> datetime:
@@ -79,43 +90,65 @@ class Store:
     def commit(self, ops: list) -> None:
         """Apply [(path_tuple, value)] atomically; value DELETE removes the key."""
         with self.lock:
-            rec = [[list(p), None if v is DELETE else v, v is DELETE] for p, v in ops]
+            rec = []
+            for p, v in ops:
+                if v is DELETE:
+                    rec.append([list(p), None, True])
+                elif isinstance(v, Append):
+                    rec.append([list(p), v.items, "append"])
+                else:
+                    rec.append([list(p), v, False])
             self._write({"ops": rec})
-            for p, v, is_del in rec:
-                self._apply(p, copy.deepcopy(v), is_del)
+            for p, v, flag in rec:
+                self._apply(p, copy.deepcopy(v), flag)
 
     def replace(self, state: dict, clock: datetime | None, keep_clock: bool = False) -> None:
         """Reset/import: replace all state atomically, bump generation, rewrite journal."""
         with self.lock:
             self.generation += 1
             new_clock = self.clock if keep_clock else clock
-            if self._path:
-                tmp = self._path + ".tmp"
-                with open(tmp, "w", encoding="utf-8") as f:
-                    f.write(json.dumps({"replace": state,
-                                        "clock": clk.fmt(new_clock) if new_clock else None}) + "\n")
-                    f.flush()
-                    os.fsync(f.fileno())
-                if self._journal:
-                    self._journal.close()
-                os.replace(tmp, self._path)
-                self._journal = open(self._path, "a", encoding="utf-8")
+            self._snapshot(state, new_clock)
             self.state = state
             self.clock = new_clock
 
-    def _apply(self, path, value, is_del):
+    def _snapshot(self, state: dict, clock: datetime | None) -> None:
+        """Atomically make the journal one `replace` record: write a temp file, fsync it,
+        rename it over the journal, fsync the directory."""
+        if not self._path:
+            return
+        tmp = self._path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(json.dumps({"replace": state, "clock": clk.fmt(clock) if clock else None},
+                               separators=(",", ":")) + "\n")
+            f.flush()
+            os.fsync(f.fileno())
+        if self._journal:
+            self._journal.close()
+        os.replace(tmp, self._path)
+        dfd = os.open(os.path.dirname(self._path), os.O_RDONLY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
+        self._journal = open(self._path, "a", encoding="utf-8")
+
+    def _apply(self, path, value, flag):
         node = self.state
         for k in path[:-1]:
             node = node.setdefault(k, {})
-        if is_del:
+        if flag == "append":
+            node.setdefault(path[-1], []).extend(value)
+        elif flag:
             node.pop(path[-1], None)
         else:
             node[path[-1]] = value
 
     def _write(self, rec: dict) -> None:
+        """Append one record and force it to disk before the caller acknowledges anything."""
         if self._journal:
             self._journal.write(json.dumps(rec, separators=(",", ":")) + "\n")
             self._journal.flush()
+            os.fsync(self._journal.fileno())
 
     def _replay(self) -> None:
         if not os.path.exists(self._path):

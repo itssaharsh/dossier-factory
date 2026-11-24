@@ -18,7 +18,7 @@ from . import clock as clk
 from . import errors
 from .builds import BuildManager
 from .errors import ApiError
-from .store import FIELD_NAMES, Store, empty_fields, fresh_state, prepare_import
+from .store import ALL_FIELDS, FIELD_NAMES, Store, empty_fields, fresh_state, prepare_import
 
 log = logging.getLogger("dossier")
 
@@ -146,8 +146,14 @@ class Service:
             route = {"POST": self.login}
         elif path == "/dossiers":
             route = {"GET": self.list_dossiers, "POST": self.create_dossier}
+        elif path == "/changes":
+            route = {"GET": self.changes}
         elif len(segs) == 2 and segs[0] == "dossiers":
             route = {"GET": self.get_dossier}
+        elif len(segs) == 3 and segs[0] == "dossiers" and segs[2] == "history":
+            route = {"GET": self.history}
+        elif len(segs) == 3 and segs[0] == "dossiers" and segs[2] == "values":
+            route = {"GET": self.values}
         elif len(segs) == 3 and segs[0] == "dossiers" and segs[2] == "refresh":
             route = {"POST": self.refresh}
         if route is None:
@@ -392,6 +398,39 @@ class Service:
                 raise errors.not_found("no dossier for this domain")
             return 200, json.loads(json.dumps(dossier_view(d)))
 
+    def values(self, ctx):
+        raise errors.not_found("not yet available")  # S3-2: wired to temporal.py next
+
+    def history(self, ctx):
+        self.authenticate(ctx)
+        domain = normalise_domain(ctx["segs"][1])
+        with self.store.lock:
+            d = self.store.state["dossiers"].get(domain)
+            if d is None:
+                raise errors.not_found("no dossier for this domain")
+            hist = d.get("history") or {}
+            out = {n: list(hist.get(n) or []) for n in ALL_FIELDS}
+            return 200, json.loads(json.dumps({"domain": domain, "fields": out}))
+
+    def changes(self, ctx):
+        self.authenticate(ctx)
+        qs = ctx["qs"]
+        since = int_param(qs, "since", 0, 0, None)
+        limit = int_param(qs, "limit", 50, 1, 200)
+        with self.store.lock:
+            feed = self.store.state.get("feed") or []
+            # the feed is kept in seq order; find the first entry past `since`
+            lo, hi = 0, len(feed)
+            while lo < hi:
+                mid = (lo + hi) // 2
+                if feed[mid]["seq"] <= since:
+                    lo = mid + 1
+                else:
+                    hi = mid
+            page = feed[lo:lo + limit]
+            more = lo + limit < len(feed)
+            return 200, json.loads(json.dumps({"changes": page, "has_more": more}))
+
     def list_dossiers(self, ctx):
         self.authenticate(ctx)
         qs = ctx["qs"]
@@ -531,7 +570,7 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, stream=sys.stderr,
                         format="%(asctime)s %(levelname)s %(name)s %(message)s")
     port = int(os.environ.get("PORT") or 8080)
-    data_dir = os.environ.get("DOSSIER_DATA_DIR") or None
+    data_dir = os.environ.get("DOSSIER_DATA_DIR") or "/var/lib/dossier"
     try:  # warm the research engine and its provider SDKs before serving
         from .research import engine  # noqa: F401
     except Exception:  # noqa: BLE001

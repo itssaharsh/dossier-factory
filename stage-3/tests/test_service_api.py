@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dossier import app as appmod  # noqa: E402
 from dossier import research  # noqa: E402
+from dossier import auth  # noqa: E402
 
 FIX = {"now": "2026-03-01T09:00:00+00:00",
        "users": [{"id": "u_ada", "email": "ada@example.com", "password": "correct horse",
@@ -468,6 +469,22 @@ class TestJournal(Base):
     def tearDown(self):
         super().tearDown()
         self._tmp.cleanup()
+
+    def test_torn_tail_and_restart_twice(self):
+        t = self.login()
+        self.req("POST", "/_test/clock", {"now": "2026-03-02T10:00:00+00:00"})
+        self.req("POST", "/dossiers", {"domain": "k.test"}, token=t, key="k")
+        d = self.wait_state(t, "k.test", "ready")
+        path = os.path.join(self.data_dir, "journal.jsonl")
+        with open(path, "a", encoding="utf-8") as f:
+            f.write('{"ops":[[["dossiers","k.test","spent_units"],99')  # kill mid-write
+        svc = appmod.Service(self.data_dir)          # restart 1: replays, drops the torn tail
+        self.assertEqual(svc.store.state["dossiers"]["k.test"]["spent_units"], d["spent_units"])
+        self.assertEqual(svc.store.now().isoformat(), "2026-03-02T10:00:00+00:00")
+        svc.store.commit([(("dossiers", "k.test", "spent_units"), 5)])
+        svc2 = appmod.Service(self.data_dir)         # restart 2: the later append survived
+        self.assertEqual(svc2.store.state["dossiers"]["k.test"]["spent_units"], 5)
+        self.assertIn(auth.token_digest(t), svc2.store.state["tokens"])
 
     def test_replay_after_restart(self):
         t = self.login()
