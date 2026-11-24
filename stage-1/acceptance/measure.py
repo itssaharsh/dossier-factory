@@ -3,19 +3,16 @@
 
   measure.py --service http://localhost:8000 --mock http://localhost:8080 \
              --admin-token $MOCK_ADMIN_TOKEN --corpus <corpus/sample dir> \
-             [--expect expect.json] [--domains 8] [--baseline] [--out report.json]
+             [--domains 8] [--baseline] [--out report.json]
 
 Fixed workload: the corpus company files, sorted by name, first N (default all), epoch 0,
 weather off, no faults, one build per domain in that order. Same inputs every run.
 Spend = sum of `cost` in the mock's own call log, reset before each build.
 
-Correctness (never reads key.json):
-  * citation check (spec §3 rule 1): every cited excerpt must be a whitespace-normalised
-    substring of some text the mock served in this build.
-  * --expect FILE ({domain: {field: value|null}}, supplied by spec-analyst's probes): a field
-    is correct when known with the expected value, or unknown when expected null; also requires
-    its citations to pass.
-  Without --expect, `correct` = known fields whose citations all verify (reported as proxy).
+Correctness (never reads key.json): oracle = probes/expected.py. A field is correct when known with a
+value in allowed[f] AND every cited excerpt is a whitespace-normalised substring of a text the mock
+served in this build, or when unknown and not required[f]. Also reports spent_units vs log cost and
+uncited_units (units of calls whose served text yielded no cited excerpt: savings candidates).
 """
 import argparse, glob, json, os, re, sys, time, urllib.request, urllib.error
 
@@ -68,91 +65,84 @@ def served_texts(calls):
 
 
 def cites_of(f):
-    """Tolerant extraction of excerpts from a field object."""
-    for k in ("citations", "evidence", "sources", "excerpts"):
-        v = f.get(k)
-        if isinstance(v, list):
-            res = []
-            for c in v:
-                if isinstance(c, dict):
-                    res.append(c.get("excerpt") or c.get("snippet") or c.get("text") or "")
-                elif isinstance(c, str):
-                    res.append(c)
-            return res
-    return []
+    return [c.get("excerpt", "") for c in (f.get("citations") or []) if isinstance(c, dict)]
 
 
 def is_known(f):
-    if not isinstance(f, dict):
-        return False
-    st = f.get("status", f.get("state"))
-    if isinstance(st, str):
-        return st == "known"
-    return f.get("value") is not None
+    return isinstance(f, dict) and f.get("status") == "known" and f.get("value") is not None
 
 
-def build_and_wait(service, domain, refresh=False, limit=300):
+def build_and_wait(service, tok, domain, refresh=False, limit=300):
     path = f"/dossiers/{domain}/refresh" if refresh else "/dossiers"
-    body = None if refresh else {"domain": domain}
+    hdr = {"Authorization": f"Bearer {tok}", "Idempotency-Key": f"cost-{domain}-{time.time_ns()}"}
     t0 = time.time()
-    code, doc = http("POST", service + path, body)
-    deadline = t0 + limit
-    while time.time() < deadline:
-        code2, doc2 = http("GET", f"{service}/dossiers/{domain}")
-        if code2 == 200 and isinstance(doc2, dict):
-            st = doc2.get("status") or (doc2.get("build") or {}).get("status")
-            if st in ("ready", "failed"):
-                return time.time() - t0, st, doc2
-        time.sleep(0.25)
+    code, doc = http("POST", service + path, None if refresh else {"domain": domain}, hdr)
+    while time.time() < t0 + limit:
+        code2, doc2 = http("GET", f"{service}/dossiers/{domain}", None, {"Authorization": f"Bearer {tok}"})
+        if code2 == 200 and isinstance(doc2, dict) and doc2.get("state") in ("ready", "failed"):
+            return time.time() - t0, doc2["state"], doc2
+        time.sleep(0.2)
     return time.time() - t0, "timeout", doc
 
 
 def measure(args):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "probes"))
+    from expected import load_corpus, expected
+    from lib import FIXTURE
+    corpus = load_corpus(args.corpus)
     mock = Mock(args.mock, args.admin_token)
-    domains = [os.path.basename(p)[:-5] for p in sorted(glob.glob(os.path.join(args.corpus, "*.test.json")))]
+    domains = sorted(d for d in corpus)
     domains = domains[: args.domains] if args.domains else domains
-    expect = json.load(open(args.expect)) if args.expect else None
-    rows, tot = [], dict(spend=0, produced=0, correct=0, bad_cite=0, cap_breaches=0, builds=0)
+    mock.reset(0)
+    c, _ = http("POST", args.service + "/_test/reset", FIXTURE)
+    c, lg = http("POST", args.service + "/auth/login",
+                 {"email": FIXTURE["users"][0]["email"], "password": FIXTURE["users"][0]["password"]})
+    tok = lg["token"]
+    rows, tot = [], dict(spend=0, produced=0, correct=0, bad_cite=0, cap_breaches=0, builds=0,
+                         uncited_units=0, spent_units_mismatch=0, failed_builds=0)
     for d in domains:
         mock.reset(0)
-        secs, st, doc = build_and_wait(args.service, d)
+        secs, st, doc = build_and_wait(args.service, tok, d)
         calls = mock.log()
         spend = spend_of(calls)
         texts = served_texts(calls)
+        e = expected(corpus, d, 0)
         fields = (doc or {}).get("fields", {}) if isinstance(doc, dict) else {}
         prod = corr = badc = 0
-        per = {}
+        per, cited = {}, []
         for name in FIELDS:
             f = fields.get(name)
             if not is_known(f):
-                if expect is not None and (expect.get(d, {}).get(name) is None):
-                    corr += 0  # unknown-when-null: correct but not "produced"
-                per[name] = "unknown"
+                ok = st == "ready" and not e["required"][name]
+                corr += ok
+                per[name] = "unknown_ok" if ok else "unknown_but_required"
                 continue
             prod += 1
-            ex = cites_of(f)
-            cite_ok = bool(ex) and all(any(norm(e) in t for t in texts) for e in ex if e)
-            if not cite_ok:
-                badc += 1
-            ok = cite_ok
-            if expect is not None:
-                ok = ok and norm(str(f.get("value"))) == norm(str(expect.get(d, {}).get(name)))
-            corr += ok
-            per[name] = "ok" if ok else ("bad_citation" if not cite_ok else "wrong")
-        by = {}
+            ex = [x for x in cites_of(f) if x]
+            cited += [norm(x) for x in ex]
+            cite_ok = bool(ex) and all(any(norm(x) in t for t in texts) for x in ex)
+            val_ok = f["value"] in e["allowed"][name]
+            badc += not cite_ok
+            corr += cite_ok and val_ok
+            per[name] = "ok" if (cite_ok and val_ok) else ("bad_citation" if not cite_ok else "wrong_value")
+        by, uncited = {}, 0
         for c in calls:
             k = f"{c['provider']}.{c['method']}" + (f".{c['depth']}" if c.get("depth") else "")
-            e = by.setdefault(k, {"n": 0, "units": 0, "refused": 0})
-            e["n"] += 1; e["units"] += c.get("cost", 0); e["refused"] += c.get("status", 200) >= 400
-        rows.append(dict(domain=d, status=st, secs=round(secs, 2), spend=spend,
-                         budget_share=round(spend / CAP, 3), produced=prod, correct=corr,
-                         bad_citations=badc, fields=per, calls=by))
-        tot["spend"] += spend; tot["produced"] += prod; tot["correct"] += corr
-        tot["bad_cite"] += badc; tot["cap_breaches"] += spend > CAP; tot["builds"] += 1
-        print(f"{d}: {st} {secs:.1f}s spend={spend}/{CAP} produced={prod} correct={corr}", file=sys.stderr)
+            x = by.setdefault(k, {"n": 0, "units": 0, "refused": 0})
+            x["n"] += 1; x["units"] += c.get("cost", 0); x["refused"] += c.get("status", 200) >= 400
+            if c.get("cost", 0) and not any(ct in norm(s.get("text", "")) for ct in cited for s in (c.get("served") or [])):
+                uncited += c["cost"]
+        mism = isinstance(doc, dict) and doc.get("spent_units") != spend
+        rows.append(dict(domain=d, state=st, secs=round(secs, 2), spend=spend, spent_units=(doc or {}).get("spent_units"),
+                         budget_share=round(spend / CAP, 3), produced=prod, correct=corr, bad_citations=badc,
+                         uncited_units=uncited, fields=per, calls=by))
+        tot["spend"] += spend; tot["produced"] += prod; tot["correct"] += corr; tot["bad_cite"] += badc
+        tot["cap_breaches"] += spend > CAP; tot["builds"] += 1; tot["uncited_units"] += uncited
+        tot["spent_units_mismatch"] += bool(mism); tot["failed_builds"] += st != "ready"
+        print(f"{d}: {st} {secs:.1f}s spend={spend}/{CAP} produced={prod} correct={corr} uncited_units={uncited}", file=sys.stderr)
     tot["spend_per_correct"] = round(tot["spend"] / tot["correct"], 3) if tot["correct"] else None
     tot["avg_budget_share"] = round(tot["spend"] / (CAP * tot["builds"]), 3) if tot["builds"] else None
-    tot["oracle"] = "expect-file" if expect is not None else "proxy:citations-verified"
+    tot["oracle"] = "probes/expected.py (spec-analyst) + citation substring check"
     return dict(service=rows, total=tot)
 
 
@@ -200,7 +190,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--service"); ap.add_argument("--mock", required=True)
     ap.add_argument("--admin-token", default=os.environ.get("MOCK_ADMIN_TOKEN", ""))
-    ap.add_argument("--corpus", required=True); ap.add_argument("--expect")
+    ap.add_argument("--corpus", required=True)
     ap.add_argument("--domains", type=int, default=0); ap.add_argument("--baseline", action="store_true")
     ap.add_argument("--out")
     a = ap.parse_args()
