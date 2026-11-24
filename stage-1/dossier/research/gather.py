@@ -123,6 +123,8 @@ class Gatherer:
         self.pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="research")
         self.exact_search_done = False
         self.router_error: Optional[str] = None
+        self.consec_fail: dict[str, int] = {}
+        self.ok_calls: dict[str, int] = {}
 
     # ------------------------------------------------------------------ plumbing
     @property
@@ -145,8 +147,16 @@ class Gatherer:
         with self.lock:
             return self.budget - self.spent
 
-    def can_start(self, units: int, min_left: float = MIN_CALL_WAIT + 2) -> bool:
+    def down(self, provider: str) -> bool:
+        """A provider that keeps refusing every call is not asked again in this build."""
+        with self.lock:
+            limit = 2 if self.ok_calls.get(provider, 0) == 0 else 3
+            return self.consec_fail.get(provider, 0) >= limit
+
+    def can_start(self, units: int, min_left: float = MIN_CALL_WAIT + 2, provider: str = "") -> bool:
         if self.cancelled():
+            return False
+        if provider and self.down(provider):
             return False
         if self.left() < min_left:
             return False
@@ -186,7 +196,7 @@ class Gatherer:
         """Run one provider call with budget reserved before it; returns the result or None."""
         attempt = 0
         while True:
-            if not self.can_start(units):
+            if not self.can_start(units, provider=provider):
                 return None
             with self.lock:
                 if self.spent + units > self.budget:
@@ -211,6 +221,8 @@ class Gatherer:
                 with self.lock:
                     self.calls.append(rec)
                     self.successes += 1
+                    self.consec_fail[provider] = 0
+                    self.ok_calls[provider] = self.ok_calls.get(provider, 0) + 1
                 return result
             status = self._refused(err)
             if status is not None:
@@ -233,6 +245,9 @@ class Gatherer:
             retryable = (status is not None and status > 0 and (status == 429 or status >= 500)) or \
                         (status is None and retry_timeout and rec["status"] == "timeout")
             if not retryable or attempt + 1 >= MAX_ATTEMPTS:
+                if rec["status"] != "no_page":
+                    with self.lock:
+                        self.consec_fail[provider] = self.consec_fail.get(provider, 0) + 1
                 return None
             attempt += 1
             if status == 429:
@@ -273,6 +288,17 @@ class Gatherer:
                        complete=complete, source="search", depth=depth)
             out.append(s)
             self._record_page(s)
+        return out
+
+    def search_many(self, provider: str, queries: list[str], depth: str) -> list[list[Served]]:
+        """Several searches at once (each its own call, retried on its own); results in query order."""
+        futs = [self.pool.submit(self.search, provider, q, depth) for q in queries]
+        out = []
+        for f in futs:
+            try:
+                out.append(f.result() or [])
+            except Exception:  # noqa: BLE001
+                out.append([])
         return out
 
     # ------------------------------------------------------------------ extract

@@ -101,12 +101,11 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
         _ingest(ev, pool, g.extract(own[:6]), g.live)
 
     # 3. fields still unknown: cheap searches with other queries (they also find URLs)
-    for f in list(ev.unresolved()):
-        if not g.can_start(1):
-            break
-        q = f"{support.company_name(domain).title()} {FIELD_QUERY_WORDS[f]}"
-        served = g.search("nimble", q, "lite")
-        if served:
+    todo = list(ev.unresolved())[:max(0, g.remaining_units())]
+    if todo:
+        name = support.company_name(domain).title()
+        queries = [f"{name} {FIELD_QUERY_WORDS[f]}" for f in todo]
+        for served in g.search_many("nimble", queries, "lite"):
             _ingest(ev, pool, served, g.live)
 
     # 4. one research run for the fields the pages did not settle
