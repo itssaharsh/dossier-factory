@@ -218,7 +218,7 @@ class Service:
         except (UnicodeDecodeError, ValueError, RecursionError):
             raise errors.malformed("body is not valid JSON")
         if not isinstance(obj, dict):
-            raise errors.invalid("export object required")
+            raise errors.malformed("body must be a JSON object")  # RUL-4
         if obj.get("track") != "dossier":
             raise errors.invalid("track must be dossier")
         fv = obj.get("format_version")
@@ -249,7 +249,7 @@ class Service:
             raise errors.invalid("email must be of the form local@domain")
         if len(password) < 8:
             raise errors.invalid("password must be at least 8 characters")
-        if not name.strip() or len(name) > 100:
+        if not name or len(name) > 100:  # RUL-6: counted in characters
             raise errors.invalid("display_name must be 1 to 100 characters")
         ek = auth.email_key(email)
         with self.store.lock:
