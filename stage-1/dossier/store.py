@@ -177,52 +177,98 @@ class Store:
         return st
 
 
+def _is_int(v) -> bool:
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _valid_field(name: str, f) -> bool:
+    """A field exactly as GET /dossiers/{domain} serves it (R1.43)."""
+    if not isinstance(f, dict) or f.get("status") not in ("known", "unknown"):
+        return False
+    value, cits = f.get("value"), f.get("citations")
+    if not isinstance(cits, list):
+        return False
+    if f["status"] == "unknown":
+        return value is None and cits == []
+    if value is None or not cits:
+        return False
+    if name in ("founded_year", "funding_total"):
+        if not _is_int(value):
+            return False
+    elif not isinstance(value, str):
+        return False
+    for c in cits:
+        if not isinstance(c, dict):
+            return False
+        if not all(isinstance(c.get(k), str) for k in ("url", "excerpt", "provider")):
+            return False
+    return True
+
+
 def validate_state(st) -> bool:
-    """Structural check of an imported `state` object."""
+    """Check an imported `state` object against everything the service later serves from it."""
     from . import auth
+    from .app import normalise_domain
+    from .errors import ApiError
     if not isinstance(st, dict) or st.get("state_version") != STATE_VERSION:
         return False
     for k in ("users", "emails", "tokens", "dossiers", "builds", "idem", "seq"):
         if not isinstance(st.get(k), dict):
             return False
     for uid, u in st["users"].items():
-        if not isinstance(u, dict) or u.get("id") != uid:
+        if not isinstance(u, dict) or u.get("id") != uid or not uid or len(uid) > 64:
             return False
         if not isinstance(u.get("email"), str) or not isinstance(u.get("display_name"), str):
             return False
         if not auth.valid_hash(u.get("password_hash")):
             return False
+        if st["emails"].get(auth.email_key(u["email"])) != uid:
+            return False
     for ek, uid in st["emails"].items():
-        if uid not in st["users"]:
+        if uid not in st["users"] or auth.email_key(st["users"][uid]["email"]) != ek:
             return False
     for t in st["tokens"].values():
         if not isinstance(t, dict) or t.get("user_id") not in st["users"]:
             return False
+    ids = set()
     for dom, d in st["dossiers"].items():
         if not isinstance(d, dict) or d.get("domain") != dom:
             return False
-        if not isinstance(d.get("dossier_id"), str):
+        try:
+            if normalise_domain(dom) != dom:
+                return False
+        except ApiError:
             return False
+        did = d.get("dossier_id")
+        if not isinstance(did, str) or not did or len(did) > 64 or did in ids:
+            return False
+        ids.add(did)
         if d.get("outcome") not in ("ready", "failed", None):
             return False
         f = d.get("fields")
-        if not isinstance(f, dict) or any(not isinstance(f.get(n), dict) for n in FIELD_NAMES):
+        if not isinstance(f, dict) or not all(_valid_field(n, f.get(n)) for n in FIELD_NAMES):
             return False
-        if not isinstance(d.get("spent_units"), int) or isinstance(d.get("spent_units"), bool):
+        if not _is_int(d.get("spent_units")) or d["spent_units"] < 0:
             return False
         ra = d.get("researched_at")
-        if ra is not None and clk.parse_rfc3339(ra) is None:
+        if ra is not None and (not isinstance(ra, str) or clk.parse_rfc3339(ra) is None):
             return False
         if d.get("building"):
             return False
-        if not isinstance(d.get("builds", []), list):
+        b = d.get("builds", [])
+        if not isinstance(b, list) or not all(isinstance(x, str) for x in b):
             return False
+    if not all(isinstance(b, dict) for b in st["builds"].values()):
+        return False
     for r in st["idem"].values():
-        if not isinstance(r, dict) or not isinstance(r.get("status"), int):
+        if not isinstance(r, dict) or not _is_int(r.get("status")) or not 200 <= r["status"] < 300:
             return False
-        if "response" not in r or r.get("user_id") not in st["users"]:
+        if not isinstance(r.get("response"), dict) or r.get("user_id") not in st["users"]:
+            return False
+        if not all(isinstance(r.get(k), str) for k in ("key", "method", "path", "body")):
             return False
     for k in ("user", "dossier", "build"):
-        if not isinstance(st["seq"].get(k, 0), int):
+        v = st["seq"].get(k, 0)
+        if not _is_int(v) or v < 0:
             return False
     return True

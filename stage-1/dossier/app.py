@@ -25,6 +25,7 @@ log = logging.getLogger("dossier")
 MAX_BODY = 1024 * 1024 * 1024  # import bodies carry raw provider responses
 _LABEL = re.compile(r"[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?", re.ASCII)
 _DIGITS = re.compile(r"[0-9]+", re.ASCII)
+_HEX = re.compile(r"[0-9A-Fa-f]{1,16}", re.ASCII)
 JSON_CT = "application/json; charset=utf-8"
 
 
@@ -71,7 +72,12 @@ def int_param(qs: dict, name: str, default: int, lo: int, hi: int | None) -> int
     raw = qs[name][0]
     if not _DIGITS.fullmatch(raw):
         raise errors.invalid(f"{name} must be an integer")
-    v = int(raw)
+    digits = raw.lstrip("0") or "0"
+    if len(digits) > 18:  # beyond any bound; never hand Python's int() 4300+ digits
+        if hi is not None:
+            raise errors.invalid(f"{name} is out of range")
+        return 10 ** 18  # a valid, unbounded value (offset): past every item
+    v = int(digits)
     if v < lo or (hi is not None and v > hi):
         raise errors.invalid(f"{name} is out of range")
     return v
@@ -413,7 +419,11 @@ class Handler(BaseHTTPRequestHandler):
             chunks, total = [], 0
             while True:
                 line = self.rfile.readline(65537)
-                size = int(line.split(b";")[0].strip() or b"0", 16)
+                size_s = line.split(b";")[0].strip().decode("latin-1")
+                if not _HEX.fullmatch(size_s):
+                    self.close_connection = True
+                    raise errors.malformed("bad chunk size")
+                size = int(size_s, 16)
                 if size == 0:
                     while self.rfile.readline(65537) not in (b"\r\n", b"\n", b""):
                         pass
@@ -427,11 +437,10 @@ class Handler(BaseHTTPRequestHandler):
         cl = self.headers.get("Content-Length")
         if not cl:
             return b""
-        try:
-            n = int(cl)
-        except ValueError:
+        if not _DIGITS.fullmatch(cl.strip()) or len(cl.strip()) > 12:
             self.close_connection = True
             raise errors.malformed("bad Content-Length")
+        n = int(cl.strip())
         if n < 0 or n > MAX_BODY:
             self.close_connection = True
             raise ApiError(413, "payload_too_large", "body too large")
@@ -447,6 +456,18 @@ class Handler(BaseHTTPRequestHandler):
             log.exception("unhandled error")
             status, payload = 500, {"error": {"code": "internal_error", "message": "internal error"}}
         self._send(status, payload)
+
+    def send_error(self, code, message=None, explain=None):
+        """http.server's own errors (bad request line, oversized headers) also get the
+        JSON error body of spec §5."""
+        self.close_connection = True
+        codes = {400: "malformed_request", 404: "not_found", 431: "malformed_request",
+                 414: "malformed_request"}
+        try:
+            self._send(code, {"error": {"code": codes.get(code, "malformed_request"),
+                                        "message": message or "bad request"}})
+        except OSError:
+            pass
 
     def _send(self, status: int, payload):
         if payload is None:

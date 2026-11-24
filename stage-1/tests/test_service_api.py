@@ -395,6 +395,63 @@ class TestResetImport(Base):
         self.assertEqual(self.req("GET", "/dossiers", token=t)[0], 200)
 
 
+class TestHostile(Base):
+    """F-S1-3-1 / F-S1-3-2 (builder-two review): no 5xx; import validates served shapes."""
+
+    def raw(self, data: bytes) -> int:
+        import socket
+        s = socket.create_connection(("127.0.0.1", self.port), timeout=10)
+        try:
+            s.sendall(data)
+            return int(s.recv(64).split(b" ")[1])
+        finally:
+            s.close()
+
+    def test_huge_integers(self):
+        t = self.login()
+        self.assertEqual(self.req("GET", "/dossiers?limit=" + "9" * 5000, token=t)[0], 422)
+        self.assertEqual(self.req("GET", "/dossiers?limit=1" + "0" * 4400, token=t)[0], 422)
+        self.assertEqual(self.req("GET", "/dossiers?limit=" + "0" * 5000 + "7", token=t)[0], 200)
+        s, b = self.req("GET", "/dossiers?offset=" + "9" * 5000, token=t)
+        self.assertEqual((s, b), (200, {"dossiers": [], "has_more": False}))
+
+    def test_bad_framing(self):
+        for data in (b"POST /auth/login HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\nZZ\r\nabc\r\n0\r\n\r\n",
+                     b"POST /auth/login HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\n\r\n",
+                     b"POST /auth/login HTTP/1.1\r\nHost: x\r\nContent-Length: 1_0\r\n\r\n",
+                     b"POST /auth/login HTTP/1.1\r\nHost: x\r\nContent-Length: -1\r\n\r\n"):
+            self.assertEqual(self.raw(data), 400, data)
+
+    def _import_with(self, mutate):
+        t = self.login()
+        self.req("POST", "/dossiers", {"domain": "v.test"}, token=t, key="k")
+        self.wait_state(t, "v.test", "ready")
+        s, exp = self.req("GET", "/_test/export")
+        mutate(exp["state"])
+        s, _ = self.req("POST", "/_test/import", exp)
+        self.assertEqual(s, 422)
+        self.assertEqual(self.req("GET", "/dossiers/v.test", token=t)[0], 200)  # unchanged
+
+    def test_import_rejects_bad_fields(self):
+        def bad(field):
+            return lambda st: st["dossiers"]["v.test"]["fields"].__setitem__("ceo", field)
+        for f in ({"value": 5, "status": "known", "citations": "oops"},
+                  {"value": "x", "status": "known", "citations": []},
+                  {"value": "x", "status": "unknown", "citations": []},
+                  {"value": None, "status": "maybe", "citations": []},
+                  {"value": 5, "status": "known", "citations": [{"url": "u", "excerpt": "e", "provider": "nimble"}]},
+                  {"value": "x", "status": "known", "citations": [{"url": "u"}]}):
+            self._import_with(bad(f))
+
+    def test_import_rejects_bad_idem_and_ids(self):
+        def resp(st):
+            for r in st["idem"].values():
+                r["response"] = "notadict"
+        self._import_with(resp)
+        self._import_with(lambda st: st["dossiers"]["v.test"].__setitem__("dossier_id", "x" * 65))
+        self._import_with(lambda st: st["dossiers"].__setitem__("V.test", st["dossiers"].pop("v.test")))
+
+
 class TestJournal(Base):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
