@@ -362,24 +362,21 @@ def prepare_import(st):
     """The state to install for an imported `state` object, or None when it is invalid.
     Stage-1 (state_version 1) and stage-2 (2) states are validated as their service served
     them, then migrated (spec stage 3 "Upgrades"); stage-3 states are validated as served."""
-    from .migrate_import import migrate_v2
+    from .migrate_import import migrate
     if not isinstance(st, dict):
         return None
     v = st.get("state_version")
     if isinstance(v, bool):
         return None
-    if v == 1:
-        if not validate_state(st, 1):
+    if v in (1, 2):
+        if not validate_state(st, v):
             return None
-        st = migrate_v1(st)
-        for d in st["dossiers"].values():  # stage-1 state counts as one ready build
-            d["stage1_builds"] = d.get("builds") or []
-            d["builds"] = []
-        v = 2
-    if v == 2:
-        if not validate_state(st, 2):
+        try:
+            st = migrate(st, v)
+        except Exception:  # noqa: BLE001 - a state the migration cannot read is invalid
+            import logging
+            logging.getLogger("dossier.store").exception("import migration failed")
             return None
-        st = migrate_v2(st)
     return st if validate_state(st, STATE_VERSION) else None
 
 

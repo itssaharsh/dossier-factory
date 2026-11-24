@@ -83,7 +83,9 @@ def stage1_export(token: str) -> dict:
                           "outcome": "failed", "fields": {n: {"value": None, "status": "unknown", "citations": []} for n in s1_fields},
                           "researched_at": None, "spent_units": 0, "builds": ["b_3"], "building": None}},
         "builds": {
-            "b_1": {"build_id": "b_1", "status": "ready", "pages": [page_own, page_agg], "calls": []},
+            "b_1": {"build_id": "b_1", "status": "ready", "pages": [page_own, page_agg], "calls": [],
+                    "started_at": "2026-03-01T09:00:00+00:00", "spent_units": 30,
+                    "fields": s1_fields},
             "b_2": {"build_id": "b_2", "status": "failed", "pages": [], "calls": []},
             "b_3": {"build_id": "b_3", "status": "failed", "pages": [], "calls": []}},
         "idem": {json.dumps(["u_ada", "lost", "POST", "/dossiers"], separators=(",", ":")): {

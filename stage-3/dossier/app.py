@@ -16,7 +16,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from . import auth, idem, ui
 from . import clock as clk
 from . import errors
-from .builds import BuildManager, select_executives, select_six, valid_day
+from . import temporal
+from .builds import BuildManager, valid_day
 from .errors import ApiError
 from .store import ALL_FIELDS, FIELD_NAMES, Store, empty_fields, fresh_state, prepare_import
 
@@ -117,37 +118,9 @@ def ts_param(qs: dict, name: str):
     return raw, dt
 
 
-def ready_builds(st: dict, d: dict, as_of) -> list:
-    """The dossier's builds that completed ready with a time at or before as_of, in build order."""
-    out = []
-    for bid in d.get("builds") or []:
-        b = st["builds"].get(bid)
-        if not b or b.get("status") != "ready":
-            continue
-        t = clk.parse_rfc3339(b.get("started_at") or "")
-        if t is not None and t <= as_of:
-            out.append(b)
-    return out
-
-
-def holding_versions(builds: list) -> list:
-    """Page versions with the date range each holds on (spec /values; RUL3-6):
-    [(start, end, version)], start/end 'YYYY-MM-DD' strings, end exclusive or None."""
-    by_url: dict = {}
-    for b in builds:
-        for v in b.get("page_versions") or []:
-            url, tf = v.get("url"), v.get("true_from")
-            vs = by_url.setdefault(url, [])  # earlier versions still in force: [start, end, v]
-            if tf is None:
-                vs.clear()
-            else:
-                vs[:] = [e for e in vs if not (e[0] is not None and e[0] >= tf)]
-                if vs:
-                    last = vs[-1]
-                    if last[0] is not None and (last[1] is None or last[1] > tf):
-                        last[1] = tf
-            vs.append([tf, None, v])
-    return [tuple(e) for vs in by_url.values() for e in vs]
+def dossier_builds(st: dict, d: dict) -> list:
+    """The dossier's builds in build order (stage 3: they answer ?as_of= and /values)."""
+    return [st["builds"][bid] for bid in d.get("builds") or [] if bid in st["builds"]]
 
 
 def summary(st_dossier: dict) -> dict:
@@ -454,19 +427,23 @@ class Service:
                 raise errors.not_found("no dossier for this domain")
             if as_of is None:
                 return 200, json.loads(json.dumps(dossier_view(d)))
-            ready = ready_builds(st, d, as_of)
-            if not ready:
+            builds = dossier_builds(st, d)
+            snap_build = temporal.ready_build_at(builds, as_of)
+            if snap_build is None:
                 raise errors.not_found("no build of this dossier completed ready at or before as_of")
-            snap = ready[-1].get("snapshot") or {}
-            spent = 0
-            for bid in d.get("builds") or []:
-                b = st["builds"].get(bid) or {}
-                t = clk.parse_rfc3339(b.get("started_at") or "")
-                if b.get("status") in ("ready", "failed") and t is not None and t <= as_of:
-                    spent += b.get("spent_units", 0)
+            snap = snap_build.get("snapshot") or {}
+            fields = fields_view(snap.get("fields") or snap_build.get("fields"))
+            snap_time = clk.parse_rfc3339(snap_build.get("started_at"))
+            hist = d.get("history") or {}
+            for n, f in fields.items():
+                # the selected value's times from the history as of that build (RUL3-5)
+                h = temporal.field_as_of(hist.get(n) or [], snap_time)
+                if f["value"] is not None and h["value"] is not None and \
+                        temporal.same_field_value(n, h["value"], f["value"]):
+                    f["true_from"], f["learned_at"] = h["true_from"], h["learned_at"]
             view = {"dossier_id": d["dossier_id"], "domain": domain, "state": "ready",
-                    "researched_at": snap.get("researched_at"), "spent_units": spent,
-                    "fields": fields_view(snap.get("fields"))}
+                    "researched_at": snap.get("researched_at") or snap_build.get("started_at"),
+                    "spent_units": temporal.spent_at(builds, as_of), "fields": fields}
             return 200, json.loads(json.dumps(view))
 
     def values(self, ctx):
@@ -485,23 +462,10 @@ class Service:
             d = st["dossiers"].get(domain)
             if d is None:
                 raise errors.not_found("no dossier for this domain")
-            ready = ready_builds(st, d, as_of)
-            if not ready:
+            builds = dossier_builds(st, d)
+            if temporal.ready_build_at(builds, as_of) is None:
                 raise errors.not_found("no build of this dossier completed ready at or before as_of")
-            at: dict = {n: [] for n in ALL_FIELDS}
-            for start, end, v in holding_versions(ready):
-                if start is None or start > true_at or (end is not None and true_at >= end):
-                    continue
-                for c in v.get("candidates") or []:
-                    if c.get("field") in at:
-                        at[c["field"]].append(c)
-            out = {}
-            noop = lambda c: (None, None)  # noqa: E731
-            for n in FIELD_NAMES:
-                f = select_six(n, at[n], noop)
-                out[n] = {"value": f["value"], "true_from": f["true_from"], "citations": f["citations"]}
-            f = select_executives(at["executives"], noop)
-            out["executives"] = {"value": f["value"], "true_from": f["true_from"], "citations": f["citations"]}
+            out = temporal.values_at(builds, as_of, true_at)
             return 200, json.loads(json.dumps({"domain": domain, "true_at": true_at, "as_of": as_of_raw,
                                                "fields": out}))
 

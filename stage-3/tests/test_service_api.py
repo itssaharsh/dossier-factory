@@ -389,6 +389,7 @@ class TestResetImport(Base):
         # new dossier ids do not collide
         s, nb = self.req("POST", "/dossiers", {"domain": "new.test"}, token=t, key="k3")
         self.assertNotIn(nb["dossier_id"], {d1["dossier_id"], d3["dossier_id"]})
+        self.wait_state(t, "new.test", "ready")
         self.assertEqual(len(self.engine.calls), 3)
 
     def test_import_invalid(self):
