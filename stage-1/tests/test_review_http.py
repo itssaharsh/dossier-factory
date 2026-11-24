@@ -1,0 +1,76 @@
+"""S1-3 cross-review of the service shell: requests that must never answer 5xx (spec 5, R1.67).
+
+Each test starts the service in-process on an ephemeral port and sends one hostile request.
+"""
+from __future__ import annotations
+
+import http.client
+import json
+import os
+import socket
+import sys
+import tempfile
+import threading
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from dossier import app as appmod  # noqa: E402
+
+FIX = {"now": "2026-03-01T09:00:00+00:00",
+       "users": [{"id": "u_ada", "email": "ada@example.com", "password": "correct horse",
+                  "display_name": "Ada"}]}
+
+
+class ReviewHttp(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.srv = appmod.make_server("127.0.0.1", 0, cls.tmp.name)
+        cls.port = cls.srv.server_address[1]
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        c = http.client.HTTPConnection("127.0.0.1", cls.port, timeout=10)
+        c.request("POST", "/_test/reset", json.dumps(FIX), {"Content-Type": "application/json"})
+        assert c.getresponse().status == 204
+        c = http.client.HTTPConnection("127.0.0.1", cls.port, timeout=10)
+        c.request("POST", "/auth/login", json.dumps({"email": "ada@example.com", "password": "correct horse"}),
+                  {"Content-Type": "application/json"})
+        cls.auth = {"Authorization": "Bearer " + json.loads(c.getresponse().read())["token"]}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+        cls.srv.server_close()
+        cls.tmp.cleanup()
+
+    def get(self, path):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        c.request("GET", path, headers=self.auth)
+        r = c.getresponse()
+        r.read()
+        return r.status
+
+    def raw(self, data: bytes) -> int:
+        s = socket.create_connection(("127.0.0.1", self.port), timeout=10)
+        try:
+            s.sendall(data)
+            return int(s.recv(64).split(b" ")[1])
+        finally:
+            s.close()
+
+    def test_huge_integer_query_params_are_422_not_500(self):
+        for q in ("offset=" + "9" * 5000, "limit=" + "9" * 5000, "limit=1" + "0" * 4400):
+            self.assertEqual(self.get("/dossiers?" + q), 422, q[:20])
+
+    def test_bad_chunk_size_is_4xx(self):
+        status = self.raw(b"POST /auth/login HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n"
+                          b"ZZ\r\nabc\r\n0\r\n\r\n")
+        self.assertLess(status, 500)
+
+    def test_bad_content_length_is_4xx(self):
+        status = self.raw(b"POST /auth/login HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\n\r\n")
+        self.assertLess(status, 500)
+
+
+if __name__ == "__main__":
+    unittest.main()
