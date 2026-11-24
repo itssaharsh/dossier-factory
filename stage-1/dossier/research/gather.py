@@ -77,12 +77,26 @@ def _dump(obj: Any) -> str:
         return repr(obj)
 
 
-def build_router(timeout: float = SEARCH_TIMEOUT):
-    """One WebRouter for the process' build; Nimble is the default, Tavily is configured when present."""
-    from web_router import Provider, WebRouter
+_ROUTERS: dict[tuple, Any] = {}
+_ROUTERS_LOCK = threading.Lock()
 
+
+def build_router(timeout: float = SEARCH_TIMEOUT):
+    """The process' WebRouter (one per configuration, shared by every build); Nimble is the default,
+    Tavily is configured when its base URL is set."""
     if "NIMBLE_BASE_URL" in os.environ and not os.environ["NIMBLE_BASE_URL"].strip():
         del os.environ["NIMBLE_BASE_URL"]  # an empty value counts as set and breaks every call
+    key = (os.environ.get("NIMBLE_BASE_URL"), os.environ.get("TAVILY_BASE_URL"),
+           os.environ.get("NIMBLE_API_KEY"), os.environ.get("TAVILY_API_KEY"), timeout)
+    with _ROUTERS_LOCK:
+        if key not in _ROUTERS:
+            _ROUTERS[key] = _new_router(timeout)
+        return _ROUTERS[key]
+
+
+def _new_router(timeout: float):
+    from web_router import Provider, WebRouter
+
     cfg: dict[str, dict[str, Any]] = {"nimble": {"max_retries": 0, "timeout": timeout}}
     base = os.environ.get("NIMBLE_BASE_URL")
     if base:
