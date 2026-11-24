@@ -1,0 +1,49 @@
+{
+ "domain": "probe-delta.test",
+ "names": [
+  "Probe Delta"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-delta.test/",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Delta",
+   "text": "[Home](https://probe-delta.test/) | [Probe Delta raised $5M](https://probe-delta.test/funding) · [Jobs](https://probe-delta.test/jobs)\nProbe Delta CEO Kara Holt opened the new plant.\nProbe Delta is headquartered in Lyon.\nProbe Delta employs about [300 people](https://probe-delta.test/team) across Europe.\nProbe Delta was founded in 2003.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-delta.test"
+   }
+  },
+  {
+   "url": "https://probe-delta.test/offices",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Delta offices",
+   "text": "Probe Delta is headquartered in Nantes.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-delta.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}

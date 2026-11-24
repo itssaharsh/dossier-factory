@@ -1,0 +1,30 @@
+{
+ "domain": "probe-gamma.test",
+ "names": [
+  "Probe Gamma"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-gamma.test/",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Gamma",
+   "text": "Probe Gamma notes that it is based in Bergen.\nProbe Gamma (founded 1998) makes kites.\nAbout 1,200 staff work at Probe Gamma.\nProbe Gamma has raised 3 million US dollars.\nProbe Gamma's chief executive officer is Dr. Ines Park.\nProbe Gamma Ltd is the legal entity behind the brand.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-gamma.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}

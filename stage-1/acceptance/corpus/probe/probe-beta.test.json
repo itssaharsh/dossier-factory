@@ -1,0 +1,99 @@
+{
+ "domain": "probe-beta.test",
+ "names": [
+  "Probe Beta"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-beta.test/",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Beta",
+   "text": "Probe Beta was founded in 2011 and incorporated in 2012.\nProbe Beta employs 45-60 people.\nProbe Beta raised €20 million from local banks.\nProbe Beta is not headquartered in Oslo.\nThe CEO of Probe Beta is Anna Lee Marie Kowalski.\nProbe Beta raised $1.2345k in its first crowdfunding round.",
+   "facts": {
+    "ceo": "Probe Beta CEO: Dana Ruiz."
+   },
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-beta.test"
+   }
+  },
+  {
+   "url": "https://probe-beta.test/history",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Beta history",
+   "text": "In 1799 a guild of kite makers founded Probe Beta in a barn.\nProbe Beta registered as a company with the city later.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-beta.test"
+   }
+  },
+  {
+   "url": "https://probe-beta.test/news",
+   "kind": "news",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Beta news",
+   "text": "Probe Beta might name Paul Grant as CEO.\nProbe Beta Ltd is a trading name used by Probe Beta.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-beta.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {
+   "0": [
+    {
+     "field": "ceo",
+     "value": "Paul Grant",
+     "url": "https://probe-beta.test/news",
+     "excerpt": "Probe Beta might name Paul Grant as CEO."
+    },
+    {
+     "field": "legal_name",
+     "value": "Probe Beta Ltd",
+     "url": "https://probe-beta.test/news",
+     "excerpt": "Probe Beta Ltd is a trading name used by Probe Beta."
+    }
+   ],
+   "1": [
+    {
+     "field": "ceo",
+     "value": "Paul Grant",
+     "url": "https://probe-beta.test/news",
+     "excerpt": "Probe Beta might name Paul Grant as CEO."
+    },
+    {
+     "field": "legal_name",
+     "value": "Probe Beta Ltd",
+     "url": "https://probe-beta.test/news",
+     "excerpt": "Probe Beta Ltd is a trading name used by Probe Beta."
+    }
+   ]
+  }
+ }
+}
