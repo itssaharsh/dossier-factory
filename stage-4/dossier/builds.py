@@ -15,7 +15,8 @@ import time
 
 from . import clock as clk
 from . import selection
-from . import temporal
+from . import lineage, temporal
+from .research import budget as rbudget
 from .store import ALL_FIELDS, Append, DELETE, FIELD_NAMES, Store
 
 log = logging.getLogger("dossier.builds")
@@ -104,8 +105,57 @@ def served(selections: dict, records: dict) -> dict:
         f["learned_at"] = records[n]["learned_at"] if f.get("value") is not None else None
         if f.get("value") is None:
             f["true_from"] = None
+        f.setdefault("origins", [])
+        f.setdefault("corroborated", False)
+        f.setdefault("corroborated_since", None)
         out[n] = f
     return out
+
+
+def _member_map(field: str, f: dict) -> dict:
+    """{member key: [candidates of that member]} for executives ((title, name)) and investors
+    (name), from one build's served field."""
+    out: dict = {}
+    if field == "executives":
+        keys = [(m["title"], selection.canon_value(m["name"])) for m in (f.get("value") or [])]
+        for k in keys:
+            out[k] = [c for c in f.get("candidates") or []
+                      if c.get("title") == k[0] and selection.same_value(c.get("value"), k[1])]
+    else:
+        for name in f.get("value") or []:
+            k = selection.canon_value(name)
+            out[k] = [c for c in f.get("candidates") or [] if selection.same_value(c.get("value"), k)]
+    return out
+
+
+def corroborated_since(field: str, ready: list, value, history: list):
+    """Stage 4 corroborated_since of the selected value after the ready builds `ready`
+    (served-field snapshots in build order, the latest last; RUL4-3).
+    Six fields: standing origins accumulate over the builds since the one that made the value
+    selected (the learned_at of its latest history entry). executives/investors: per member,
+    since the build after which it last became a member."""
+    if value is None or not ready:
+        return None
+    snaps = [((b.get("snapshot") or {}).get("fields") or b.get("fields") or {}).get(field) or {} for b in ready]
+    times = [b.get("started_at") for b in ready]
+    if field in ("executives", "investors"):
+        maps = [_member_map(field, f) for f in snaps]
+        current = maps[-1]
+        became = {}
+        for k in current:
+            idx = len(maps) - 1
+            while idx > 0 and k in maps[idx - 1]:
+                idx -= 1
+            became[k] = idx
+        return lineage.corroborated_since_members(list(zip(times, maps)), became)
+    last = history[-1] if history else None
+    since = temporal.instant(last.get("learned_at")) if last and last.get("value") is not None else None
+    start = 0
+    if since is not None:
+        start = next((i for i, t in enumerate(times) if (temporal.instant(t) or 0) >= since), len(times) - 1)
+    seq = [(times[i], [c for c in snaps[i].get("candidates") or []
+                       if selection.same_value(c.get("value"), value)]) for i in range(start, len(snaps))]
+    return lineage.corroborated_since_single(seq)
 
 
 def normalise_fields(raw, retrieved_at: str | None = None) -> dict:
@@ -127,103 +177,65 @@ def ledger_spent(b: dict) -> int:
     return total
 
 
-class SharedPool:
-    """A batch's shared budget: every reservation of every build of the batch passes here."""
+class LedgerBudget(rbudget.Budget):
+    """The engine's Budget (research/budget.py) with a durable ledger (stage 4 Restarts).
 
-    def __init__(self, cap: int, used: int = 0):
-        self.cap = int(cap)
-        self.used = int(used)
-        self.lock = threading.Lock()
+    reserve() commits an intent entry, at the call's full price, to the journal (fsync'd)
+    before it returns True, so a kill -9 never loses a billed unit; refund()/settle() commit the
+    outcome. Caps: 80 units per build and, for a batch's build, the batch's SharedLedger."""
 
-    def take(self, units: int) -> bool:
-        with self.lock:
-            if self.used + units > self.cap:
-                return False
-            self.used += units
-            return True
-
-    def give_back(self, units: int) -> None:
-        with self.lock:
-            self.used = max(0, self.used - units)
-
-
-class LedgerBudget:
-    """A build's budget as the engine sees it (stage 4): reserve before each provider call,
-    settle after it. Every reservation and outcome is committed to the journal (fsync'd)
-    before the call starts / the engine continues, so a kill -9 never loses a billed unit.
-    Caps: 80 units per build (§9) and, for a batch's build, the batch's shared budget."""
-
-    def __init__(self, manager: "BuildManager", bid: str, gen: int, cap: int = BUDGET_UNITS,
-                 parent: SharedPool | None = None):
+    def __init__(self, manager: "BuildManager", bid: str, gen: int, shared=None):
+        super().__init__(per_build=BUDGET_UNITS, shared=shared)
         self.m, self.bid, self.gen = manager, bid, gen
-        self.cap = int(cap)
-        self.parent = parent
-        self.lock = threading.Lock()
-        self.used = 0
-        self.n = 0
+        self._q_lock = threading.Lock()
+        self._open: dict[int, list[str]] = {}  # price -> intents with no outcome yet, oldest first
+        self._n = 0
 
-    # the engine's view
-    def remaining(self) -> int:
-        with self.lock:
-            left = self.cap - self.used
-        if self.parent is not None:
-            with self.parent.lock:
-                left = min(left, self.parent.cap - self.parent.used)
-        return max(0, left)
+    def reserve(self, units: int) -> bool:
+        if not super().reserve(units):
+            return False
+        with self._q_lock:
+            self._n += 1
+            token = f"c{self._n}"
+        if not self.m.ledger_write(self.bid, self.gen, token,
+                                   {"units": int(units), "billed": None, "reserved_at": time.time()}):
+            super().refund(units)
+            return False  # the build was superseded (reset/import): make no call
+        with self._q_lock:
+            self._open.setdefault(int(units), []).append(token)
+        return True
 
-    def can_afford(self, units: int) -> bool:
-        return units <= self.remaining()
+    def _close(self, units: int, billed: int) -> None:
+        with self._q_lock:
+            q = self._open.get(int(units)) or []
+            token = q.pop(0) if q else None
+        if token is not None:
+            self.m.ledger_settle(self.bid, self.gen, token, max(0, int(billed)))
 
-    def reserve(self, units: int, info: dict | None = None):
-        units = int(units)
-        with self.lock:
-            if self.used + units > self.cap:
-                return None
-            if self.parent is not None and not self.parent.take(units):
-                return None
-            self.used += units
-            self.n += 1
-            token = f"c{self.n}"
-        entry = {"units": units, "billed": None, "info": _plain(info or {}),
-                 "reserved_at": time.time()}
-        if not self.m.ledger_write(self.bid, self.gen, token, entry):
-            self._undo(units)
-            return None  # the build was superseded (reset/import): make no call
-        return token
+    def refund(self, units: int) -> None:
+        super().refund(units)
+        self._close(units, 0)
 
-    def settle(self, token, billed: int) -> None:
-        if token is None:
-            return
-        with self.m.store.lock:
-            b = self.m.store.state["builds"].get(self.bid)
-            e = ((b or {}).get("ledger") or {}).get(token)
-            units = e["units"] if e else 0
-        billed = max(0, min(int(billed), units))
-        self._undo(units - billed)
-        self.m.ledger_settle(self.bid, self.gen, token, billed)
-
-    def _undo(self, units: int) -> None:
-        if units <= 0:
-            return
-        with self.lock:
-            self.used -= units
-        if self.parent is not None:
-            self.parent.give_back(units)
+    def settle(self, reserved: int, actual: int) -> None:
+        if actual < reserved:
+            rbudget.Budget.refund(self, reserved - actual)
+        self._close(reserved, min(actual, reserved))
 
 
 class BuildManager:
     def __init__(self, store: Store):
         self.store = store
-        self.pools: dict[str, SharedPool] = {}
+        self.pools: dict = {}
 
-    def open_batch(self, batch_id: str, budget_units: int) -> SharedPool:
+    def open_batch(self, batch_id: str, budget_units: int):
+        """The batch's shared ledger (one per batch per process)."""
         from .batches import batch_spent
         with self.store.lock:
-            p = self.pools.get(batch_id)
+            p = self.pools.get((self.store.generation, batch_id))
             if p is None:
                 b = (self.store.state.get("batches") or {}).get(batch_id) or {}
-                p = SharedPool(budget_units, batch_spent(self.store.state, b) if b else 0)
-                self.pools[batch_id] = p
+                p = rbudget.SharedLedger(budget_units, batch_spent(self.store.state, b) if b else 0)
+                self.pools[(self.store.generation, batch_id)] = p
             return p
 
     def ledger_write(self, bid: str, gen: int, token: str, entry: dict) -> bool:
@@ -273,7 +285,7 @@ class BuildManager:
             batch_id = b.get("batch_id")
             batch = (self.store.state.get("batches") or {}).get(batch_id) if batch_id else None
         parent = self.open_batch(batch_id, batch["budget_units"]) if batch else None
-        return LedgerBudget(self, bid, gen, BUDGET_UNITS, parent)
+        return LedgerBudget(self, bid, gen, parent)
 
     def _stale(self, domain, bid, gen) -> bool:
         if self.store.generation != gen:
@@ -347,6 +359,13 @@ class BuildManager:
                 hist, feed, records = temporal.diff_build(d.get("records") or {}, selections, build_time,
                                                           first_ready=first_ready)
                 fields = served(selections, records)
+                b["fields"] = fields
+                ready_prev = [st["builds"][x] for x in d.get("builds") or []
+                              if x in st["builds"] and st["builds"][x].get("status") == "ready"]
+                for n in ALL_FIELDS:
+                    hist_n = list((d.get("history") or {}).get(n) or []) + ([hist[n]] if hist.get(n) else [])
+                    fields[n]["corroborated_since"] = corroborated_since(
+                        n, ready_prev + [b], fields[n].get("value"), hist_n)
                 seq = st["seq"].get("feed", 0)
                 entries = []
                 for e in feed:

@@ -13,7 +13,8 @@ from tests.test_service_api import FIX, Base  # noqa: E402
 from tests.test_service_stage2 import stage1_export  # noqa: E402
 from dossier import app as appmod, research  # noqa: E402
 
-FIELDS7 = ["legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total", "executives"]
+FIELDS7 = ["legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total", "executives",
+           "investors"]  # stage 4 adds investors (the name is kept from stage 3)
 
 
 def cand(field, value, url, true_from=None, kind="own", title=None, provider="nimble"):

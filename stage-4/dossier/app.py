@@ -95,7 +95,10 @@ def fields_view(src: dict | None) -> dict:
                      "true_from": f.get("true_from") if v is not None else None,
                      "learned_at": f.get("learned_at") if v is not None else None,
                      "citations": f.get("citations") or [],
-                     "candidates": f.get("candidates") or []}
+                     "candidates": f.get("candidates") or [],
+                     "origins": f.get("origins") or [] if v is not None else [],
+                     "corroborated": bool(f.get("corroborated")) if v is not None else False,
+                     "corroborated_since": f.get("corroborated_since") if v is not None else None}
     return fields
 
 
@@ -263,7 +266,7 @@ class Service:
 
     def export(self, ctx):
         st = self.store.export_state()
-        st["provenance"] = {"service": "dossier", "stage": 3, "state_version": st["state_version"]}
+        st["provenance"] = {"service": "dossier", "stage": 4, "state_version": st["state_version"]}
         return 200, {"track": "dossier", "format_version": 1, "state": st}
 
     def import_(self, ctx):

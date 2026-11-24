@@ -191,10 +191,11 @@ class TestDossiers(Base):
         self.assertEqual(d["researched_at"], "2026-03-01T09:00:00+00:00")
         self.assertEqual(d["spent_units"], 7)
         self.assertEqual(list(d["fields"]), ["legal_name", "hq_city", "ceo", "founded_year",
-                                             "headcount_range", "funding_total", "executives"])
+                                             "headcount_range", "funding_total", "executives", "investors"])
         self.assertEqual(d["fields"]["founded_year"]["status"], "known")
         self.assertEqual(d["fields"]["ceo"], {"value": None, "status": "unknown", "true_from": None,
-                                              "learned_at": None, "citations": [], "candidates": []})
+                                              "learned_at": None, "citations": [], "candidates": [],
+                                              "origins": [], "corroborated": False, "corroborated_since": None})
         # existing domain: 200, no build
         s, b2 = self.req("POST", "/dossiers", {"domain": "acme-robotics.test"}, token=t, key="k2")
         self.assertEqual((s, b2), (200, {"dossier_id": b["dossier_id"], "domain": "acme-robotics.test", "state": "ready"}))

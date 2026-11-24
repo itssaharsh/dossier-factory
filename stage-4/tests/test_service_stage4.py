@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tests.test_service_api import Base  # noqa: E402
 from dossier import app as appmod, research  # noqa: E402
 
-FIELDS = ["legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total", "executives"]
+FIELDS = ["legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total", "executives", "investors"]
 
 
 class SpendingEngine:
@@ -38,16 +38,16 @@ class SpendingEngine:
                     break
                 tok = True
             else:
-                tok = budget.reserve(self.units, {"kind": "search", "n": i})
-                if tok is None:
+                if not budget.reserve(self.units):  # the engine's Budget API (research/budget.py)
                     break
+                tok = True
             self.gate.wait(10)
             if self.delay:
                 time.sleep(self.delay)
             refused = self.refuse_every and (i + 1) % self.refuse_every == 0
             billed = 0 if refused else self.units
-            if not isinstance(budget, int):
-                budget.settle(tok, billed)
+            if not isinstance(budget, int) and refused:
+                budget.refund(self.units)  # a refused call costs nothing
             spent += billed
             self.made.append((domain, billed))
         fields = {n: {"value": None, "citations": [], "candidates": []} for n in FIELDS}
@@ -184,3 +184,77 @@ class TestRestartLedger(S4Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+from tests.test_service_stage3 import S3Base, cand  # noqa: E402
+
+
+def with_origin(fc, origin):
+    f, c = fc
+    c["origin"] = origin
+    return f, c
+
+
+class TestLineageFields(S3Base):
+    def test_corroboration_and_investors(self):
+        t = self.login()
+        A, R = "https://c.test/about", "https://registry.test/c"
+        self.eng.cands = [with_origin(cand("ceo", "Dana Ruiz", A, "2021-01-01"), "c.test")]
+        d1 = self.build(t, "c.test", first=True)
+        ceo = d1["fields"]["ceo"]
+        self.assertEqual((ceo["origins"], ceo["corroborated"], ceo["corroborated_since"]), (["c.test"], False, None))
+        self.assertEqual(ceo["candidates"][0]["origin"], "c.test")
+        self.assertEqual(list(d1["fields"])[-1], "investors")
+        # a second build gathers the value from another origin: corroborated since that build
+        self.clock("2026-03-02T09:00:00+00:00")
+        self.eng.cands = [with_origin(cand("ceo", "Dana Ruiz", R, "2021-01-01", kind="filing"), "registry.test"),
+                          with_origin(cand("investors", "Bluebird Capital", A, "2024-05-02"), "c.test"),
+                          with_origin(cand("investors", "Bluebird Capital", "https://news.test/x", "2024-06-01",
+                                           kind="news"), "news.test"),
+                          with_origin(cand("investors", "Lone Ventures", "https://agg.test/y", None,
+                                           kind="aggregator"), "agg.test")]
+        d2 = self.build(t, "c.test")
+        ceo = d2["fields"]["ceo"]
+        self.assertEqual(ceo["origins"], ["registry.test"])          # current candidates only
+        self.assertFalse(ceo["corroborated"])
+        self.assertEqual(ceo["corroborated_since"], "2026-03-02T09:00:00+00:00")  # standing origins: 2
+        inv = d2["fields"]["investors"]
+        self.assertEqual(inv["status"], "known")
+        self.assertEqual(inv["value"], ["Bluebird Capital"])       # Lone Ventures: one aggregator origin
+        self.assertEqual(inv["origins"], ["c.test", "news.test"])
+        self.assertTrue(inv["corroborated"])
+        self.assertEqual(inv["corroborated_since"], "2026-03-02T09:00:00+00:00")
+        s, ch = self.req("GET", "/changes", token=t)
+        self.assertEqual([c["field"] for c in ch["changes"]][-1], "investors")
+        s, a = self.req("GET", "/dossiers/c.test?as_of=2026-03-01T12:00:00Z", token=t)
+        self.assertEqual(a["fields"]["ceo"]["corroborated_since"], None)
+        self.assertEqual(a["fields"]["investors"]["status"], "unknown")
+
+    def test_stage3_export_upgrade(self):
+        t = self.login()
+        self.eng.cands = [cand("ceo", "Dana Ruiz", "https://u.test/team", "2021-01-01")]
+        self.build(t, "u.test", first=True)
+        s, exp = self.req("GET", "/_test/export")
+        st = exp["state"]
+        # make it look like a stage-3 export: no stage-4 keys, seven fields, version 3
+        st["state_version"] = 3
+        st.pop("batches", None)
+        for d in st["dossiers"].values():
+            d["history"].pop("investors", None)
+            d.get("records", {}).pop("investors", None)
+            for holder in [d["fields"]] + [st["builds"][b]["fields"] for b in d["builds"]] + \
+                    [st["builds"][b]["snapshot"]["fields"] for b in d["builds"]]:
+                holder.pop("investors", None)
+                for f in holder.values():
+                    for k in ("origins", "corroborated", "corroborated_since"):
+                        f.pop(k, None)
+                    for c in f.get("candidates") or []:
+                        c.pop("origin", None)
+        s, _ = self.req("POST", "/_test/import", exp)
+        self.assertEqual(s, 204)
+        s, d = self.req("GET", "/dossiers/u.test", token=t)
+        self.assertEqual(d["fields"]["investors"]["status"], "unknown")
+        self.assertEqual(d["fields"]["ceo"]["candidates"][0]["origin"], "u.test")  # URL host
+        self.assertEqual(d["fields"]["ceo"]["origins"], ["u.test"])
+        s, h = self.req("GET", "/dossiers/u.test/history", token=t)
+        self.assertEqual(h["fields"]["investors"], [])
