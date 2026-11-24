@@ -1,0 +1,30 @@
+{
+ "domain": "probe-zeta.test",
+ "names": [
+  "Probe Zeta"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-zeta.test/",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Zeta",
+   "text": "Probe Zeta AS Holding AB is the registered company of the group.\nProbe Zeta was founded in 2015 with $2,000 in savings.\nProbe Zeta has 12 employees and raised $3M.\nProbe Zeta has its head office in New York City since 2001.\nProbe Zeta named Ola Berg as CEO in 2019.\nProbeZeta CEO Ivan Drago keeps a blog.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-zeta.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}
