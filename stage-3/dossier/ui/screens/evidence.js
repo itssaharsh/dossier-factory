@@ -100,7 +100,19 @@ export function render({ root, params }) {
       : d.state === "failed"
         ? notice("error", "The last research failed.", "The candidates are from the last research that completed.")
         : "");
-    body.replaceChildren(...FIELDS.map((n) => fieldSection(n, (d.fields && d.fields[n]) || { status: "unknown", candidates: [] })));
+    const sections = FIELDS.map((n) => fieldSection(n, (d.fields && d.fields[n]) || { status: "unknown", candidates: [] }));
+    if (d.fields && d.fields.executives) {
+      // stage 3: executives with its own markup — the stage-2 data-testids name only the six fields
+      const ex = fieldSection("executives", d.fields.executives);
+      for (const el of [ex, ...ex.querySelectorAll("[data-testid]")]) el.removeAttribute("data-testid");
+      for (const card of ex.querySelectorAll(".candidate")) {
+        const i = [...ex.querySelectorAll(".candidate")].indexOf(card);
+        const c = (d.fields.executives.candidates || [])[i];
+        if (c && c.title) card.querySelector(".cand-top").prepend(h("span", { class: "chip" }, c.title.toUpperCase()));
+      }
+      sections.push(ex);
+    }
+    body.replaceChildren(...sections);
   }
 
   async function read() {
