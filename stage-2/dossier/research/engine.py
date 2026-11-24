@@ -6,8 +6,9 @@ import re
 from typing import Any, Callable, Optional
 
 from . import support
+from . import decide
 from .decide import Evidence, host_of, is_own_site
-from .gather import Gatherer, Served
+from .gather import RENDER_COST, Gatherer, Served
 from .support import FIELDS
 
 FIELD_QUERY_WORDS = {
@@ -18,6 +19,12 @@ FIELD_QUERY_WORDS = {
     "headcount_range": "employees headcount staff",
     "funding_total": "raised funding investment",
 }
+
+
+RESERVE_RESEARCH = 25   # units kept for the research run while pages are read
+MAX_READ = 8            # pages read in full per step
+MAX_RENDER = 6          # pages read rendered
+RENDER_UNMARKED_OWN = False  # also render own-site pages that show no sign of script-filled content
 
 
 def normalise_domain(domain: str) -> str:
@@ -66,24 +73,24 @@ class Pool:
         return (0 if is_own_site(url, self.domain) else 1, 0 if names_domain else 1,
                 0 if names_company else 1, url)
 
-    def targets(self, *, own_only: bool = False) -> list[str]:
-        urls = [u for u, d in self.info.items() if not d["full"]]
-        if own_only:
-            urls = [u for u in urls if is_own_site(u, self.domain)]
-        else:
-            urls = [u for u in urls if self.rank(u)[:3] != (1, 1, 1)]
+    def unread(self) -> list[str]:
+        """Pages seen only in part (a snippet or a cut-off body), best first."""
+        urls = [u for u, d in self.info.items() if not d["full"] and self.rank(u)[:3] != (1, 1, 1)]
         return sorted(urls, key=self.rank)
 
 
 def _ingest(ev: Evidence, pool: Pool, served: list[Served], live: bool) -> None:
     for s in served:
-        full = s.complete or s.source == "extract" or (not live and s.source == "search" and s.depth == "fast" and len(s.text) < 1400)
+        full = (s.complete or s.source == "extract"
+                or (not live and s.source == "search" and s.depth == "fast" and len(s.text) < 1400))
         pool.add(s, full)
-        ev.add_text(s.url, s.provider, s.text, complete=s.complete or s.source == "extract", source=s.source)
+        ev.add_text(s.url, s.provider, s.text, complete=s.complete or s.source == "extract",
+                    rendered=s.rendered)
 
 
 def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
     pool = Pool(domain)
+    name = support.company_name(domain).title()
 
     # 1. the one search whose query is exactly the normalised domain
     served = g.search("nimble", domain, "fast", retry_timeout=True)
@@ -93,45 +100,47 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
         return
     _ingest(ev, pool, served, g.live)
 
-    # 2. the company's own site first: read own pages seen only in part
-    own = pool.targets(own_only=True)
-    if g.live and not any(is_own_site(u, domain) for u in pool.info):
-        own = [f"https://{domain}/"] + own
-    if own and (ev.unresolved() or _needs_own(ev)):
-        _ingest(ev, pool, g.extract(own[:6]), g.live)
+    # 2. the company's name finds the pages that do not mention the domain
+    if g.can_start(5):
+        served = g.search("nimble", name, "fast")
+        if served:
+            _ingest(ev, pool, served, g.live)
 
-    # 3. fields still unknown: cheap searches with other queries (they also find URLs)
-    todo = list(ev.unresolved())[:max(0, g.remaining_units())]
+    # 3. cheap searches naming the company and one field's phrases: they surface the remaining pages
+    todo = [f for f in FIELDS if f in ev.fields_without_authority()]
+    todo = todo[:max(0, g.remaining_units() - RESERVE_RESEARCH)]
     if todo:
-        name = support.company_name(domain).title()
         queries = [f"{name} {FIELD_QUERY_WORDS[f]}" for f in todo]
         for served in g.search_many("nimble", queries, "lite"):
             _ingest(ev, pool, served, g.live)
 
-    # 4. one research run for the fields the pages did not settle
-    if ev.unresolved() and g.can_start(25, min_left=75):
+    # 4. read, in full, the pages seen only in part: own site and exact-domain pages first
+    reserve = RESERVE_RESEARCH if g.remaining_units() >= RESERVE_RESEARCH + 4 else 0
+    picks = pool.unread()[:max(0, min(MAX_READ, g.remaining_units() - reserve))]
+    if picks:
+        _ingest(ev, pool, g.extract(picks), g.live)
+
+    # 5. one research run: the pages its claims cite are evidence whether or not a claim is supported
+    cited: list[str] = []
+    if g.can_start(25, min_left=75):
         query = (f"Research the company with web domain {domain}. "
                  f"Find its {', '.join(FIELDS)}.")
         claims = g.research(query)
         if claims is not None:
             for c in claims.citations:
-                f = c["field"]
-                if f not in FIELDS:
-                    continue
-                claimed = claims.structured.get(f)
-                if claimed is None:
-                    continue
-                ev.add_excerpt(c["url"], "nimble", c["excerpt"], source="research", only={f: claimed})
+                if c["url"] not in cited:
+                    cited.append(c["url"])
+    todo_urls = [u for u in cited if not ev.has_url(u)]
+    todo_urls = todo_urls[:max(0, min(MAX_READ, g.remaining_units()))]
+    if todo_urls:
+        _ingest(ev, pool, g.extract(todo_urls), g.live)
 
-    # 6. read the pages that name the exact domain or the company, best first, a few at a time
-    for _ in range(3):
-        if not ev.unresolved():
-            break
-        picks = pool.targets()[:max(0, min(3, g.remaining_units()))]
-        if not picks:
-            break
-        _ingest(ev, pool, g.extract(picks), g.live)
-
-
-def _needs_own(ev: Evidence) -> bool:
-    return len(ev.own_resolved()) < len(FIELDS)
+    # 6. browser text: pages whose text says a browser fills part of it in are read rendered
+    marked = [u for u in ev.versions if not ev.is_rendered(u) and decide.has_js_marker(ev.best_text(u))]
+    marked.sort(key=lambda u: (0 if is_own_site(u, domain) else 1, u))
+    if RENDER_UNMARKED_OWN:
+        marked += [u for u in sorted(ev.versions) if is_own_site(u, domain) and u not in marked
+                   and not ev.is_rendered(u)]
+    marked = marked[:max(0, min(MAX_RENDER, g.remaining_units() // RENDER_COST))]
+    if marked:
+        _ingest(ev, pool, g.extract(marked, render=True), g.live)

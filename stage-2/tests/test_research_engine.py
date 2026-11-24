@@ -164,24 +164,28 @@ class BuildShapeTest(unittest.TestCase):
         v = r.fields[f]["value"]
         return v if v == other else None
 
-    def test_research_claim_asserted_only_when_citation_supports(self):
-        good = {"structured": {"founded_year": 2013},
-                "citations": [{"url": "https://hidden.test/acme", "field": "founded_year",
-                               "excerpt": "Acme Robotics was incorporated in 2013."}]}
+    def test_page_cited_by_a_research_claim_is_read_as_any_other(self):
+        # stage 2: the evidence holds the page each claim cites, supported claim or not; the
+        # page's own text decides what it supports, and a research excerpt is never a candidate.
         pages = {k: v for k, v in PAGES.items() if k != "https://acme-robotics.test/about"}
-        r = build(FakeRouter(pages=pages, research=good))
-        self.assertEqual(r.fields["founded_year"]["value"], 2013)
-        self.assertEqual(r.fields["founded_year"]["citations"][0]["url"], "https://hidden.test/acme")
-        bad = {"structured": {"founded_year": 1999},
-               "citations": [{"url": "https://hidden.test/acme", "field": "founded_year",
-                              "excerpt": "Acme Robotics was incorporated in 2013."}]}
-        r = build(FakeRouter(pages=pages, research=bad))
-        self.assertIsNone(r.fields["founded_year"]["value"])  # claim 1999, citation says 2013: not asserted
-        unsupported = {"structured": {"founded_year": 2013},
-                       "citations": [{"url": "https://hidden.test/acme", "field": "founded_year",
-                                      "excerpt": "Acme Robotics makes arms."}]}
-        r = build(FakeRouter(pages=pages, research=unsupported))
-        self.assertIsNone(r.fields["founded_year"]["value"])
+        for claimed, excerpt in ((2013, "Acme Robotics was incorporated in 2013."),
+                                 (1999, "Acme Robotics was incorporated in 2013."),
+                                 (2013, "Acme Robotics was incorporated in 1950.")):
+            ans = {"structured": {"founded_year": claimed},
+                   "citations": [{"url": "https://hidden.test/acme", "field": "founded_year", "excerpt": excerpt}]}
+            r = build(FakeRouter(pages=pages, research=ans))
+            f = r.fields["founded_year"]
+            self.assertEqual(f["value"], 2013, (claimed, excerpt))
+            self.assertEqual([c["url"] for c in f["candidates"]], ["https://hidden.test/acme"])
+            self.assertEqual(f["citations"][0]["excerpt"], "Acme Robotics was incorporated in 2013.")
+
+    def test_research_excerpt_not_in_page_is_not_a_candidate(self):
+        pages = {"https://acme-robotics.test/about": "Kind: own\n\nAcme Robotics is based in Plzen."}
+        ans = {"structured": {"hq_city": "Austin"},
+               "citations": [{"url": "https://acme-robotics.test/about", "field": "hq_city",
+                              "excerpt": "Acme Robotics is based in Austin."}]}
+        r = build(FakeRouter(pages=pages, research=ans))
+        self.assertEqual([c["value"] for c in r.fields["hq_city"]["candidates"]], ["Plzen"])
 
     def test_research_asks_for_all_six_fields_and_names_the_domain(self):
         fr = FakeRouter(pages={"https://acme-robotics.test/about": "Acme Robotics makes arms."})
@@ -242,7 +246,7 @@ class CostTest(unittest.TestCase):
         self.assertEqual(len(refused), 2)
         self.assertTrue(all(c["units"] == 0 for c in refused))
         self.assertEqual(r.spent_units, sum(c["units"] for c in r.calls))
-        self.assertEqual(sum(c["units"] for c in r.calls if c["kind"] == "search" and c["depth"] == "fast"), 5)
+        self.assertEqual(sum(c["units"] for c in r.calls if c["kind"] == "search" and c["depth"] == "fast"), 10)  # two fast searches
 
     def test_timeouts_cost_their_units(self):
         fr = FakeRouter()
@@ -395,13 +399,6 @@ class DecideTest(unittest.TestCase):
                     complete=True, source="extract")
         c = ev.decide()["founded_year"]["citations"][0]
         self.assertEqual(c["excerpt"], "Acme Robotics was founded in 2014.")
-
-    def test_same_value(self):
-        self.assertTrue(decide.same_value("2019", 2019))
-        self.assertTrue(decide.same_value(2019, 2019))
-        self.assertTrue(decide.same_value("51-200", "51-200"))
-        self.assertFalse(decide.same_value(None, 1))
-        self.assertFalse(decide.same_value("x", 1))
 
 
 if __name__ == "__main__":
