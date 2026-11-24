@@ -84,7 +84,7 @@ class TrueFromTest(unittest.TestCase):
     def test_build_result_has_page_versions_and_seven_fields(self):
         r = build(RenderRouter({TEAM: "Kind: own\nEffective: 2025-09-01\n\nAcme Robotics was founded in 2014."}))
         self.assertTrue(r.page_versions)
-        self.assertEqual(list(r.fields), list(research.FIELD_NAMES7))
+        self.assertEqual(list(r.fields), list(research.FIELD_NAMES8))
         self.assertEqual(r.fields["founded_year"]["true_from"], "2025-09-01")
 
 
@@ -136,7 +136,7 @@ class MigrateBuildsTest(unittest.TestCase):
         self.assertEqual((ceo["value"], ceo["true_from"]), ("Dana Ruiz", None))
         self.assertEqual(ceo["candidates"][0]["learned_at"], "2026-03-05T09:00:00+00:00")
         self.assertEqual(b["fields"]["executives"]["status"], "unknown")
-        self.assertEqual(list(b["fields"]), list(temporal.FIELDS7))
+        self.assertEqual(list(b["fields"]), list(temporal.ALL_FIELDS))
 
     def test_stage1_without_ready_build_has_none(self):
         self.assertEqual(migrate.derive_builds(D, [b1_build(status="failed")]), [])

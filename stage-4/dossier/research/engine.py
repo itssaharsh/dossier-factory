@@ -35,7 +35,7 @@ def normalise_domain(domain: str) -> str:
     return d.rstrip(".")
 
 
-def run_build(domain: str, *, budget: int = 80, deadline_s: float = 280.0,
+def run_build(domain: str, *, budget: Any = 80, deadline_s: float = 280.0,
               cancelled: Callable[[], bool] = lambda: False, router: Any = None, **kw):
     from . import BuildResult
 

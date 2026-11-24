@@ -253,7 +253,7 @@ class InitialHistoryTest(unittest.TestCase):
         self.assertEqual((h["ceo"][0]["learned_at"], h["ceo"][0]["true_from"]), (T1, None))
         self.assertEqual(h["hq_city"], [])
         self.assertEqual(h["executives"], [])
-        self.assertEqual(set(h), set(T.FIELDS7))
+        self.assertEqual(set(h), set(T.ALL_FIELDS))
 
 
 class LearnedTest(unittest.TestCase):
@@ -416,7 +416,7 @@ class VersionsTest(unittest.TestCase):
         self.assertEqual((r["value"], r["true_from"], r["citations"]), (None, None, []))
 
     def test_all_seven_fields_present(self):
-        self.assertEqual(list(T.values_at([build(T1)], ts(T2), "2025-01-01")), list(T.FIELDS7))
+        self.assertEqual(list(T.values_at([build(T1)], ts(T2), "2025-01-01")), list(T.ALL_FIELDS))
 
 
 if __name__ == "__main__":

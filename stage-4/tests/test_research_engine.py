@@ -124,7 +124,7 @@ class BuildShapeTest(unittest.TestCase):
     def test_result_shape_and_fields(self):
         r = build(FakeRouter())
         self.assertTrue(r.ok)
-        self.assertEqual(list(r.fields), list(research.FIELD_NAMES7))
+        self.assertEqual(list(r.fields), list(research.FIELD_NAMES8))
         self.assertEqual(r.fields["ceo"]["value"], "Dana Ruiz")
         self.assertEqual(r.fields["legal_name"]["value"], "Acme Robotics, Inc.")
         self.assertEqual(r.fields["founded_year"]["value"], 2014)
@@ -152,7 +152,7 @@ class BuildShapeTest(unittest.TestCase):
     def test_unknown_fields_have_null_value_and_no_citations(self):
         r = build(FakeRouter(pages={"https://acme-robotics.test/about": "Acme Robotics makes arms."}))
         for v in r.fields.values():
-            self.assertEqual(v, {"value": None, "true_from": None, "citations": [], "candidates": []})
+            self.assertEqual(v, {"value": None, "true_from": None, "citations": [], "candidates": [], "origins": [], "corroborated": False})
         self.assertTrue(r.ok)  # providers answered
 
     def test_hidden_page_alone_is_not_evidence(self):
@@ -306,7 +306,7 @@ class FailureTest(unittest.TestCase):
         self.assertFalse(r.ok)
         self.assertEqual(r.spent_units, 0)
         for v in r.fields.values():
-            self.assertEqual(v, {"value": None, "true_from": None, "citations": [], "candidates": []})
+            self.assertEqual(v, {"value": None, "true_from": None, "citations": [], "candidates": [], "origins": [], "corroborated": False})
 
     def test_cancelled_makes_no_call(self):
         fr = FakeRouter()

@@ -13,6 +13,7 @@ from urllib.parse import urlsplit
 
 from . import support
 from .. import selection
+from .. import lineage
 from .. import temporal
 from .support import EXEC_TITLES, FIELDS
 
@@ -49,12 +50,9 @@ def normalised_host(url: str) -> str:
 
 
 def kind_of(headers: dict, url: str, domain: str) -> str:
-    """Page kind: the Kind header when valid, else own when the normalised host is the company's domain
-    (a subdomain such as blog.<domain> is not), else aggregator."""
-    k = (headers.get("Kind") or "").strip()
-    if k in VALID_KINDS:
-        return k
-    return "own" if normalised_host(url) == domain else "aggregator"
+    """Page kind for the selection rule: the Kind header (valid values only), the default rule, and the
+    stage-4 rule that a page is ``own`` only when its registrant is the company's domain."""
+    return lineage.kind_for(url, headers, domain)
 
 
 def has_js_marker(text: str) -> bool:
@@ -100,19 +98,47 @@ class Candidate:
     published_at: Optional[str]
     true_from: Optional[str] = None
     title: Optional[str] = None
+    origin: Optional[str] = None
 
 
 class Evidence:
     def __init__(self, domain: str):
         self.domain = domain
         self.versions: dict[str, list[Version]] = {}
+        self.originals: dict[str, dict] = {}  # headers of pages fetched only to learn an origin
         self._cache: Optional[list[Candidate]] = None
+        self.failed_originals: set[str] = set()
 
     # -- intake ---------------------------------------------------------------
     def add_text(self, url: str, provider: str, text: str, *, complete: bool, rendered: bool = False,
                  source: str = "") -> None:
         self.versions.setdefault(url, []).append(Version(provider, text, complete, rendered))
         self._cache = None
+
+    def add_original(self, url: str, text: str) -> None:
+        """A page obtained because a canonical copy points at it: used for origins, never as evidence."""
+        self.originals[url] = support.header_dict(support.split_page(text)[0])
+        self._cache = None
+
+    def lookup(self, url: str) -> Optional[dict]:
+        if url in self.versions:
+            vs = self._page_versions(url)
+            return support.header_dict(support.split_page(vs[0].text)[0])
+        return self.originals.get(url)
+
+    def page_headers(self, url: str) -> dict:
+        vs = self._page_versions(url)
+        return support.header_dict(support.split_page(vs[0].text)[0])
+
+    def missing_originals(self) -> list[str]:
+        """Originals that a page with candidates needs and no provider has served yet (one hop at a time)."""
+        out: list[str] = []
+        urls = {c.url for c in self.cands}
+        for url in sorted(urls):
+            for m in lineage.originals_missing(url, self.page_headers(url), self.domain, self.lookup):
+                if m not in out and m not in self.failed_originals:
+                    out.append(m)
+        return out
 
     def has_url(self, url: str) -> bool:
         return url in self.versions
@@ -144,7 +170,14 @@ class Evidence:
                 kind = kind_of(headers, url, self.domain)
                 pub = selection.normalise_time(headers.get("Published"))
                 tf = temporal.true_from_of(headers.get("Effective"), pub)
+                origin = lineage.origin_of(url, headers, self.domain, self.lookup)
                 for sent in sents:
+                    for name in support.supported_investors(sent, self.domain):
+                        k = ("investors", name)
+                        if k not in seen:
+                            seen.add(k)
+                            out.append(Candidate("investors", name, url, support.normalise_ws(sent), v.provider,
+                                                 kind, pub, tf, None, origin))
                     for f in FIELDS + EXEC_TITLES:
                         found = find_support(sent, f, self.domain)
                         if found is None:
@@ -155,9 +188,9 @@ class Evidence:
                             continue
                         seen.add(key)
                         if f in EXEC_TITLES:
-                            out.append(Candidate("executives", val, url, ex, v.provider, kind, pub, tf, f))
+                            out.append(Candidate("executives", val, url, ex, v.provider, kind, pub, tf, f, origin))
                         else:
-                            out.append(Candidate(f, val, url, ex, v.provider, kind, pub, tf))
+                            out.append(Candidate(f, val, url, ex, v.provider, kind, pub, tf, None, origin))
         self._cache = out
         return out
 
@@ -175,7 +208,8 @@ class Evidence:
         for c in self.cands:
             if c.field == f:
                 d = {"value": c.value, "url": c.url, "excerpt": c.excerpt, "provider": c.provider,
-                     "kind": c.kind, "published_at": c.published_at, "true_from": c.true_from}
+                     "kind": c.kind, "published_at": c.published_at, "true_from": c.true_from,
+                     "origin": c.origin}
                 if c.title:
                     d["title"] = c.title
                 out.append(d)
@@ -184,12 +218,13 @@ class Evidence:
     def decide(self) -> dict[str, dict[str, Any]]:
         """Per field (seven): selected value, true_from, citations and every candidate, selected first."""
         out: dict[str, dict[str, Any]] = {}
-        for f in temporal.FIELDS7:
+        for f in temporal.ALL_FIELDS:
             sel = temporal.select_one(f, self.candidates(f))
             cands = [{k: v for k, v in c.items() if k not in ("selected", "retrieved_at")}
                      for c in sel["candidates"]]
             out[f] = {"value": sel["value"], "true_from": sel["true_from"], "citations": sel["citations"],
-                      "candidates": cands}
+                      "candidates": cands, "origins": sel.get("origins", []),
+                      "corroborated": sel.get("corroborated", False)}
         return out
 
     def page_versions(self) -> list[dict[str, Any]]:
@@ -204,8 +239,15 @@ class Evidence:
             by_url[url] = []
         for c in self.cands:
             d = {"field": c.field, "value": c.value, "url": c.url, "excerpt": c.excerpt, "provider": c.provider,
-                 "kind": c.kind, "published_at": c.published_at, "true_from": c.true_from}
+                 "kind": c.kind, "published_at": c.published_at, "true_from": c.true_from, "origin": c.origin}
             if c.title:
                 d["title"] = c.title
             by_url[c.url].append(d)
-        return [{"url": u, "true_from": tf_of[u], "candidates": by_url[u]} for u in sorted(by_url)]
+        out = []
+        for u in sorted(by_url):
+            lin = lineage.page_lineage(u, self.page_headers(u))
+            out.append({"url": u, "true_from": tf_of[u], "candidates": by_url[u],
+                        "registrant": lin.registrant, "canonical": lin.canonical,
+                        "first_published_by": lin.first_published_by, "lookalike": lin.lookalike,
+                        "origin": lineage.origin_of(u, self.page_headers(u), self.domain, self.lookup)})
+        return out

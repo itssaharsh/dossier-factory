@@ -560,3 +560,95 @@ def _supported_norm(s: str, field: str, domain: str) -> Any:
     if not vals or any(v != vals[0] for v in vals):
         return None
     return vals[0]
+
+
+# ---------------------------------------------------------------------------- stage 4: investors
+
+INVESTOR_PHRASES = ("investor", "investors", "led by", "backed by", "participated")
+INVESTOR_LAST_WORDS = ("Ventures", "Capital", "Partners", "Fund", "Investments", "Holdings", "Equity")
+
+
+def _remove_spans(s: str, spans: list[tuple[int, int]]) -> str:
+    spans = sorted(spans)
+    buf, last = [], 0
+    for a, b in spans:
+        if a < last:
+            continue
+        buf.append(s[last:a])
+        buf.append("\x00")
+        last = b
+    buf.append(s[last:])
+    return "".join(buf)
+
+
+def _cap_runs(t: str) -> list[tuple[int, int, list[str]]]:
+    """Maximal runs of capitalised words joined by single spaces: (start, end, words)."""
+    toks = _tokens(t)
+    out = []
+    i = 0
+    while i < len(toks):
+        if not is_cap_word(toks[i][2]):
+            i += 1
+            continue
+        j = i
+        while (j + 1 < len(toks) and is_cap_word(toks[j + 1][2])
+               and t[toks[j][1]:toks[j + 1][0]] == " "):
+            j += 1
+        out.append((toks[i][0], toks[j][1], [x[2] for x in toks[i:j + 1]]))
+        i = j + 1
+    return out
+
+
+def investor_names(s: str, domain: str) -> list[str]:
+    """Investor names in a (whitespace-normalised) sentence, in order of appearance, distinct."""
+    spans = list(occurrences(s, company_name(domain)))
+    phrase_spans: dict[str, list[tuple[int, int]]] = {}
+    for p in INVESTOR_PHRASES:
+        occ = occurrences(s, p)
+        phrase_spans[p] = occ
+        spans.extend(occ)
+    t = _remove_spans(s, spans)
+    # a "led by" / "backed by" run counts whatever its length when the sentence has an amount: positions in
+    # the text with the removed spans replaced by one char each, so map by rebuilding start offsets
+    after: set[int] = set()
+    if amounts(s):
+        sp = sorted(spans)
+        shift, last, mapping = 0, 0, []
+        for a, b in sp:
+            if a < last:
+                continue
+            mapping.append((a, b))
+            last = b
+        # offset of original position x in t
+        def to_t(x: int) -> int:
+            off = 0
+            for a, b in mapping:
+                if b <= x:
+                    off += (b - a) - 1
+                else:
+                    break
+            return x - off
+        for p in ("led by", "backed by"):
+            for a, b in phrase_spans[p]:
+                if b < len(s) and s[b] == " ":
+                    after.add(to_t(b + 1))
+    names: list[str] = []
+    for a, b, words in _cap_runs(t):
+        ok = (len(words) >= 2 and words[-1] in INVESTOR_LAST_WORDS) or a in after
+        if ok:
+            name = t[a:b]
+            if name not in names:
+                names.append(name)
+    return names
+
+
+def supported_investors(excerpt: str, domain: str) -> list[str]:
+    """A.2 rules 1-4 for ``investors``; in place of rule 5 the excerpt supports each investor name it contains."""
+    s = normalise_ws(excerpt)
+    if not s or not is_single_sentence(s):
+        return []
+    if _MD_HINT.search(s):
+        s, _ = markdown_view(s)
+    if not names_company(s, domain) or not has_phrase(s, INVESTOR_PHRASES) or has_phrase(s, NEGATING):
+        return []
+    return investor_names(s, domain)

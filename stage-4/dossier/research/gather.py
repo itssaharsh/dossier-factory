@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from typing import Any, Callable, Optional
 from urllib.parse import urlsplit
 
+from .budget import Budget
 from .support import FIELDS
 
 SEARCH_COST = {"nimble": {"lite": 1, "fast": 5, "deep": 15}, "tavily": {"lite": 8, "fast": 16, "deep": 16}}
@@ -118,12 +119,12 @@ class _Started(Exception):
 
 
 class Gatherer:
-    def __init__(self, domain: str, *, budget: int = 80, deadline_s: float = 280.0,
+    def __init__(self, domain: str, *, budget: Any = 80, deadline_s: float = 280.0,
                  cancelled: Callable[[], bool] = lambda: False, router: Any = None,
                  clock: Callable[[], float] = time.monotonic,
                  sleep: Callable[[float], None] = time.sleep, live: Optional[bool] = None):
         self.domain = domain
-        self.budget = min(int(budget), 80)
+        self.ledger = budget if isinstance(budget, Budget) else Budget(int(budget))
         self.deadline_s = float(deadline_s)
         self.cancelled = cancelled
         self._router = router
@@ -132,7 +133,6 @@ class Gatherer:
         self.live = is_live() if live is None else live
         self.t0 = clock()
         self.lock = threading.Lock()
-        self.spent = 0
         self.calls: list[dict[str, Any]] = []
         self.pages: list[dict[str, Any]] = []
         self.successes = 0
@@ -159,9 +159,12 @@ class Gatherer:
     def left(self) -> float:
         return self.deadline_s - self.elapsed()
 
+    @property
+    def spent(self) -> int:
+        return self.ledger.spent
+
     def remaining_units(self) -> int:
-        with self.lock:
-            return self.budget - self.spent
+        return self.ledger.remaining
 
     def down(self, provider: str) -> bool:
         """A provider that keeps refusing every call is not asked again in this build."""
@@ -176,8 +179,7 @@ class Gatherer:
             return False
         if self.left() < min_left:
             return False
-        with self.lock:
-            return self.spent + units <= self.budget
+        return self.ledger.can_afford(units)
 
     def close(self) -> None:
         self.pool.shutdown(wait=False, cancel_futures=True)
@@ -214,10 +216,8 @@ class Gatherer:
         while True:
             if not self.can_start(units, provider=provider):
                 return None
-            with self.lock:
-                if self.spent + units > self.budget:
-                    return None
-                self.spent += units
+            if not self.ledger.reserve(units):  # reserved BEFORE the call; a cap never exceeded
+                return None
             wait = max(1.0, min(timeout, self.left() - 2.0))
             rec: dict[str, Any] = {"provider": provider, "kind": kind, **info, "units": units,
                                    "started_at": now_iso()}
@@ -242,8 +242,7 @@ class Gatherer:
                 return result
             status = self._refused(err)
             if status is not None:
-                with self.lock:
-                    self.spent -= units
+                self.ledger.refund(units)
                 rec["units"] = 0
                 rec["status"] = status if status > 0 else "not_sent"
             else:

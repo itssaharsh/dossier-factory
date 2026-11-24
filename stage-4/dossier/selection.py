@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, Optional
 
 AUTHORITY = {"own": 3, "filing": 3, "news": 2, "aggregator": 1}
-EXTRA_KEYS = ("title", "true_from", "learned_at")
+EXTRA_KEYS = ("title", "true_from", "learned_at", "origin")
 PROVIDER_ORDER = {"nimble": 0, "tavily": 1, "kernel": 2, "browserbase": 3}
 
 _RFC3339 = re.compile(

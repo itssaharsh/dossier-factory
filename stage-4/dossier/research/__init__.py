@@ -16,6 +16,7 @@ FIELD_NAMES = (
     "funding_total",
 )
 FIELD_NAMES7 = FIELD_NAMES + ("executives",)
+FIELD_NAMES8 = FIELD_NAMES7 + ("investors",)  # stage 4: investors last
 
 
 @dataclass
@@ -27,11 +28,14 @@ class BuildResult:
     # stage 3: seven fields (executives last); each also carries "true_from"; a candidate carries
     # "true_from" and, for executives, "title"; executives' value is [{"title","name"}] or None
     fields: dict[str, dict[str, Any]] = field(
-        default_factory=lambda: {n: {"value": None, "true_from": None, "citations": [], "candidates": []}
-                                 for n in FIELD_NAMES7}
+        default_factory=lambda: {n: {"value": None, "true_from": None, "citations": [], "candidates": [],
+                                     "origins": [], "corroborated": False} for n in FIELD_NAMES8}
     )
     # stage 3: what this build gathered from each URL: [{url, true_from, candidates:[{field, value, url,
-    # excerpt, provider, kind, published_at, true_from, [title]}]}] (pages without candidates included)
+    # excerpt, provider, kind, published_at, true_from, origin, [title]}], registrant, canonical,
+    # first_published_by, lookalike, origin}] (pages without candidates included)
+    # stage 4: every field also carries "origins" and "corroborated"; candidates carry "origin"; investors is
+    # the eighth field (value: sorted names or None; one candidate per investor name per page)
     page_versions: list[dict[str, Any]] = field(default_factory=list)
     # raw call records: provider, kind, query/urls, depth, units, status, raw response text, timestamps
     calls: list[dict[str, Any]] = field(default_factory=list)
@@ -42,7 +46,7 @@ class BuildResult:
 def run_build(
     domain: str,
     *,
-    budget: int = 80,
+    budget: Any = 80,  # an int (units) or a research.budget.Budget (batch-shared ledger)
     deadline_s: float = 280.0,
     cancelled: Callable[[], bool] = lambda: False,
     **testing: Any,

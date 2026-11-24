@@ -21,10 +21,12 @@ import re
 from datetime import date, datetime, timezone
 from typing import Any, Iterable, Optional
 
+from . import lineage as L
 from . import selection as S
 
 FIELDS6 = ("legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total")
 FIELDS7 = FIELDS6 + ("executives",)
+ALL_FIELDS = FIELDS7 + ("investors",)  # stage 4: investors is the eighth field
 TITLES = ("cfo", "coo", "cto")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 
@@ -90,24 +92,40 @@ def select_executives(cands: Iterable[dict], retrieved_at: Optional[str] = None)
         citations.extend(sel["citations"])
         contested = contested or sel["status"] == "contested"
     tf = None if any(x is None for x in tfs) else max(tfs)
+    by_member = {(m["title"], m["name"]): [c for c in cands if c.get("title") == m["title"]
+                                            and S.canon_value(c.get("value")) == S.canon_value(m["name"])]
+                 for m in value}
     return {"value": value, "status": "contested" if contested else "known", "true_from": tf,
-            "citations": citations, "candidates": ordered}
+            "citations": citations, "candidates": ordered, **L.members_origins_info(by_member)}
 
 
 def select_one(field: str, cands: Iterable[dict], retrieved_at: Optional[str] = None) -> dict:
     """The served shape of one field from its candidates, with ``true_from`` of the selected value."""
     if field == "executives":
-        return select_executives(cands, retrieved_at)
+        sel = select_executives(cands, retrieved_at)
+        for c in sel["candidates"]:
+            c.setdefault("origin", L.origin_of_candidate(c))
+        return sel
+    if field == "investors":
+        return L.select_investors(cands, retrieved_at)
     sel = S.select_field(cands, retrieved_at)
     sel["true_from"] = sel["candidates"][0].get("true_from") if sel["candidates"] else None
+    same = [c for c in sel["candidates"] if S.same_value(c["value"], sel["value"])] if sel["candidates"] else []
+    sel.update(L.origins_info(same) if same else {"origins": [], "corroborated": False})
+    for c in sel["candidates"]:
+        c.setdefault("origin", L.origin_of_candidate(c))
     return sel
 
 
 def select_all(cands_by_field: dict[str, list[dict]], retrieved_at: Optional[str] = None) -> dict[str, dict]:
-    return {f: select_one(f, cands_by_field.get(f) or [], retrieved_at) for f in FIELDS7}
+    return {f: select_one(f, cands_by_field.get(f) or [], retrieved_at) for f in ALL_FIELDS}
 
 
 # ---------------------------------------------------------------------------- records, history, feed
+
+
+UNKNOWN_SEL = {"value": None, "status": "unknown", "true_from": None, "citations": [], "candidates": [],
+               "origins": [], "corroborated": False}
 
 
 def record_of(sel: dict, learned_at: Optional[str]) -> dict:
@@ -119,6 +137,8 @@ def record_of(sel: dict, learned_at: Optional[str]) -> dict:
 
 
 def same_field_value(field: str, a: Any, b: Any) -> bool:
+    if field == "investors":
+        return sorted(S.canon_value(x) for x in (a or [])) == sorted(S.canon_value(x) for x in (b or []))
     if field == "executives":
         da = {m["title"]: S.canon_value(m["name"]) for m in (a or [])}
         db = {m["title"]: S.canon_value(m["name"]) for m in (b or [])}
@@ -137,6 +157,8 @@ def classify(field: str, prev: dict, new: dict) -> Optional[str]:
     """'change' | 'correction' | None (no difference) for the earlier and new selected records."""
     if same_field_value(field, prev.get("value"), new.get("value")):
         return None
+    if field == "investors":
+        return L.classify_investors(prev, new)
     if field == "executives":
         pm = {m["title"]: m for m in (prev.get("value") or [])}
         nm = {m["title"]: m for m in (new.get("value") or [])}
@@ -163,17 +185,27 @@ def member_true_froms(sel: dict) -> dict[str, Optional[str]]:
     return out
 
 
+def investor_member_true_froms(sel: dict) -> dict[str, Optional[str]]:
+    """{name: earliest non-null true_from among the candidates with that name} for an investors selection."""
+    by: dict[str, list[dict]] = {}
+    for c in sel.get("candidates") or []:
+        by.setdefault(c.get("value"), []).append(c)
+    return {n: L.investor_true_from(by.get(n, [])) for n in (sel.get("value") or [])}
+
+
 def update_records(prev_records: dict[str, dict], selections: dict[str, dict], build_time: str) -> dict[str, dict]:
     """New per-field records: learned_at stays with a value that stays selected, else the build time."""
     out = {}
-    for f in FIELDS7:
-        sel = selections[f]
+    for f in ALL_FIELDS:
+        sel = selections.get(f) or UNKNOWN_SEL
         prev = prev_records.get(f) or {}
         keep = prev.get("learned_at") if (sel.get("value") is not None
                                           and same_field_value(f, prev.get("value"), sel.get("value"))) else None
         rec = record_of(sel, keep or build_time)
         if f == "executives":
             rec["member_true_from"] = member_true_froms(sel)
+        elif f == "investors":
+            rec["member_true_from"] = investor_member_true_froms(sel)
         out[f] = rec
     return out
 
@@ -188,7 +220,7 @@ def diff_build(prev_records: dict[str, dict], selections: dict[str, dict], build
     records = update_records(prev_records, selections, build_time)
     history: dict[str, Optional[dict]] = {}
     feed: list[dict] = []
-    for f in FIELDS7:
+    for f in ALL_FIELDS:
         new = records[f]
         prev = prev_records.get(f) or {"value": None, "true_from": None}
         entry = None
@@ -215,8 +247,8 @@ def _entry(typ: str, rec: dict, build_time: str) -> dict:
 def initial_history(records_by_field: dict[str, dict], researched_at: Optional[str]) -> dict[str, list[dict]]:
     """Upgrades: one ``initial`` entry per imported field that has a value (learned_at = researched_at,
     true_from null)."""
-    out: dict[str, list[dict]] = {f: [] for f in FIELDS7}
-    for f in FIELDS7:
+    out: dict[str, list[dict]] = {f: [] for f in ALL_FIELDS}
+    for f in ALL_FIELDS:
         r = records_by_field.get(f) or {}
         if r.get("value") is not None:
             out[f].append({"type": "initial", "value": r["value"], "true_from": r.get("true_from"),
@@ -306,7 +338,7 @@ def page_versions(builds: list[dict], as_of: datetime) -> dict[str, list[dict]]:
 
 def candidates_at(builds: list[dict], as_of: datetime, true_at: str) -> dict[str, list[dict]]:
     """Candidates of every version holding on ``true_at`` (YYYY-MM-DD), by field."""
-    out: dict[str, list[dict]] = {f: [] for f in FIELDS7}
+    out: dict[str, list[dict]] = {f: [] for f in ALL_FIELDS}
     for url, versions in page_versions(builds, as_of).items():
         for v in versions:
             if v["start"] is None or v["start"] > true_at or (v["end"] is not None and true_at >= v["end"]):
@@ -322,7 +354,7 @@ def values_at(builds: list[dict], as_of: datetime, true_at: str) -> dict[str, di
     """{field: {value, true_from, citations}} of the evidence held at ``as_of`` for the date ``true_at``."""
     cands = candidates_at(builds, as_of, true_at)
     out = {}
-    for f in FIELDS7:
+    for f in ALL_FIELDS:
         sel = select_one(f, cands[f])
         out[f] = {"value": sel["value"], "true_from": sel["true_from"] if sel["value"] is not None else None,
                   "citations": sel["citations"]}
