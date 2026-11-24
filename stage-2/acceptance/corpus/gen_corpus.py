@@ -120,3 +120,31 @@ company("probe-eta.test", [
      "excerpt": "Probe Eta might have been founded in 2001."},
     {"field": "funding_total", "value": 9000000, "url": "https://registry-probe.test/eta",
      "excerpt": "Probe Eta has raised $8M."}] for e in ("0", "1")})
+
+
+# ---------------------------------------------------------------- stage 2: kind / published / ranking
+def page2(url, text, kind, published, title=None):
+    p = page(url, text, kind=kind, title=title)
+    p["kind"] = kind
+    p["published_at"] = published
+    return p
+
+
+company("probe-theta.test", [
+    page2("https://probe-theta.test/about", "Probe Theta is headquartered in Oslo.", "own", None),
+    page2("https://registry-theta.test/entry", "Probe Theta is headquartered in Bergen.", "filing",
+          "2025-01-01T00:00:00Z"),
+    page2("https://news-theta.test/c", "Probe Theta is headquartered in Trondheim.\nProbe Theta employs 300 people.",
+          "news", "2026-02-01T00:00:00Z"),
+    page2("https://news-theta.test/Z-story", "Probe Theta CEO: Ada Lind.", "news", "2026-01-01T00:00:00Z"),
+    page2("https://news-theta.test/a-story", "Probe Theta CEO: Bo Lind.", "news", "2026-01-01T01:00:00+01:00"),
+    page2("https://probe-theta.test/funding", "Probe Theta has raised $900k.\nProbe Theta has raised $1M in total.",
+          "own", None),
+    page2("https://agg-theta.test/one", "Probe Theta was founded in 2001.", "aggregator", "2026-02-20"),
+    page2("https://agg-theta.test/two", "Probe Theta was founded in 2002.", "aggregator", "2025-01-01T00:00:00Z"),
+    page2("https://agg-theta.test/three", "Probe Theta employs 30 people.", "aggregator", "2026-03-01T00:00:00Z"),
+    page2("https://www.probe-theta.test/legal", "Probe Theta Oy is the legal name of the company.", None, None),
+    page2("https://blog.probe-theta.test/post", "Probe Theta AB is the legal entity, says the blog.", None,
+          "2026-03-01T00:00:00Z"),
+    page2("https://probe-theta.test.evil.test/x", "Probe Theta Ltd is the registered company.", "Own", None),
+])

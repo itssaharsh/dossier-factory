@@ -21,15 +21,14 @@ def derive_candidates(domain: str, raw_pages: Iterable[dict]) -> dict[str, list[
     state stores it: ``[{url, provider, title, text, [partial]}]``, one entry per page served to
     that build (a page may be served several times, by search at several depths or by extract).
     One candidate per field, value and page: the first supporting sentence, in the longest text
-    served for that page.  ``kind`` and ``published_at`` come from the header lines when valid,
-    else they are null; the candidate has no ``retrieved_at`` (the caller sets it).
+    served for that page.  ``kind`` and ``published_at`` are null (RUL2-8: the stage-1 export records
+    neither); the candidate has no ``retrieved_at`` (the caller sets it).
     """
     pages = _served_pages(raw_pages)
     # prefer the fullest text of each page (extract / fast over lite snippets), keeping its provider
     by_url: dict[str, list[dict]] = {}
     for p in pages:
-        if p.get("partial"):
-            continue  # research excerpts are not page texts
+        # research citation snippets are served text too (RUL2-8): a `partial` entry is one
         by_url.setdefault(p["url"], []).append(p)
     out: dict[str, list[dict]] = {f: [] for f in FIELDS}
     for url, versions in by_url.items():
@@ -38,9 +37,10 @@ def derive_candidates(domain: str, raw_pages: Iterable[dict]) -> dict[str, list[
             text = p["text"]
             complete = not (len(text) >= 1400 or not text.lstrip().startswith(_first_header_probe(text)))
             headers, sents = sentences_of(text, complete=complete)
-            kind = (headers.get("Kind") or "").strip()
-            kind = kind if kind in VALID_KINDS else None
-            pub = selection.normalise_time(headers.get("Published"))
+            # RUL2-8: kind and published_at stay null: the stage-1 export records no structured
+            # kind or time (only the served text, whose header lines are not read here)
+            kind = None
+            pub = None
             for sent in sents:
                 for f in FIELDS:
                     found = find_support(sent, f, domain)

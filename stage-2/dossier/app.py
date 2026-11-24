@@ -18,7 +18,7 @@ from . import clock as clk
 from . import errors
 from .builds import BuildManager
 from .errors import ApiError
-from .store import FIELD_NAMES, Store, empty_fields, fresh_state, validate_state
+from .store import FIELD_NAMES, Store, empty_fields, fresh_state, prepare_import
 
 log = logging.getLogger("dossier")
 
@@ -89,7 +89,8 @@ def dossier_view(st_dossier: dict) -> dict:
     for n in FIELD_NAMES:
         f = src.get(n) or {}
         fields[n] = {"value": f.get("value"), "status": f.get("status", "unknown"),
-                     "citations": f.get("citations") or []}
+                     "citations": f.get("citations") or [],
+                     "candidates": f.get("candidates") or []}
     return {"dossier_id": st_dossier["dossier_id"], "domain": st_dossier["domain"],
             "state": Store.dossier_state(st_dossier),
             "researched_at": st_dossier.get("researched_at"),
@@ -225,7 +226,7 @@ class Service:
 
     def export(self, ctx):
         st = self.store.export_state()
-        st["provenance"] = {"service": "dossier", "stage": 1, "state_version": st["state_version"]}
+        st["provenance"] = {"service": "dossier", "stage": 2, "state_version": st["state_version"]}
         return 200, {"track": "dossier", "format_version": 1, "state": st}
 
     def import_(self, ctx):
@@ -240,8 +241,8 @@ class Service:
         fv = obj.get("format_version")
         if fv != 1 or isinstance(fv, bool):
             raise errors.invalid("format_version must be 1")
-        st = obj.get("state")
-        if not validate_state(st):
+        st = prepare_import(obj.get("state"))
+        if st is None:
             raise errors.invalid("state is invalid")
         st = dict(st)
         st.pop("provenance", None)
@@ -514,6 +515,12 @@ class Server(ThreadingHTTPServer):
     def __init__(self, addr, service: Service):
         self.service = service
         super().__init__(addr, Handler)
+
+    def handle_error(self, request, client_address):
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (ConnectionError, TimeoutError)):
+            return  # the client went away; nothing to answer
+        log.exception("connection error from %s", client_address)
 
 
 def make_server(host: str = "0.0.0.0", port: int = 8080, data_dir: str | None = None) -> Server:

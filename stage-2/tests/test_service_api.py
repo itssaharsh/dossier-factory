@@ -30,20 +30,25 @@ class FakeEngine:
         self.gate.set()
         self.ok = True
         self.spent = 7
+        self.extra = []
         self.lock = threading.Lock()
+
+    def candidates(self, domain):
+        url = f"https://{domain}/"
+        return [("legal_name", domain.split(".")[0].title() + " Inc.", url, "own", None),
+                ("founded_year", 2014, url, "own", None)] + list(self.extra)
 
     def __call__(self, domain, *, budget=80, deadline_s=280.0, cancelled=lambda: False):
         with self.lock:
             self.calls.append(domain)
         self.gate.wait(10)
-        fields = {n: {"value": None, "citations": []} for n in
+        fields = {n: {"value": None, "citations": [], "candidates": []} for n in
                   ("legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total")}
         if self.ok:
-            fields["legal_name"] = {"value": domain.split(".")[0].title() + " Inc.",
-                                    "citations": [{"url": f"https://{domain}/", "excerpt": "x",
-                                                   "provider": "nimble"}]}
-            fields["founded_year"] = {"value": 2014, "citations": [{"url": f"https://{domain}/",
-                                                                    "excerpt": "y", "provider": "nimble"}]}
+            for name, value, url, kind, pub in self.candidates(domain):
+                fields[name]["candidates"].append(
+                    {"value": value, "url": url, "excerpt": f"{name} is {value}.", "provider": "nimble",
+                     "kind": kind, "published_at": pub})
         return research.BuildResult(ok=self.ok, spent_units=self.spent, fields=fields,
                                     calls=[{"provider": "nimble", "raw": "{\"r\":1}"}],
                                     pages=[{"url": f"https://{domain}/", "provider": "nimble",
@@ -187,7 +192,7 @@ class TestDossiers(Base):
         self.assertEqual(set(d["fields"]), {"legal_name", "hq_city", "ceo", "founded_year",
                                             "headcount_range", "funding_total"})
         self.assertEqual(d["fields"]["founded_year"]["status"], "known")
-        self.assertEqual(d["fields"]["ceo"], {"value": None, "status": "unknown", "citations": []})
+        self.assertEqual(d["fields"]["ceo"], {"value": None, "status": "unknown", "citations": [], "candidates": []})
         # existing domain: 200, no build
         s, b2 = self.req("POST", "/dossiers", {"domain": "acme-robotics.test"}, token=t, key="k2")
         self.assertEqual((s, b2), (200, {"dossier_id": b["dossier_id"], "domain": "acme-robotics.test", "state": "ready"}))
@@ -434,6 +439,8 @@ class TestHostile(Base):
 
     def test_import_rejects_bad_fields(self):
         def bad(field):
+            if isinstance(field, dict):
+                field = {"candidates": [], **field}
             return lambda st: st["dossiers"]["v.test"]["fields"].__setitem__("ceo", field)
         for f in ({"value": 5, "status": "known", "citations": "oops"},
                   {"value": "x", "status": "known", "citations": []},
