@@ -71,6 +71,27 @@ class ReviewHttp(unittest.TestCase):
         status = self.raw(b"POST /auth/login HTTP/1.1\r\nHost: x\r\nContent-Length: abc\r\n\r\n")
         self.assertLess(status, 500)
 
+    def test_import_rejects_malformed_field_objects(self):
+        """F-S1-3-2: a field the API would later serve with a non-list `citations` is an invalid state."""
+        def call(method, path, body=None):
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+            c.request(method, path, json.dumps(body) if body is not None else None,
+                      {"Content-Type": "application/json"})
+            r = c.getresponse()
+            data = r.read()
+            return r.status, (json.loads(data) if data else None)
+
+        status, exp = call("GET", "/_test/export")
+        self.assertEqual(status, 200)
+        names = ["legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total"]
+        exp["state"]["dossiers"]["a.test"] = {
+            "domain": "a.test", "dossier_id": "d_9", "outcome": "ready", "spent_units": 0,
+            "researched_at": None, "builds": [],
+            "fields": {n: {"value": 5, "status": "known", "citations": "oops"} for n in names}}
+        status, _ = call("POST", "/_test/import", exp)
+        self.assertEqual(status, 422)
+        call("POST", "/_test/reset", FIX)
+
 
 if __name__ == "__main__":
     unittest.main()
