@@ -73,6 +73,13 @@ open is answered 429 (0 units). A session with no client for 60 s is closed. Clo
 open (release is free) so the 4-slot cap never blocks later builds.
 
 ## Render policy (the cost lever)
+- CORRECTION after RUL2-1 (evidence = browser-shown text): a value seen only in plain/search
+  text is NOT evidence if the rendered text differs. Correctness outranks the 2-unit saving:
+  never decide "plain is enough" from the value being present in plain text alone. A page seen
+  only in a search snippet must be extracted (rendered unless plain text is visibly final, i.e.
+  no loading/placeholder text) before it is cited. Cheapest safe pattern: nimble lite search (1)
+  for URLs, then render-extract (3/URL) only the pages chosen to cite; never render pages that
+  will not be cited.
 - Plain nimble extract = 1/URL serves `static_text` (what the page says before scripts run).
   Rendered extract = 3/URL serves what the browser shows. Neither is "better": use render
   ONLY for a page whose plain text lacks the field value and where the page is the company's own
