@@ -58,8 +58,10 @@ class ReviewHttp(unittest.TestCase):
         finally:
             s.close()
 
-    def test_huge_integer_query_params_are_422_not_500(self):
-        for q in ("offset=" + "9" * 5000, "limit=" + "9" * 5000, "limit=1" + "0" * 4400):
+    def test_huge_integer_query_params_never_5xx(self):
+        # offset has no upper bound (spec 5: integer 0 or more) -> 200; limit is 1..200 -> 422
+        self.assertEqual(self.get("/dossiers?offset=" + "9" * 5000), 200)
+        for q in ("limit=" + "9" * 5000, "limit=1" + "0" * 4400):
             self.assertEqual(self.get("/dossiers?" + q), 422, q[:20])
 
     def test_bad_chunk_size_is_4xx(self):
