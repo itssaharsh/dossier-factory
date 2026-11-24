@@ -107,7 +107,7 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
             _ingest(ev, pool, served, g.live)
 
     # 3. cheap searches naming the company and one field's phrases: they surface the remaining pages
-    todo = [f for f in FIELDS if f in ev.fields_without_authority()]
+    todo = list(FIELDS)  # every candidate of every field counts, so every field's phrases are searched
     todo = todo[:max(0, g.remaining_units() - RESERVE_RESEARCH)]
     if todo:
         queries = [f"{name} {FIELD_QUERY_WORDS[f]}" for f in todo]
