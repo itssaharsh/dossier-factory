@@ -80,6 +80,11 @@ open (release is free) so the 4-slot cap never blocks later builds.
   no loading/placeholder text) before it is cited. Cheapest safe pattern: nimble lite search (1)
   for URLs, then render-extract (3/URL) only the pages chosen to cite; never render pages that
   will not be cited.
+- SCOPE (spec-analyst, P2_CAND_VALID/P2_CAND_COMPLETE): "pages you will cite" = every page that
+  yields a candidate (selected AND non-selected/contested values), not only the selected
+  value's citation. Each candidate excerpt must be a whole sentence of the browser text.
+  So budget the render for all candidate-yielding pages; measure.py's spend per correct field
+  is judged at equal correctness, never by dropping candidates.
 - Plain nimble extract = 1/URL serves `static_text` (what the page says before scripts run).
   Rendered extract = 3/URL serves what the browser shows. Neither is "better": use render
   ONLY for a page whose plain text lacks the field value and where the page is the company's own
