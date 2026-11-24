@@ -25,6 +25,8 @@ class Candidate:
     kind: str = ""  # page kind from header (own, filing, news, aggregator) or ""
     when: str = ""  # Effective / Published header, for recency
     own: bool = False
+    names_domain: bool = False
+    verified: bool = True  # the excerpt is inside a page text this build was served
 
 
 def host_of(url: str) -> str:
@@ -76,6 +78,8 @@ class Evidence:
         self.cands: list[Candidate] = []
         self.page_info: dict[str, dict[str, str]] = {}
         self._seen: set[tuple] = set()
+        self.texts: dict[str, list[str]] = {}
+        self.domain_pages: set[str] = set()
 
     # -- intake -------------------------------------------------------------
     def add_text(self, url: str, provider: str, text: str, *, complete: bool, source: str) -> int:
@@ -83,6 +87,9 @@ class Evidence:
         if headers:
             self.page_info.setdefault(url, headers)
         info = self.page_info.get(url, {})
+        self.texts.setdefault(url, []).append(support.normalise_ws(text))
+        if support.occurrences(text, self.domain):
+            self.domain_pages.add(url)
         added = 0
         for sent in sents:
             added += self._add_sentence(url, provider, sent, source, info)
@@ -116,7 +123,9 @@ class Evidence:
                 field=f, value=v, url=url, excerpt=ex, provider=provider, source=source,
                 kind=info.get("Kind", "").lower(),
                 when=info.get("Effective") or info.get("Published") or "",
-                own=is_own_site(url, self.domain)))
+                own=is_own_site(url, self.domain),
+                names_domain=url in self.domain_pages or bool(support.occurrences(ex, self.domain)),
+                verified=source != "research" or any(ex in t for t in self.texts.get(url, []))))
             added += 1
         return added
 
@@ -135,17 +144,23 @@ class Evidence:
         return out
 
     def _authority(self, c: Candidate) -> float:
+        if not c.verified:
+            return 1.2  # a research excerpt that is not in any page text we were served
         if c.own:
-            return 4.0
-        if c.kind == "own":
-            return 3.5
-        if c.kind == "filing":
-            return 3.0
-        if c.kind == "news":
-            return 2.0
-        if c.kind == "aggregator":
-            return 1.0
-        return 1.5  # unknown page kind (e.g. a research citation to a page not served)
+            a = 4.0
+        elif c.kind == "own":
+            a = 3.5
+        elif c.kind == "filing":
+            a = 3.0
+        elif c.kind == "news":
+            a = 2.0
+        elif c.kind == "aggregator":
+            a = 1.0
+        else:
+            a = 1.5  # unknown page kind
+        if not c.own and c.names_domain:
+            a += 0.5
+        return a
 
     def _decide_field(self, f: str) -> dict[str, Any]:
         groups: dict[str, list[Candidate]] = {}

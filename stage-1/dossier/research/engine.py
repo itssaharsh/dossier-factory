@@ -77,7 +77,7 @@ class Pool:
 
 def _ingest(ev: Evidence, pool: Pool, served: list[Served], live: bool) -> None:
     for s in served:
-        full = s.complete or s.source == "extract" or (not live and s.source == "search" and len(s.text) < 1400)
+        full = s.complete or s.source == "extract" or (not live and s.source == "search" and s.depth == "fast" and len(s.text) < 1400)
         pool.add(s, full)
         ev.add_text(s.url, s.provider, s.text, complete=s.complete or s.source == "extract", source=s.source)
 
@@ -104,7 +104,7 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
     for f in list(ev.unresolved()):
         if not g.can_start(1):
             break
-        q = f"{domain} {FIELD_QUERY_WORDS[f]}"
+        q = f"{support.company_name(domain).title()} {FIELD_QUERY_WORDS[f]}"
         served = g.search("nimble", q, "lite")
         if served:
             _ingest(ev, pool, served, g.live)
@@ -124,12 +124,14 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
                     continue
                 ev.add_excerpt(c["url"], "nimble", c["excerpt"], source="research", only={f: claimed})
 
-    # 6. read the pages that name the exact domain or the company, best first
-    if ev.unresolved():
-        room = max(0, min(8, g.remaining_units()))
-        picks = pool.targets()[:room]
-        if picks:
-            _ingest(ev, pool, g.extract(picks), g.live)
+    # 6. read the pages that name the exact domain or the company, best first, a few at a time
+    for _ in range(3):
+        if not ev.unresolved():
+            break
+        picks = pool.targets()[:max(0, min(3, g.remaining_units()))]
+        if not picks:
+            break
+        _ingest(ev, pool, g.extract(picks), g.live)
 
 
 def _needs_own(ev: Evidence) -> bool:

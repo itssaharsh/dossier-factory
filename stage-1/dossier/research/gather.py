@@ -50,6 +50,7 @@ class Served:
     text: str
     complete: bool          # False: the text may be cut off (a snippet or truncated body)
     source: str             # search | extract
+    depth: str = ""          # search depth
 
 
 @dataclass
@@ -267,7 +268,7 @@ class Gatherer:
                     text = raw_content
             complete = depth == "deep"
             s = Served(url=r.url, provider=provider, title=r.title or "", text=text,
-                       complete=complete, source="search")
+                       complete=complete, source="search", depth=depth)
             out.append(s)
             self._record_page(s)
         return out
