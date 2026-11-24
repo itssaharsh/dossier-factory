@@ -152,6 +152,14 @@ class TestAuth(Base):
         for t in (t1, t2, b["token"]):
             self.assertEqual(self.req("GET", "/dossiers", token=t)[0], 200)
 
+    def test_rul6_boundaries(self):
+        ok = {"email": "e@x", "password": "\u00e9" * 8, "display_name": "y" * 100}
+        self.assertEqual(self.req("POST", "/auth/signup", ok)[0], 201)
+        self.assertEqual(self.req("POST", "/auth/signup", {**ok, "email": "E@x"})[0], 201)  # exact compare
+        self.assertEqual(self.req("POST", "/auth/signup", {**ok, "email": "a@b@c"})[0], 422)
+        self.assertEqual(self.req("POST", "/auth/signup", {**ok, "email": "a b@c"})[0], 422)
+        self.assertEqual(self.req("POST", "/auth/signup", {**ok, "email": "@c"})[0], 422)
+
     def test_password_not_plaintext(self):
         s, b = self.req("GET", "/_test/export")
         self.assertNotIn("correct horse", json.dumps(b))
@@ -380,6 +388,7 @@ class TestResetImport(Base):
         t = self.login()
         s, exp = self.req("GET", "/_test/export")
         self.assertEqual(self.req("POST", "/_test/import", raw=b"{bad")[0], 400)
+        self.assertEqual(self.req("POST", "/_test/import", raw=b"[]")[0], 400)  # RUL-4
         for bad in ({}, {**exp, "track": "x"}, {**exp, "format_version": 2},
                     {**exp, "state": []}, {"track": "dossier", "format_version": 1}):
             self.assertEqual(self.req("POST", "/_test/import", bad)[0], 422)

@@ -71,8 +71,8 @@ def token_digest(token: str) -> str:
 
 
 def email_key(email: str) -> str:
-    """Emails are unique case-insensitively."""
-    return email.strip().lower()
+    """Emails compare exactly as given (ruling RUL-6)."""
+    return email
 
 
 def bearer_token(header: str | None) -> str | None:
