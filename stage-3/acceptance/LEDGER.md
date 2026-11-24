@@ -24,7 +24,7 @@ Source: stage-3 specification (Dossier — Stage 3: change over time). Stage-1 (
 | R3.8 | learned_at | Selected value's learned_at = time of the build that made it selected (unchanged while it stays selected). | P3_FIELD_TIMES |
 | R3.9 | times | retrieved_at stays the time of the build that gathered the candidate in the current set. | P3_CAND_TIMES |
 | R3.10 | times | Each field of GET carries true_from and learned_at; both null when unknown. | P3_SHAPE |
-| R3.11 | times | In an as_of response they describe the selected value at that snapshot, no later history. | P3_AS_OF |
+| R3.11 | times | In an as_of response they come from the history as of that snapshot (RUL3-9), no later history. | P3_AS_OF (history_times) |
 | R3.12 | selection | Selection rule unchanged. | carried-over P2 checks |
 
 ## Executives

@@ -96,8 +96,9 @@ def _norm_exp(e):
 
 
 def _norm_feed(e):
+    tf = e.get("true_from")
     return {k: e.get(k) for k in ("domain", "field", "type", "from", "to")} | {
-        "true_from": parse_date(e.get("true_from")), "learned_at": parse_ts(e.get("learned_at"))}
+        "true_from": tf if isinstance(tf, date) else parse_date(tf), "learned_at": parse_ts(e.get("learned_at"))}
 
 
 def check_history_feed(ctx, h, tok, domain, epochs, times, snaps, tag, feed_since=0):
@@ -130,8 +131,11 @@ def check_history_feed(ctx, h, tok, domain, epochs, times, snaps, tag, feed_sinc
                     ctx.check(f"{tag}.{f}.P3_HISTORY.citations", e.get("citations") == snaps[i]["fields"][f]["citations"],
                               "entry citations differ from the selected value's citations at that build")
     feed = [e for e in feed_all(h, tok, feed_since) if e.get("domain") == domain]
-    ctx.check(f"{tag}.P3_FEED.entries", [_norm_feed(e) for e in feed] == [_norm_feed(e) for e in feed_exp],
-              f"got {[_norm_feed(e) for e in feed]} want {[_norm_feed(e) for e in feed_exp]}"[:900])
+    got, want = [_norm_feed(e) for e in feed], [_norm_feed(e) for e in feed_exp]
+    diff = [(i, g.get("field"), {k: (g.get(k), w.get(k)) for k in set(g) | set(w) if g.get(k) != w.get(k)})
+            for i, (g, w) in enumerate(zip(got, want)) if g != w]
+    ctx.check(f"{tag}.P3_FEED.entries", got == want,
+              f"{len(got)} vs {len(want)} entries; first differences {diff[:2]}; extra {got[len(want):][:2]}; missing {want[len(got):][:2]}"[:1200])
     seqs = [e.get("seq") for e in feed]
     ctx.check(f"{tag}.P3_FEED.seq_increasing", all(isinstance(s, int) and s > 0 for s in seqs)
               and seqs == sorted(seqs) and len(set(seqs)) == len(seqs), repr(seqs))
@@ -169,19 +173,37 @@ def p3_timeline(ctx):
               and parse_date(snaps[1]["fields"]["ceo"].get("true_from")) == date(2025, 11, 1),
               repr({k: snaps[1]["fields"]["ceo"].get(k) for k in ("learned_at", "true_from")}))
     check_history_feed(ctx, ctx.svc, tok, IOTA, eps, TIMES, snaps, "iota")
-    # as_of: each build time, between builds, other offsets, before the first build
+    # as_of: each build time, between builds, other offsets, before the first build.
+    # Field true_from/learned_at in an as_of response come from the history as of then (RUL3-9).
+    hist = (ctx.svc.get(f"/dossiers/{IOTA}/history", token=tok).json or {}).get("fields") or {}
+
+    def hist_times(f, t):
+        es = [e for e in hist.get(f, []) if parse_ts(e.get("learned_at")) and parse_ts(e["learned_at"]) <= t]
+        if not es or es[-1].get("value") is None:
+            return None, None
+        return es[-1].get("true_from"), es[-1].get("learned_at")
+    strip = lambda fs: {f: {k: v for k, v in fv.items() if k not in ("true_from", "learned_at")} for f, fv in fs.items()}
     for i, doc in enumerate(snaps):
         for label, at in (("at", parse_ts(TIMES[i])), ("after", parse_ts(TIMES[i]) + timedelta(hours=3))):
             for tz in (timezone.utc, timezone(timedelta(hours=-5))):
                 s = at.astimezone(tz).isoformat()
                 r = ctx.svc.get(f"/dossiers/{IOTA}?as_of={q(s)}", token=tok)
-                ok = r.status == 200 and r.json.get("state") == "ready" and r.json.get("fields") == doc["fields"] \
+                ok = r.status == 200 and r.json.get("state") == "ready" and strip(r.json.get("fields", {})) == strip(doc["fields"]) \
                     and r.json.get("researched_at") == doc["researched_at"] and r.json.get("spent_units") == doc["spent_units"]
+                bad_t = []
+                if r.status == 200:
+                    for f in FIELDS7:
+                        tf, la = hist_times(f, parse_ts(TIMES[i]))
+                        got = r.json["fields"].get(f, {})
+                        if parse_date(got.get("true_from")) != parse_date(tf) or parse_ts(got.get("learned_at")) != parse_ts(la):
+                            bad_t.append((f, got.get("true_from"), tf, got.get("learned_at"), la))
                 ctx.check(f"iota.P3_AS_OF.b{i}.{label}.{tz.utcoffset(None)}", ok,
-                          f"{r.status} fields/researched_at/spent differ from build {i} snapshot")
+                          f"{r.status} fields/candidates/researched_at/spent differ from build {i} snapshot")
+                ctx.check(f"iota.P3_AS_OF.b{i}.{label}.{tz.utcoffset(None)}.history_times", not bad_t,
+                          f"(field, got true_from, history true_from, got learned_at, history learned_at): {bad_t}"[:600])
     r = ctx.svc.get(f"/dossiers/{IOTA}?as_of={q('2026-03-01T08:59:59+00:00')}", token=tok)
     ctx.expect("iota.P3_AS_OF_ERRORS.before_first_404", r, 404, "not_found")
-    for bad in ("2026-03-02T09:00:00", "2026-03-02", "yesterday", "2026-03-02 09:00:00+00:00"):
+    for bad in ("2026-03-02T09:00:00", "2026-03-02", "yesterday", "2026-03-02T09:00+00:00"):
         ctx.expect(f"iota.P3_AS_OF_ERRORS.bad_{bad}", ctx.svc.get(f"/dossiers/{IOTA}?as_of={q(bad)}", token=tok),
                    422, "validation_failed")
     ctx.expect("P3_AS_OF_ERRORS.no_dossier", ctx.svc.get(f"/dossiers/none-here.test?as_of={q(TIMES[0])}", token=tok),
@@ -410,7 +432,7 @@ def _old_service(ctx, key):
     return h, tok
 
 
-def _check_import_common(ctx, tok, doms, olddocs, tag):
+def _check_import_common(ctx, tok, doms, olddocs, tag, first_build=None):
     svc = ctx.svc
     ctx.check(f"{tag}.feed_empty", feed_all(svc, tok) == [])
     for d in doms:
@@ -430,7 +452,7 @@ def _check_import_common(ctx, tok, doms, olddocs, tag):
                                            and parse_ts(e["learned_at"]) == parse_ts(old["researched_at"]) for e in es)
             ctx.check(f"{tag}.{d}.{f}.initial_history", ok, repr(es)[:300])
         if old["researched_at"]:
-            ra = parse_ts(old["researched_at"])
+            ra = parse_ts((first_build or {}).get(d) or old["researched_at"])
             r = svc.get(f"/dossiers/{d}?as_of={q((ra - timedelta(seconds=1)).isoformat())}", token=tok)
             ctx.expect(f"{tag}.{d}.as_of_before_404", r, 404, "not_found")
             r = svc.get(f"/dossiers/{d}?as_of={q(old['researched_at'])}", token=tok)
@@ -507,7 +529,7 @@ def p3_upgrade_s2(ctx):
     r = ctx.svc.post("/_test/import", exp, timeout=15, limit=10)
     if not ctx.check("import_204", r.status == 204, repr(r)[:300]):
         return
-    _check_import_common(ctx, tok, [IOTA, KAPPA], olddocs, "s2")
+    _check_import_common(ctx, tok, [IOTA, KAPPA], olddocs, "s2", first_build={KAPPA: TIMES[0]})
     six = lambda doc: {f: doc["fields"][f]["value"] for f in FIELDS7[:-1]}
     for i, s in enumerate(snaps):
         r = ctx.svc.get(f"/dossiers/{KAPPA}?as_of={q(TIMES[i])}", token=tok)
@@ -527,7 +549,7 @@ def p3_upgrade_s2(ctx):
     for ep in (0, 1):
         V.add_build(gathered_by_url(ctx.corpus, KAPPA, ep))
     for d in ("2021-06-01", "2024-06-01"):
-        r = ctx.svc.get(f"/dossiers/{KAPPA}/values?true_at={d}", token=tok)
+        r = ctx.svc.get(f"/dossiers/{KAPPA}/values?true_at={d}&as_of={q(TIMES[2])}", token=tok)
         want = selected_state(V.at(date.fromisoformat(d)))["hq_city"][0]
         got = (r.json or {}).get("fields", {}).get("hq_city", {}).get("value") if r.status == 200 else "ERR"
         ctx.check(f"values_{d}", r.status == 200 and got in (want, None), f"{got!r} (want {want!r}, or null per RUL3-8)")

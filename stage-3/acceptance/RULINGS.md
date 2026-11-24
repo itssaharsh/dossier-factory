@@ -81,3 +81,23 @@ decision: true_from follows from Effective/Published as that build gathered them
 reason: Stage 3 Upgrades: '... one page version whose true_from follows from that page's Effective and Published lines as that build gathered them'; history 'true_from null unless the exported state records the dates that give it'.
 spec_ref: Stage 3 Upgrades
 ```
+
+## RUL3-9
+
+```
+RULING by spec-analyst  at 2026-11-24T13:19:46Z
+question: RUL3-9: as_of response: a field's true_from and learned_at when the same value stayed selected but its selected candidate's true_from changed (e.g. Effective moved from 2025-12-31 to 2025-11-01).
+decision: In an as_of response each field's true_from and learned_at are those of the field's latest history entry with learned_at at or before the snapshot build (null when that entry's value is null or there is none); candidates, citations and values are exactly the snapshot build's. Without as_of, GET keeps: true_from = the current selected candidate's, learned_at = the latest history entry's.
+reason: Stage 3: 'In an as_of response these describe the selected value at that snapshot, using no later history' and Upgrades: 'an as_of response takes each field's learned_at and true_from from that history (Two times per value)'; a same-value build adds no history entry.
+spec_ref: Stage 3 Two times per value, as_of, Upgrades
+```
+
+## RUL3-10
+
+```
+RULING by spec-analyst  at 2026-11-24T13:19:47Z
+question: RUL3-10: as_of with a space instead of 'T' between date and time (2026-03-02 09:00:00+00:00)?
+decision: Not probed: RFC 3339 section 5.6 permits a space by agreement, so either answer (200 as that instant, or 422) is accepted. A missing offset, a date only, or a non-timestamp is 422.
+reason: RFC 3339 5.6 NOTE on the 'T' separator; stage 3 requires 'an RFC 3339 timestamp with an explicit offset'.
+spec_ref: Stage 3 as_of, /values
+```
