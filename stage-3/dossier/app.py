@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from . import auth, idem, ui
 from . import clock as clk
 from . import errors
-from .builds import BuildManager
+from .builds import BuildManager, select_executives, select_six, valid_day
 from .errors import ApiError
 from .store import ALL_FIELDS, FIELD_NAMES, Store, empty_fields, fresh_state, prepare_import
 
@@ -83,18 +83,71 @@ def int_param(qs: dict, name: str, default: int, lo: int, hi: int | None) -> int
     return v
 
 
-def dossier_view(st_dossier: dict) -> dict:
+def fields_view(src: dict | None) -> dict:
+    """All seven fields as served (stage 3: true_from and learned_at; executives last)."""
     fields = {}
-    src = st_dossier.get("fields") or empty_fields()
-    for n in FIELD_NAMES:
+    src = src or empty_fields()
+    for n in ALL_FIELDS:
         f = src.get(n) or {}
-        fields[n] = {"value": f.get("value"), "status": f.get("status", "unknown"),
+        v = f.get("value")
+        fields[n] = {"value": v, "status": f.get("status", "unknown"),
+                     "true_from": f.get("true_from") if v is not None else None,
+                     "learned_at": f.get("learned_at") if v is not None else None,
                      "citations": f.get("citations") or [],
                      "candidates": f.get("candidates") or []}
+    return fields
+
+
+def dossier_view(st_dossier: dict) -> dict:
     return {"dossier_id": st_dossier["dossier_id"], "domain": st_dossier["domain"],
             "state": Store.dossier_state(st_dossier),
             "researched_at": st_dossier.get("researched_at"),
-            "spent_units": st_dossier.get("spent_units", 0), "fields": fields}
+            "spent_units": st_dossier.get("spent_units", 0),
+            "fields": fields_view(st_dossier.get("fields"))}
+
+
+def ts_param(qs: dict, name: str):
+    """An RFC 3339 query timestamp with an explicit offset (422 otherwise); None if absent."""
+    if name not in qs:
+        return None, None
+    raw = qs[name][0]
+    dt = clk.parse_rfc3339(raw)
+    if dt is None:
+        raise errors.invalid(f"{name} must be an RFC 3339 timestamp with an offset")
+    return raw, dt
+
+
+def ready_builds(st: dict, d: dict, as_of) -> list:
+    """The dossier's builds that completed ready with a time at or before as_of, in build order."""
+    out = []
+    for bid in d.get("builds") or []:
+        b = st["builds"].get(bid)
+        if not b or b.get("status") != "ready":
+            continue
+        t = clk.parse_rfc3339(b.get("started_at") or "")
+        if t is not None and t <= as_of:
+            out.append(b)
+    return out
+
+
+def holding_versions(builds: list) -> list:
+    """Page versions with the date range each holds on (spec /values; RUL3-6):
+    [(start, end, version)], start/end 'YYYY-MM-DD' strings, end exclusive or None."""
+    by_url: dict = {}
+    for b in builds:
+        for v in b.get("page_versions") or []:
+            url, tf = v.get("url"), v.get("true_from")
+            vs = by_url.setdefault(url, [])  # earlier versions still in force: [start, end, v]
+            if tf is None:
+                vs.clear()
+            else:
+                vs[:] = [e for e in vs if not (e[0] is not None and e[0] >= tf)]
+                if vs:
+                    last = vs[-1]
+                    if last[0] is not None and (last[1] is None or last[1] > tf):
+                        last[1] = tf
+            vs.append([tf, None, v])
+    return [tuple(e) for vs in by_url.values() for e in vs]
 
 
 def summary(st_dossier: dict) -> dict:
@@ -232,7 +285,7 @@ class Service:
 
     def export(self, ctx):
         st = self.store.export_state()
-        st["provenance"] = {"service": "dossier", "stage": 2, "state_version": st["state_version"]}
+        st["provenance"] = {"service": "dossier", "stage": 3, "state_version": st["state_version"]}
         return 200, {"track": "dossier", "format_version": 1, "state": st}
 
     def import_(self, ctx):
@@ -349,7 +402,8 @@ class Service:
                     "dossier", "d_", {d["dossier_id"] for d in st["dossiers"].values()})
                 dossier = {"dossier_id": did, "domain": domain, "created_at": at,
                            "outcome": None, "fields": empty_fields(), "researched_at": None,
-                           "spent_units": 0, "builds": [], "building": None}
+                           "spent_units": 0, "builds": [], "building": None,
+                           "history": {n: [] for n in ALL_FIELDS}, "learned": {}}
                 bops, bid = self.builds.start(domain, at, dossier)
                 ops = [(("seq", "dossier"), n), (("dossiers", domain), dossier)] + bops
                 status = 202
@@ -392,14 +446,64 @@ class Service:
     def get_dossier(self, ctx):
         self.authenticate(ctx)
         domain = normalise_domain(ctx["segs"][1])
+        as_of_raw, as_of = ts_param(ctx["qs"], "as_of")
         with self.store.lock:
-            d = self.store.state["dossiers"].get(domain)
+            st = self.store.state
+            d = st["dossiers"].get(domain)
             if d is None:
                 raise errors.not_found("no dossier for this domain")
-            return 200, json.loads(json.dumps(dossier_view(d)))
+            if as_of is None:
+                return 200, json.loads(json.dumps(dossier_view(d)))
+            ready = ready_builds(st, d, as_of)
+            if not ready:
+                raise errors.not_found("no build of this dossier completed ready at or before as_of")
+            snap = ready[-1].get("snapshot") or {}
+            spent = 0
+            for bid in d.get("builds") or []:
+                b = st["builds"].get(bid) or {}
+                t = clk.parse_rfc3339(b.get("started_at") or "")
+                if b.get("status") in ("ready", "failed") and t is not None and t <= as_of:
+                    spent += b.get("spent_units", 0)
+            view = {"dossier_id": d["dossier_id"], "domain": domain, "state": "ready",
+                    "researched_at": snap.get("researched_at"), "spent_units": spent,
+                    "fields": fields_view(snap.get("fields"))}
+            return 200, json.loads(json.dumps(view))
 
     def values(self, ctx):
-        raise errors.not_found("not yet available")  # S3-2: wired to temporal.py next
+        self.authenticate(ctx)
+        domain = normalise_domain(ctx["segs"][1])
+        qs = ctx["qs"]
+        true_at = valid_day(qs["true_at"][0]) if "true_at" in qs else None
+        if true_at is None:
+            raise errors.invalid("true_at must be a YYYY-MM-DD date")
+        as_of_raw, as_of = ts_param(qs, "as_of")
+        with self.store.lock:
+            st = self.store.state
+            if as_of is None:
+                as_of = self.store.now()
+                as_of_raw = clk.fmt(as_of)
+            d = st["dossiers"].get(domain)
+            if d is None:
+                raise errors.not_found("no dossier for this domain")
+            ready = ready_builds(st, d, as_of)
+            if not ready:
+                raise errors.not_found("no build of this dossier completed ready at or before as_of")
+            at: dict = {n: [] for n in ALL_FIELDS}
+            for start, end, v in holding_versions(ready):
+                if start is None or start > true_at or (end is not None and true_at >= end):
+                    continue
+                for c in v.get("candidates") or []:
+                    if c.get("field") in at:
+                        at[c["field"]].append(c)
+            out = {}
+            noop = lambda c: (None, None)  # noqa: E731
+            for n in FIELD_NAMES:
+                f = select_six(n, at[n], noop)
+                out[n] = {"value": f["value"], "true_from": f["true_from"], "citations": f["citations"]}
+            f = select_executives(at["executives"], noop)
+            out["executives"] = {"value": f["value"], "true_from": f["true_from"], "citations": f["citations"]}
+            return 200, json.loads(json.dumps({"domain": domain, "true_at": true_at, "as_of": as_of_raw,
+                                               "fields": out}))
 
     def history(self, ctx):
         self.authenticate(ctx)
