@@ -56,8 +56,9 @@ def fresh_state() -> dict:
         "dossiers": {},
         "builds": {},
         "idem": {},
-        "seq": {"user": 0, "dossier": 0, "build": 0, "feed": 0},
+        "seq": {"user": 0, "dossier": 0, "build": 0, "feed": 0, "batch": 0},
         "feed": [],
+        "batches": {},
     }
 
 
@@ -170,14 +171,25 @@ class Store:
                 elif "ops" in rec:
                     for p, v, is_del in rec["ops"]:
                         self._apply(p, v, is_del)
-        # Builds that were running when the process died never finish: roll them back.
+        self.recover_running_builds()
+
+    def recover_running_builds(self) -> None:
+        """Stage 4 Restarts: a build running at the stop ends `failed` (fields unchanged) as
+        the service starts, charged every unit of its durable ledger, including calls that
+        were in flight; its dossier and batch never stay building."""
+        from .builds import ledger_spent
         for d in self.state.get("dossiers", {}).values():
             bid = d.get("building")
-            if bid:
-                d["building"] = None
-                b = self.state["builds"].get(bid)
-                if b and b.get("status") == "running":
-                    b["status"] = "abandoned"
+            if not bid:
+                continue
+            d["building"] = None
+            b = self.state["builds"].get(bid)
+            if b and b.get("status") == "running":
+                spent = ledger_spent(b)
+                b.update({"status": "failed", "ok": False, "spent_units": spent, "spent_final": spent,
+                          "engine_error": "interrupted by a restart", "fields": None})
+                d["spent_units"] = d.get("spent_units", 0) + spent
+                d["outcome"] = "failed"
 
     # ---- ids ---------------------------------------------------------------------------
     def next_id(self, kind: str, prefix: str, taken) -> tuple[str, int]:

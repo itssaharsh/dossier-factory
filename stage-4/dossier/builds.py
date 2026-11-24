@@ -115,11 +115,136 @@ def normalise_fields(raw, retrieved_at: str | None = None) -> dict:
     return served(sel, recs)
 
 
+def ledger_spent(b: dict) -> int:
+    """Units charged to a build. A finished build: its spent_units. A running build: the sum
+    of its durable ledger, counting a reservation whose call has no outcome yet (in flight)
+    at its full price."""
+    if b.get("status") != "running" and "spent_final" in b:
+        return int(b["spent_final"])
+    total = 0
+    for e in (b.get("ledger") or {}).values():
+        total += e["units"] if e.get("billed") is None else e["billed"]
+    return total
+
+
+class SharedPool:
+    """A batch's shared budget: every reservation of every build of the batch passes here."""
+
+    def __init__(self, cap: int, used: int = 0):
+        self.cap = int(cap)
+        self.used = int(used)
+        self.lock = threading.Lock()
+
+    def take(self, units: int) -> bool:
+        with self.lock:
+            if self.used + units > self.cap:
+                return False
+            self.used += units
+            return True
+
+    def give_back(self, units: int) -> None:
+        with self.lock:
+            self.used = max(0, self.used - units)
+
+
+class LedgerBudget:
+    """A build's budget as the engine sees it (stage 4): reserve before each provider call,
+    settle after it. Every reservation and outcome is committed to the journal (fsync'd)
+    before the call starts / the engine continues, so a kill -9 never loses a billed unit.
+    Caps: 80 units per build (§9) and, for a batch's build, the batch's shared budget."""
+
+    def __init__(self, manager: "BuildManager", bid: str, gen: int, cap: int = BUDGET_UNITS,
+                 parent: SharedPool | None = None):
+        self.m, self.bid, self.gen = manager, bid, gen
+        self.cap = int(cap)
+        self.parent = parent
+        self.lock = threading.Lock()
+        self.used = 0
+        self.n = 0
+
+    # the engine's view
+    def remaining(self) -> int:
+        with self.lock:
+            left = self.cap - self.used
+        if self.parent is not None:
+            with self.parent.lock:
+                left = min(left, self.parent.cap - self.parent.used)
+        return max(0, left)
+
+    def can_afford(self, units: int) -> bool:
+        return units <= self.remaining()
+
+    def reserve(self, units: int, info: dict | None = None):
+        units = int(units)
+        with self.lock:
+            if self.used + units > self.cap:
+                return None
+            if self.parent is not None and not self.parent.take(units):
+                return None
+            self.used += units
+            self.n += 1
+            token = f"c{self.n}"
+        entry = {"units": units, "billed": None, "info": _plain(info or {}),
+                 "reserved_at": time.time()}
+        if not self.m.ledger_write(self.bid, self.gen, token, entry):
+            self._undo(units)
+            return None  # the build was superseded (reset/import): make no call
+        return token
+
+    def settle(self, token, billed: int) -> None:
+        if token is None:
+            return
+        with self.m.store.lock:
+            b = self.m.store.state["builds"].get(self.bid)
+            e = ((b or {}).get("ledger") or {}).get(token)
+            units = e["units"] if e else 0
+        billed = max(0, min(int(billed), units))
+        self._undo(units - billed)
+        self.m.ledger_settle(self.bid, self.gen, token, billed)
+
+    def _undo(self, units: int) -> None:
+        if units <= 0:
+            return
+        with self.lock:
+            self.used -= units
+        if self.parent is not None:
+            self.parent.give_back(units)
+
+
 class BuildManager:
     def __init__(self, store: Store):
         self.store = store
+        self.pools: dict[str, SharedPool] = {}
 
-    def start(self, domain: str, build_time: str, dossier: dict | None = None):
+    def open_batch(self, batch_id: str, budget_units: int) -> SharedPool:
+        from .batches import batch_spent
+        with self.store.lock:
+            p = self.pools.get(batch_id)
+            if p is None:
+                b = (self.store.state.get("batches") or {}).get(batch_id) or {}
+                p = SharedPool(budget_units, batch_spent(self.store.state, b) if b else 0)
+                self.pools[batch_id] = p
+            return p
+
+    def ledger_write(self, bid: str, gen: int, token: str, entry: dict) -> bool:
+        with self.store.lock:
+            if self.store.generation != gen or bid not in self.store.state["builds"]:
+                return False
+            if self.store.state["builds"][bid].get("status") != "running":
+                return False
+            self.store.commit([(("builds", bid, "ledger", token), entry)])
+            return True
+
+    def ledger_settle(self, bid: str, gen: int, token: str, billed: int) -> None:
+        with self.store.lock:
+            if self.store.generation != gen or bid not in self.store.state["builds"]:
+                return
+            b = self.store.state["builds"][bid]
+            if token not in (b.get("ledger") or {}):
+                return
+            self.store.commit([(("builds", bid, "ledger", token, "billed"), billed)])
+
+    def start(self, domain: str, build_time: str, dossier: dict | None = None, batch_id: str | None = None):
         """Ops that register a running build for `domain`; caller holds the store lock and
         commits them, then calls launch(). Returns (ops, build_id)."""
         st = self.store.state
@@ -128,7 +253,8 @@ class BuildManager:
         build = {"build_id": bid, "dossier_id": d["dossier_id"], "domain": domain,
                  "started_at": build_time, "finished_at": None, "status": "running",
                  "ok": None, "spent_units": 0, "fields": None, "calls": [], "pages": [],
-                 "engine_error": None, "budget_units": BUDGET_UNITS}
+                 "engine_error": None, "budget_units": BUDGET_UNITS, "batch_id": batch_id,
+                 "ledger": {}}
         ops = [(("seq", "build"), n), (("builds", bid), build),
                (("dossiers", domain, "building"), bid),
                (("dossiers", domain, "builds"), list(d.get("builds", [])) + [bid])]
@@ -139,6 +265,15 @@ class BuildManager:
         t = threading.Thread(target=self._run, args=(domain, bid, gen),
                              name=f"build-{bid}", daemon=True)
         t.start()
+
+    def budget_for(self, bid: str, gen: int):
+        """The durable ledger budget for a build (with its batch's shared pool)."""
+        with self.store.lock:
+            b = self.store.state["builds"].get(bid) or {}
+            batch_id = b.get("batch_id")
+            batch = (self.store.state.get("batches") or {}).get(batch_id) if batch_id else None
+        parent = self.open_batch(batch_id, batch["budget_units"]) if batch else None
+        return LedgerBudget(self, bid, gen, BUDGET_UNITS, parent)
 
     def _stale(self, domain, bid, gen) -> bool:
         if self.store.generation != gen:
@@ -157,7 +292,8 @@ class BuildManager:
         def work():
             try:
                 box["result"] = _engine().run_build(
-                    domain, budget=BUDGET_UNITS, deadline_s=ENGINE_DEADLINE_S, cancelled=cancelled)
+                    domain, budget=self.budget_for(bid, gen), deadline_s=ENGINE_DEADLINE_S,
+                    cancelled=cancelled)
             except BaseException as e:  # noqa: BLE001 - an engine crash fails the build
                 log.exception("research engine failed for %s", domain)
                 box["error"] = f"{type(e).__name__}: {e}"
@@ -186,6 +322,11 @@ class BuildManager:
             d = st["dossiers"][domain]
             b = dict(st["builds"][bid])
             build_time = b["started_at"]
+            if b.get("ledger"):
+                # the durable ledger is the build's charge: every reserved call, billed or
+                # still in flight, at most 80 units and within its batch's budget
+                spent = ledger_spent(b)
+            b["spent_final"] = spent
             b.update({"finished_at": clk.fmt(self.store.now()),
                       "status": "ready" if ok else "failed", "ok": ok, "spent_units": spent,
                       "calls": res.get("calls") or [], "pages": res.get("pages") or [],
