@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dossier</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/style.css">
+  <script type="module" src="/ui/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="/" data-link>
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <span class="brand-name">Dossier</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <div class="nav-links" id="nav-signed-in" hidden>
+          <a href="/" data-link data-nav="list">Dossiers</a>
+          <a href="/contested" data-link data-nav="contested">Contested</a>
+        </div>
+        <div class="nav-user" id="nav-user" hidden>
+          <span class="current-user" data-testid="current-user"><span class="visually-hidden">Signed in as </span><span id="current-user-name"></span></span>
+          <button type="button" class="btn btn-quiet btn-small" data-testid="logout-button" id="logout-button">Log out</button>
+        </div>
+        <div class="nav-links" id="nav-signed-out" hidden>
+          <a href="/login" data-link data-nav="login">Log in</a>
+          <a href="/signup" data-link data-nav="signup" class="btn btn-small btn-secondary">Sign up</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="container" tabindex="-1">
+    <p class="loading-line" role="status">Loading…</p>
+  </main>
+  <noscript><p class="container">Dossier needs JavaScript to run in this browser.</p></noscript>
+</body>
+</html>

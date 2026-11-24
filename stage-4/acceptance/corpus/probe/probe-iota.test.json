@@ -1,0 +1,306 @@
+{
+ "domain": "probe-iota.test",
+ "names": [
+  "Probe Iota"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-iota.test/legal",
+   "kind": "own",
+   "epochs": [
+    0
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2018-01-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota AS is the legal name of the company.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/legal",
+   "kind": "own",
+   "epochs": [
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2018-01-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota ASA is the legal name of the company.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/about",
+   "kind": "own",
+   "epochs": [
+    0
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2020-01-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota is headquartered in Oslo.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/about",
+   "kind": "own",
+   "epochs": [
+    1,
+    2
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2026-02-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota is headquartered in Bergen.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/about",
+   "kind": "own",
+   "epochs": [
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2019-06-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota is headquartered in Stavanger.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/ceo",
+   "kind": "own",
+   "epochs": [
+    0
+   ],
+   "searchable": true,
+   "published_at": "2026-01-01T01:00:00+02:00",
+   "true_from": null,
+   "title": "probe-iota.test",
+   "text": "Probe Iota CEO: Ana Berg.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/ceo",
+   "kind": "own",
+   "epochs": [
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2025-11-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota CEO: Ana Berg.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/ceo",
+   "kind": "own",
+   "epochs": [
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2025-11-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota CEO: Ana Berg.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/history",
+   "kind": "own",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2025-03-03T10:00:00Z",
+   "true_from": "2026-02-30",
+   "title": "probe-iota.test",
+   "text": "Probe Iota was founded in 2001.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/funding",
+   "kind": "own",
+   "epochs": [
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2026-01-15",
+   "title": "probe-iota.test",
+   "text": "Probe Iota has raised $5M.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/funding",
+   "kind": "own",
+   "epochs": [
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "probe-iota.test",
+   "text": "Probe Iota has raised $4M.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/team",
+   "kind": "own",
+   "epochs": [
+    0
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2024-01-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota CFO: Ina Holm.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/team",
+   "kind": "own",
+   "epochs": [
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2024-01-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota CFO: Ina Holm.\nProbe Iota CTO: Ola Lie.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/team",
+   "kind": "own",
+   "epochs": [
+    2
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2023-06-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota CFO: Ina Dahl.\nProbe Iota CTO: Ola Lie.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/team",
+   "kind": "own",
+   "epochs": [
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2022-01-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota CFO: Ina Holm.\nProbe Iota CTO: Ola Lie.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  },
+  {
+   "url": "https://probe-iota.test/ops",
+   "kind": "own",
+   "epochs": [
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": "2026-03-01",
+   "title": "probe-iota.test",
+   "text": "Probe Iota COO: Siv Rud.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-iota.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}

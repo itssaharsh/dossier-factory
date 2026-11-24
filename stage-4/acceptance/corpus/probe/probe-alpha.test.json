@@ -1,0 +1,107 @@
+{
+ "domain": "probe-alpha.test",
+ "names": [
+  "Probe Alpha"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-alpha.test/about",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "About Probe Alpha",
+   "text": "Probe Alpha makes delivery kites for coastal towns.\nProbe Alpha was founded in 2011.\nProbe Alpha is headquartered in Saint-Étienne, France.\nProbe Alpha employs 51-200 people.",
+   "facts": {
+    "ceo": "Max Power"
+   },
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-alpha.test"
+   }
+  },
+  {
+   "url": "https://probe-alpha.test/legal",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Alpha legal",
+   "text": "Probe Alpha Holdings, Inc. is the registered name of Probe Alpha. Probe Alpha has raised $12.5M to date.\nProbe Alpha might raise $90M next year.\nThe former CEO of Probe Alpha, Tom Reed, left the company.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-alpha.test"
+   }
+  },
+  {
+   "url": "https://probe-alpha.test/team",
+   "kind": "own",
+   "epochs": [
+    0
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Alpha team",
+   "text": "Probe Alpha CEO: Lena Marsh.\nOur team of Probe Alpha engineers builds every kite by hand.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-alpha.test"
+   }
+  },
+  {
+   "url": "https://probe-alpha.test/team",
+   "kind": "own",
+   "epochs": [
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Alpha team",
+   "text": "Probe Alpha CEO: Rhea Stone.\nOur team of Probe Alpha engineers builds every kite by hand.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-alpha.test"
+   }
+  },
+  {
+   "static_text": "Probe Alpha figures: loading.",
+   "url": "https://probe-alpha.test/numbers",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "Probe Alpha numbers",
+   "text": "Probe Alpha has raised $99M in total.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-alpha.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}
