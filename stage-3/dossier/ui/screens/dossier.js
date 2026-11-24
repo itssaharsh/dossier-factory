@@ -26,22 +26,36 @@ function executivesCard(f, pending) {
     const tc = cands.filter((c) => c.title === title);
     const member = members.find((m) => m.title === title);
     if (!member && !tc.length) return null;
+    // competing names of this title, each with every source that states it (ui.md rule 10)
     const others = [];
     for (const c of tc) {
       if (member && sameValue(c.value, member.name)) continue;
-      if (!others.some((o) => sameValue(o, c.value))) others.push(c.value);
+      let entry = others.find((o) => sameValue(o.value, c.value));
+      if (!entry) {
+        entry = { value: c.value, sources: [] };
+        others.push(entry);
+      }
+      entry.sources.push(c);
     }
+    // the selected member's citations (citations of this title's candidates with its name)
     const mc = member ? cits.filter((c) => tc.some((x) => x.url === c.url && x.excerpt === c.excerpt && sameValue(x.value, member.name))) : [];
     return h("li", { class: "exec-row", "data-title": title },
       h("p", { class: "exec-title" }, EXEC_LABELS[title], " ", h("span", { class: "mono muted" }, title)),
       member ? h("p", { class: "exec-name" }, member.name) : h("p", { class: "field-value-none" }, "No selected person"),
-      others.length ? h("p", { class: "contested-marker" }, `Sources also name: ${others.join(", ")}`) : null,
       mc.length ? h("ol", { class: "citations" }, mc.map((c) => {
         const cand = tc.find((x) => x.url === c.url && x.excerpt === c.excerpt) || {};
         return h("li", { class: "citation", "data-provider": c.provider },
           h("blockquote", { cite: c.url }, c.excerpt),
           sourceLine({ ...c, kind: cand.kind, published_at: cand.published_at }));
-      })) : null);
+      })) : null,
+      others.length ? h("p", { class: "contested-marker" },
+        `Sources disagree: ${others.length + (member ? 1 : 0)} different names for this title. The name shown ranks highest by source authority and recency.`) : null,
+      others.length ? h("div", { class: "alternatives" },
+        h("h4", null, others.length === 1 ? "Competing name" : "Competing names"),
+        h("ul", null, others.map((o) => h("li", null,
+          h("span", { class: "alt-value", "data-value": o.value }, o.value),
+          h("ul", { class: "alt-sources" }, o.sources.map((c) => h("li", null,
+            h("q", { class: "small" }, c.excerpt), sourceLine(c)))))))) : null);
   }).filter(Boolean);
   return h("article", { class: "field-card exec-card", "data-field": "executives", "data-field-status": status, "aria-labelledby": "label-executives" },
     h("div", { class: "field-top" },
