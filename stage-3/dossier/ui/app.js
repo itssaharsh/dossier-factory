@@ -9,7 +9,12 @@ export const FIELD_LABELS = {
   founded_year: "Founded",
   headcount_range: "Headcount",
   funding_total: "Total funding",
+  executives: "Executives",
 };
+// executives (stage 3): titles in API order
+export const EXEC_TITLES = ["cfo", "coo", "cto"];
+export const EXEC_LABELS = { cfo: "Chief financial officer", coo: "Chief operating officer", cto: "Chief technology officer" };
+export const HISTORY_TEXT = { initial: "First value", change: "Change", correction: "Correction" };
 export const STATUS_TEXT = {
   known: "Known",
   contested: "Contested",
@@ -189,6 +194,9 @@ export function fmtValue(field, value) {
   if (field === "funding_total" && typeof value === "number") return fmtMoney(value);
   if (field === "headcount_range") return fmtHeadcount(value);
   if (field === "founded_year") return String(value);
+  if (field === "executives" && Array.isArray(value)) {
+    return value.map((m) => `${EXEC_LABELS[m.title] || m.title}: ${m.name}`).join("; ");
+  }
   if (typeof value === "number") return fmtNumber(value);
   return String(value).trim();
 }
@@ -207,6 +215,11 @@ export function fmtDateTime(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return `${dtf.format(d)} UTC`;
+}
+// A YYYY-MM-DD date (true_from, true_at) for people, e.g. "1 Sep 2025".
+export function fmtDay(day) {
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return day || "";
+  return df.format(new Date(`${day}T00:00:00Z`));
 }
 export function fmtDate(iso) {
   if (!iso) return "";
