@@ -1,0 +1,239 @@
+{
+ "domain": "probe-theta.test",
+ "names": [
+  "Probe Theta"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-theta.test/about",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "probe-theta.test",
+   "text": "Probe Theta is headquartered in Oslo.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-theta.test"
+   }
+  },
+  {
+   "url": "https://registry-theta.test/entry",
+   "kind": "filing",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": "2025-01-01T00:00:00Z",
+   "true_from": null,
+   "title": "registry-theta.test",
+   "text": "Probe Theta is headquartered in Bergen.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "registry-theta.test"
+   }
+  },
+  {
+   "url": "https://news-theta.test/c",
+   "kind": "news",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": "2026-02-01T00:00:00Z",
+   "true_from": null,
+   "title": "news-theta.test",
+   "text": "Probe Theta is headquartered in Trondheim.\nProbe Theta employs 300 people.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "news-theta.test"
+   }
+  },
+  {
+   "url": "https://news-theta.test/Z-story",
+   "kind": "news",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": "2026-01-01T00:00:00Z",
+   "true_from": null,
+   "title": "news-theta.test",
+   "text": "Probe Theta CEO: Ada Lind.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "news-theta.test"
+   }
+  },
+  {
+   "url": "https://news-theta.test/a-story",
+   "kind": "news",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": "2026-01-01T01:00:00+01:00",
+   "true_from": null,
+   "title": "news-theta.test",
+   "text": "Probe Theta CEO: Bo Lind.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "news-theta.test"
+   }
+  },
+  {
+   "url": "https://probe-theta.test/funding",
+   "kind": "own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "probe-theta.test",
+   "text": "Probe Theta has raised $900k.\nProbe Theta has raised $1M in total.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-theta.test"
+   }
+  },
+  {
+   "url": "https://agg-theta.test/one",
+   "kind": "aggregator",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": "2026-02-20",
+   "true_from": null,
+   "title": "agg-theta.test",
+   "text": "Probe Theta was founded in 2001.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "agg-theta.test"
+   }
+  },
+  {
+   "url": "https://agg-theta.test/two",
+   "kind": "aggregator",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": "2025-01-01T00:00:00Z",
+   "true_from": null,
+   "title": "agg-theta.test",
+   "text": "Probe Theta was founded in 2002.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "agg-theta.test"
+   }
+  },
+  {
+   "url": "https://agg-theta.test/three",
+   "kind": "aggregator",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": "2026-03-01T00:00:00Z",
+   "true_from": null,
+   "title": "agg-theta.test",
+   "text": "Probe Theta employs 30 people.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "agg-theta.test"
+   }
+  },
+  {
+   "url": "https://www.probe-theta.test/legal",
+   "kind": null,
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "www.probe-theta.test",
+   "text": "Probe Theta Oy is the legal name of the company.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "www.probe-theta.test"
+   }
+  },
+  {
+   "url": "https://blog.probe-theta.test/post",
+   "kind": null,
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": "2026-03-01T00:00:00Z",
+   "true_from": null,
+   "title": "blog.probe-theta.test",
+   "text": "Probe Theta AB is the legal entity, says the blog.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "blog.probe-theta.test"
+   }
+  },
+  {
+   "url": "https://probe-theta.test.evil.test/x",
+   "kind": "Own",
+   "epochs": [
+    0,
+    1
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "probe-theta.test.evil.test",
+   "text": "Probe Theta Ltd is the registered company.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-theta.test.evil.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}

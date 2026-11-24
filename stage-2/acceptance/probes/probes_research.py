@@ -9,7 +9,7 @@ from expected import load_corpus  # noqa: F401
 from lib import T0, probe, ts
 
 PROBE_COMPANIES = ["probe-alpha.test", "probe-beta.test", "probe-gamma.test", "probe-delta.test",
-                   "probe-epsilon.test", "probe-zeta.test", "probe-eta.test"]
+                   "probe-epsilon.test", "probe-zeta.test", "probe-eta.test", "probe-theta.test"]
 SAMPLE = ["ashgrove-solar.test", "brightwater-labs.test", "corvid-security.test",
           "ferncliff-foods.test", "halvorsen-robotics.test", "larkspur-health.test",
           "mosaic-freight.test", "ostrava-mobility.test", "pemberton-analytics.test",
@@ -42,7 +42,7 @@ def build_and_check(ctx, tok, domain, epoch=0, tag=None, refresh=False, expect_c
     return doc, window
 
 
-@probe("P_TRAPS", ["R1.1-R1.5", "R1.41-R1.57", "R1.130-R1.146", "R1.113-R1.116"])
+@probe("P_TRAPS", ["R1.1-R1.5", "R1.130-R1.146", "R2.1", "R2.6", "R2.8-R2.10", "R2.16-R2.33"])
 def p_traps(ctx):
     """Custom trap corpus: Appendix A edges, header trap, research claims, RUL-5, markdown."""
     tok = ctx.reset()
@@ -50,7 +50,7 @@ def p_traps(ctx):
         build_and_check(ctx, tok, d)
 
 
-@probe("P_KNOWN_EXACT", ["R1.50", "R1.1-R1.4", "R1.45", "R1.104", "R1.113-R1.116"])
+@probe("P_KNOWN_EXACT", ["R1.50", "R1.1-R1.4", "R1.45", "R1.104", "R2.1", "R2.16-R2.33"])
 def p_sample(ctx):
     """Every sample company, epoch 0, one at a time."""
     tok = ctx.reset()
@@ -176,7 +176,6 @@ def p_retry(ctx):
 def p_own_first(ctx):
     tok = ctx.reset()
     from oracle import ws
-    from expected import served_text
     for d in ("brightwater-labs.test", "tidemark-energy.test"):
         ctx.create(tok, d)
         ctx.wait(tok, d)
@@ -187,7 +186,7 @@ def p_own_first(ctx):
         comp = ctx.corpus[d]
         own = [p for p in comp["pages"] if 0 in p["epochs"] and p.get("searchable", True)
                and p["url"].split("/")[2].endswith(d)]
-        missing = [p["url"] for p in own if not any(ws(served_text(p)) in t for t in served.get(p["url"], []))]
+        missing = [p["url"] for p in own if not any(ws(p["text"]) in t for t in served.get(p["url"], []))]
         ctx.check(f"{d}.own_site_gathered", not missing, f"own-site pages not gathered in full: {missing}")
 
 
