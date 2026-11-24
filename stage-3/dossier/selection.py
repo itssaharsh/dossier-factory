@@ -15,6 +15,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable, Optional
 
 AUTHORITY = {"own": 3, "filing": 3, "news": 2, "aggregator": 1}
+EXTRA_KEYS = ("title", "true_from", "learned_at")
 PROVIDER_ORDER = {"nimble": 0, "tavily": 1, "kernel": 2, "browserbase": 3}
 
 _RFC3339 = re.compile(
@@ -107,6 +108,9 @@ def select_field(candidates: Iterable[dict], retrieved_at: Optional[str] = None)
              "published_at": c.get("published_at"),
              "retrieved_at": retrieved_at if retrieved_at is not None else c.get("retrieved_at"),
              "selected": i == 0}
+        for k in EXTRA_KEYS:  # stage 3: true_from, learned_at and (executives) title pass through
+            if k in c:
+                o[k] = c[k]
         out.append(o)
     citations = [{"url": c["url"], "excerpt": c["excerpt"], "provider": c["provider"]}
                  for c in out if same_value(c["value"], value)]

@@ -131,10 +131,10 @@ class CandidateTest(unittest.TestCase):
 
     def test_build_result_shape(self):
         r = build(FakeRouter())
-        for f in research.FIELD_NAMES:
-            self.assertEqual(set(r.fields[f]), {"value", "citations", "candidates"})
+        for f in research.FIELD_NAMES7:
+            self.assertEqual(set(r.fields[f]), {"value", "true_from", "citations", "candidates"})
             for c in r.fields[f]["candidates"]:
-                self.assertEqual(set(c), {"value", "url", "excerpt", "provider", "kind", "published_at"})
+                self.assertEqual(set(c) - {"title"}, {"value", "url", "excerpt", "provider", "kind", "published_at", "true_from"})
             if r.fields[f]["candidates"]:
                 self.assertEqual(r.fields[f]["value"], r.fields[f]["candidates"][0]["value"])
 

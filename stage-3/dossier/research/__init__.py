@@ -15,6 +15,7 @@ FIELD_NAMES = (
     "headcount_range",
     "funding_total",
 )
+FIELD_NAMES7 = FIELD_NAMES + ("executives",)
 
 
 @dataclass
@@ -23,9 +24,15 @@ class BuildResult:
     spent_units: int = 0
     # {name: {"value": ..|None, "citations": [{url, excerpt, provider}],
     #         "candidates": [{value, url, excerpt, provider, kind, published_at}]}}  (selected first)
+    # stage 3: seven fields (executives last); each also carries "true_from"; a candidate carries
+    # "true_from" and, for executives, "title"; executives' value is [{"title","name"}] or None
     fields: dict[str, dict[str, Any]] = field(
-        default_factory=lambda: {n: {"value": None, "citations": [], "candidates": []} for n in FIELD_NAMES}
+        default_factory=lambda: {n: {"value": None, "true_from": None, "citations": [], "candidates": []}
+                                 for n in FIELD_NAMES7}
     )
+    # stage 3: what this build gathered from each URL: [{url, true_from, candidates:[{field, value, url,
+    # excerpt, provider, kind, published_at, true_from, [title]}]}] (pages without candidates included)
+    page_versions: list[dict[str, Any]] = field(default_factory=list)
     # raw call records: provider, kind, query/urls, depth, units, status, raw response text, timestamps
     calls: list[dict[str, Any]] = field(default_factory=list)
     # [{url, provider, title, text}]
