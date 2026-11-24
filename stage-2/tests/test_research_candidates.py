@@ -143,7 +143,7 @@ class MigrateTest(unittest.TestCase):
         ]
         out = migrate.derive_candidates(D, pages)
         self.assertEqual([(c["value"], c["url"], c["kind"], c["published_at"]) for c in out["founded_year"]],
-                         [(2014, "https://a.test/x", "news", "2026-01-01T00:00:00+00:00")])
+                         [(2014, "https://a.test/x", None, None)])  # RUL2-8: kind/published_at null
         self.assertEqual([c["value"] for c in out["hq_city"]], ["Lisbon"])
         self.assertEqual(out["ceo"][0]["provider"], "tavily")
         self.assertIsNone(out["ceo"][0]["kind"])
