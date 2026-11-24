@@ -353,8 +353,10 @@ def _upgrade(ctx, key, tag):
         g = ctx.svc.get(f"/dossiers/{d}", token=tok).json
         check_shape(ctx, g, f"{tag}.{d}")
         six = lambda doc: {f: doc["fields"][f]["value"] for f in FIELDS7[:6]}
-        ctx.check(f"{tag}.{d}.values_kept", six(g) == six(o) and g["dossier_id"] == o["dossier_id"]
-                  and g["spent_units"] == o["spent_units"])
+        # stage-1 imports re-select values from re-derived candidates (stage-2 upgrade rule), so values are
+        # compared only for stage-2/3 exports
+        ctx.check(f"{tag}.{d}.values_kept", (key == "s1" or six(g) == six(o)) and g["dossier_id"] == o["dossier_id"]
+                  and g["spent_units"] == o["spent_units"], f"{six(g)} vs {six(o)}"[:400])
         inv = g["fields"].get("investors") or {"value": "MISSING"}
         ctx.check(f"{tag}.{d}.investors_unknown", inv.get("value") is None and inv.get("status") == "unknown"
                   and inv.get("candidates") == [])

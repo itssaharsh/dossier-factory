@@ -457,7 +457,7 @@ def _check_import_common(ctx, tok, doms, olddocs, tag, first_build=None):
             ctx.expect(f"{tag}.{d}.as_of_before_404", r, 404, "not_found")
             r = svc.get(f"/dossiers/{d}?as_of={q(old['researched_at'])}", token=tok)
             ctx.check(f"{tag}.{d}.as_of_at_imported", r.status == 200 and
-                      {f: r.json["fields"][f]["value"] for f in FIELDS7[:-1]} == {f: g["fields"][f]["value"] for f in FIELDS7[:-1]},
+                      {f: r.json["fields"][f]["value"] for f in FIELDS7[:6]} == {f: g["fields"][f]["value"] for f in FIELDS7[:6]},
                       repr(r)[:200])
         else:
             r = svc.get(f"/dossiers/{d}?as_of={q('2030-01-01T00:00:00+00:00')}", token=tok)
@@ -530,7 +530,7 @@ def p3_upgrade_s2(ctx):
     if not ctx.check("import_204", r.status == 204, repr(r)[:300]):
         return
     _check_import_common(ctx, tok, [IOTA, KAPPA], olddocs, "s2", first_build={KAPPA: TIMES[0]})
-    six = lambda doc: {f: doc["fields"][f]["value"] for f in FIELDS7[:-1]}
+    six = lambda doc: {f: doc["fields"][f]["value"] for f in FIELDS7[:6]}
     for i, s in enumerate(snaps):
         r = ctx.svc.get(f"/dossiers/{KAPPA}?as_of={q(TIMES[i])}", token=tok)
         ctx.check(f"kept_build_{i}", r.status == 200 and six(r.json) == six(s) and r.json["spent_units"] == s["spent_units"]
