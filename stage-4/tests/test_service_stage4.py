@@ -38,16 +38,16 @@ class SpendingEngine:
                     break
                 tok = True
             else:
-                if not budget.reserve(self.units):  # the engine's Budget API (research/budget.py)
+                tok = budget.reserve(self.units, {"kind": "search", "n": i})  # research/budget.py API
+                if tok is None:
                     break
-                tok = True
             self.gate.wait(10)
             if self.delay:
                 time.sleep(self.delay)
             refused = self.refuse_every and (i + 1) % self.refuse_every == 0
             billed = 0 if refused else self.units
-            if not isinstance(budget, int) and refused:
-                budget.refund(self.units)  # a refused call costs nothing
+            if not isinstance(budget, int):
+                budget.settle(tok, billed)  # 0 for a refused call
             spent += billed
             self.made.append((domain, billed))
         fields = {n: {"value": None, "citations": [], "candidates": []} for n in FIELDS}

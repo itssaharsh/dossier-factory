@@ -181,45 +181,42 @@ class LedgerBudget(rbudget.Budget):
     """The engine's Budget (research/budget.py) with a durable ledger (stage 4 Restarts).
 
     reserve() commits an intent entry, at the call's full price, to the journal (fsync'd)
-    before it returns True, so a kill -9 never loses a billed unit; refund()/settle() commit the
-    outcome. Caps: 80 units per build and, for a batch's build, the batch's SharedLedger."""
+    before it hands the engine its token, so a kill -9 never loses a billed unit; settle()
+    commits the billed amount. Caps: 80 units per build and, for a batch's build, the batch's
+    SharedLedger (the parent)."""
 
     def __init__(self, manager: "BuildManager", bid: str, gen: int, shared=None):
         super().__init__(per_build=BUDGET_UNITS, shared=shared)
         self.m, self.bid, self.gen = manager, bid, gen
-        self._q_lock = threading.Lock()
-        self._open: dict[int, list[str]] = {}  # price -> intents with no outcome yet, oldest first
+        self._n_lock = threading.Lock()
         self._n = 0
+        self._keys: dict[int, tuple] = {}  # id(token) -> (token, ledger key); tokens use __slots__
 
-    def reserve(self, units: int) -> bool:
-        if not super().reserve(units):
-            return False
-        with self._q_lock:
+    def reserve(self, units, info=None):
+        token = super().reserve(units, info)
+        if token is None:
+            return None
+        with self._n_lock:
             self._n += 1
-            token = f"c{self._n}"
-        if not self.m.ledger_write(self.bid, self.gen, token,
-                                   {"units": int(units), "billed": None, "reserved_at": time.time()}):
-            super().refund(units)
-            return False  # the build was superseded (reset/import): make no call
-        with self._q_lock:
-            self._open.setdefault(int(units), []).append(token)
-        return True
+            key = f"c{self._n}"
+            self._keys[id(token)] = (token, key)
+        if not self.m.ledger_write(self.bid, self.gen, key,
+                                   {"units": int(units), "billed": None, "info": _plain(info or {}),
+                                    "reserved_at": time.time()}):
+            with self._n_lock:
+                self._keys.pop(id(token), None)
+            rbudget.Budget.settle(self, token, 0)
+            return None  # the build was superseded (reset/import): make no call
+        return token
 
-    def _close(self, units: int, billed: int) -> None:
-        with self._q_lock:
-            q = self._open.get(int(units)) or []
-            token = q.pop(0) if q else None
-        if token is not None:
-            self.m.ledger_settle(self.bid, self.gen, token, max(0, int(billed)))
-
-    def refund(self, units: int) -> None:
-        super().refund(units)
-        self._close(units, 0)
-
-    def settle(self, reserved: int, actual: int) -> None:
-        if actual < reserved:
-            rbudget.Budget.refund(self, reserved - actual)
-        self._close(reserved, min(actual, reserved))
+    def settle(self, token, billed) -> None:
+        if token is None or getattr(token, "settled", False):
+            return
+        super().settle(token, billed)
+        with self._n_lock:
+            _, key = self._keys.pop(id(token), (None, None))
+        if key is not None:
+            self.m.ledger_settle(self.bid, self.gen, key, max(0, min(int(billed), int(token.units))))
 
 
 class BuildManager:
