@@ -15,6 +15,9 @@ from decimal import Decimal
 from typing import Any, Optional
 
 FIELDS = ("legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total")
+# stage 3: each executive title is a field with the format and normalisation of ceo
+EXEC_TITLES = ("cfo", "coo", "cto")
+PERSON_FIELDS = ("ceo",) + EXEC_TITLES
 
 PHRASES: dict[str, tuple[str, ...]] = {
     "legal_name": ("legal name", "registered name", "registered as", "registered company",
@@ -25,6 +28,9 @@ PHRASES: dict[str, tuple[str, ...]] = {
     "founded_year": ("founded", "founding", "established", "incorporated"),
     "headcount_range": ("employs", "employees", "staff", "people", "headcount", "workforce"),
     "funding_total": ("raised", "funding", "invested", "investment"),
+    "cfo": ("chief financial officer", "CFO"),
+    "coo": ("chief operating officer", "COO"),
+    "cto": ("chief technology officer", "CTO"),
 }
 
 NEGATING = ("in talks to", "plans to", "planning to", "wants to", "expects to", "hopes to",
@@ -259,9 +265,9 @@ def _hq_city_values(s: str, domain: str) -> list[str]:
     return values
 
 
-def _ceo_values(s: str, domain: str) -> list[str]:
+def _person_values(s: str, domain: str, field: str = "ceo") -> list[str]:
     spans = list(occurrences(s, company_name(domain)))
-    for p in PHRASES["ceo"]:
+    for p in PHRASES[field]:
         spans.extend(occurrences(s, p))
     spans.sort()
     buf = []
@@ -428,7 +434,10 @@ def _funding_values(s: str, domain: str) -> list[int]:
 _VALUE_FINDERS = {
     "legal_name": _legal_name_values,
     "hq_city": _hq_city_values,
-    "ceo": _ceo_values,
+    "ceo": _person_values,
+    "cfo": lambda s, d: _person_values(s, d, "cfo"),
+    "coo": lambda s, d: _person_values(s, d, "coo"),
+    "cto": lambda s, d: _person_values(s, d, "cto"),
     "founded_year": _founded_values,
     "headcount_range": _headcount_values,
     "funding_total": _funding_values,
@@ -539,8 +548,8 @@ def _supported_norm(s: str, field: str, domain: str) -> Any:
         s, spans = markdown_view(s)
     if not names_company(s, domain):
         return None
-    if field == "ceo" and spans:
-        ok = any(_outside(spans, a, b) for p in PHRASES["ceo"] for a, b in occurrences(s, p))
+    if field in PERSON_FIELDS and spans:
+        ok = any(_outside(spans, a, b) for p in PHRASES[field] for a, b in occurrences(s, p))
     else:
         ok = has_phrase(s, PHRASES[field])
     if not ok:

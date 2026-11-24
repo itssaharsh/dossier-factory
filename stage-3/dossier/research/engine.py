@@ -48,7 +48,7 @@ def run_build(domain: str, *, budget: int = 80, deadline_s: float = 280.0,
     finally:
         g.close()
     return BuildResult(ok=g.successes > 0, spent_units=min(g.spent, 80), fields=ev.decide(),
-                       calls=list(g.calls), pages=list(g.pages))
+                       calls=list(g.calls), pages=list(g.pages), page_versions=ev.page_versions())
 
 
 class Pool:

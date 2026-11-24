@@ -13,7 +13,8 @@ from urllib.parse import urlsplit
 
 from . import support
 from .. import selection
-from .support import FIELDS
+from .. import temporal
+from .support import EXEC_TITLES, FIELDS
 
 MAX_EXCERPT = 500
 _END = re.compile(r"[.!?][\"”’)]*$")
@@ -90,13 +91,15 @@ class Version:
 
 @dataclass
 class Candidate:
-    field: str
+    field: str  # one of the six fields, or "executives" (then `title` is cfo, coo or cto)
     value: Any
     url: str
     excerpt: str
     provider: str
     kind: str
     published_at: Optional[str]
+    true_from: Optional[str] = None
+    title: Optional[str] = None
 
 
 class Evidence:
@@ -140,8 +143,9 @@ class Evidence:
                 headers, sents = sentences_of(v.text, v.complete)
                 kind = kind_of(headers, url, self.domain)
                 pub = selection.normalise_time(headers.get("Published"))
+                tf = temporal.true_from_of(headers.get("Effective"), pub)
                 for sent in sents:
-                    for f in FIELDS:
+                    for f in FIELDS + EXEC_TITLES:
                         found = find_support(sent, f, self.domain)
                         if found is None:
                             continue
@@ -150,7 +154,10 @@ class Evidence:
                         if key in seen:
                             continue
                         seen.add(key)
-                        out.append(Candidate(f, val, url, ex, v.provider, kind, pub))
+                        if f in EXEC_TITLES:
+                            out.append(Candidate("executives", val, url, ex, v.provider, kind, pub, tf, f))
+                        else:
+                            out.append(Candidate(f, val, url, ex, v.provider, kind, pub, tf))
         self._cache = out
         return out
 
@@ -164,15 +171,41 @@ class Evidence:
         return [f for f in FIELDS if f not in have]
 
     def candidates(self, f: str) -> list[dict]:
-        return [{"value": c.value, "url": c.url, "excerpt": c.excerpt, "provider": c.provider,
-                 "kind": c.kind, "published_at": c.published_at} for c in self.cands if c.field == f]
+        out = []
+        for c in self.cands:
+            if c.field == f:
+                d = {"value": c.value, "url": c.url, "excerpt": c.excerpt, "provider": c.provider,
+                     "kind": c.kind, "published_at": c.published_at, "true_from": c.true_from}
+                if c.title:
+                    d["title"] = c.title
+                out.append(d)
+        return out
 
     def decide(self) -> dict[str, dict[str, Any]]:
-        """Per field: the selected value, its citations and every candidate, selected first."""
+        """Per field (seven): selected value, true_from, citations and every candidate, selected first."""
         out: dict[str, dict[str, Any]] = {}
-        for f in FIELDS:
-            sel = selection.select_field(self.candidates(f))
+        for f in temporal.FIELDS7:
+            sel = temporal.select_one(f, self.candidates(f))
             cands = [{k: v for k, v in c.items() if k not in ("selected", "retrieved_at")}
                      for c in sel["candidates"]]
-            out[f] = {"value": sel["value"], "citations": sel["citations"], "candidates": cands}
+            out[f] = {"value": sel["value"], "true_from": sel["true_from"], "citations": sel["citations"],
+                      "candidates": cands}
         return out
+
+    def page_versions(self) -> list[dict[str, Any]]:
+        """What this build gathered from each URL: its true_from and its candidates (with their field)."""
+        by_url: dict[str, list[dict]] = {}
+        tf_of: dict[str, Optional[str]] = {}
+        for url in self.versions:
+            vs = self._page_versions(url)
+            headers, _ = sentences_of(vs[0].text, vs[0].complete)
+            pub = selection.normalise_time(headers.get("Published"))
+            tf_of[url] = temporal.true_from_of(headers.get("Effective"), pub)
+            by_url[url] = []
+        for c in self.cands:
+            d = {"field": c.field, "value": c.value, "url": c.url, "excerpt": c.excerpt, "provider": c.provider,
+                 "kind": c.kind, "published_at": c.published_at, "true_from": c.true_from}
+            if c.title:
+                d["title"] = c.title
+            by_url[c.url].append(d)
+        return [{"url": u, "true_from": tf_of[u], "candidates": by_url[u]} for u in sorted(by_url)]
