@@ -1,10 +1,81 @@
 // /dossiers/{domain} — one dossier: state, six fields with values, status and citations,
 // refresh and reload. While building, reads again every 1.5 s; the latest read always wins.
 import {
-  api, badge, dataValue, errorMessage, FIELDS, FIELD_LABELS, fmtDate, fmtUnits, fmtValue, focusEl, h, hostOf,
-  kindChip, latestGuard, link, loading, notice, providerText, RetryableWrite, setBusy, setTitle, timeEl,
-  UncertainError,
+  api, badge, dataValue, errorMessage, EXEC_LABELS, EXEC_TITLES, FIELDS, FIELD_LABELS, fmtDate, fmtDateTime, fmtDay,
+  fmtUnits, fmtValue, focusEl, h, hostOf, HISTORY_TEXT, kindChip, latestGuard, link, loading, notice, providerText,
+  RetryableWrite, setBusy, setTitle, timeEl, UncertainError,
 } from "../app.js";
+
+// "True from 1 Sep 2025 · Learned 1 Mar 2026, 09:00 UTC" for a selected value (stage 3)
+function timesLine(f) {
+  if (f.value === null || f.value === undefined) return null;
+  if (f.true_from === undefined && f.learned_at === undefined) return null;
+  return h("p", { class: "times small muted" },
+    h("span", null, "True from ", f.true_from ? h("time", { datetime: f.true_from }, fmtDay(f.true_from)) : "an unknown date"),
+    f.learned_at ? h("span", null, " · Learned ", h("time", { datetime: f.learned_at, title: f.learned_at }, fmtDateTime(f.learned_at))) : null);
+}
+
+// Executives (stage 3): one row per title with a selected person, competing names, sources.
+// Shown with its own markup: the stage-2 data-testids name only the six fields.
+function executivesCard(f, pending) {
+  const status = f.status || "unknown";
+  const cands = Array.isArray(f.candidates) ? f.candidates : [];
+  const cits = Array.isArray(f.citations) ? f.citations : [];
+  const members = Array.isArray(f.value) ? f.value : [];
+  const rows = EXEC_TITLES.map((title) => {
+    const tc = cands.filter((c) => c.title === title);
+    const member = members.find((m) => m.title === title);
+    if (!member && !tc.length) return null;
+    const others = [];
+    for (const c of tc) {
+      if (member && sameValue(c.value, member.name)) continue;
+      if (!others.some((o) => sameValue(o, c.value))) others.push(c.value);
+    }
+    const mc = member ? cits.filter((c) => tc.some((x) => x.url === c.url && x.excerpt === c.excerpt && sameValue(x.value, member.name))) : [];
+    return h("li", { class: "exec-row", "data-title": title },
+      h("p", { class: "exec-title" }, EXEC_LABELS[title], " ", h("span", { class: "mono muted" }, title)),
+      member ? h("p", { class: "exec-name" }, member.name) : h("p", { class: "field-value-none" }, "No selected person"),
+      others.length ? h("p", { class: "contested-marker" }, `Sources also name: ${others.join(", ")}`) : null,
+      mc.length ? h("ol", { class: "citations" }, mc.map((c) => {
+        const cand = tc.find((x) => x.url === c.url && x.excerpt === c.excerpt) || {};
+        return h("li", { class: "citation", "data-provider": c.provider },
+          h("blockquote", { cite: c.url }, c.excerpt),
+          sourceLine({ ...c, kind: cand.kind, published_at: cand.published_at }));
+      })) : null);
+  }).filter(Boolean);
+  return h("article", { class: "field-card exec-card", "data-field": "executives", "data-field-status": status, "aria-labelledby": "label-executives" },
+    h("div", { class: "field-top" },
+      h("h3", { class: "field-label", id: "label-executives" }, FIELD_LABELS.executives),
+      badge(status)),
+    rows.length ? h("ul", { class: "exec-list" }, rows)
+      : h("p", { class: "field-value-none" }, pending ? "Waiting for research — no value yet." : "No chief financial, operating or technology officer found in the evidence."),
+    timesLine(f));
+}
+
+function historyEntry(field, e) {
+  const value = e.value === null || e.value === undefined ? "No value" : fmtValue(field, e.value);
+  return h("li", { class: "history-entry" },
+    h("div", { class: "history-head" },
+      h("span", { class: `chip chip-history-${e.type}` }, HISTORY_TEXT[e.type] || e.type),
+      h("strong", null, value)),
+    h("p", { class: "small muted" },
+      e.true_from ? `True from ${fmtDay(e.true_from)}` : "True from an unknown date",
+      e.learned_at ? ` · Learned ${fmtDateTime(e.learned_at)}` : "",
+      Array.isArray(e.citations) && e.citations.length ? ` · ${e.citations.length} ${e.citations.length === 1 ? "source" : "sources"}` : ""));
+}
+
+function historySection(hist) {
+  const fields = (hist && hist.fields) || {};
+  const names = [...FIELDS, "executives"].filter((n) => Array.isArray(fields[n]) && fields[n].length);
+  if (!names.length) {
+    return h("div", { class: "empty" }, h("strong", null, "No history yet"),
+      h("p", null, "Each field records its first value and every later change or correction once research completes."));
+  }
+  return h("div", { class: "history-grid" }, names.map((n) =>
+    h("section", { class: "history-field card", "aria-labelledby": `hist-${n}` },
+      h("h3", { id: `hist-${n}` }, FIELD_LABELS[n]),
+      h("ol", { class: "history-list", reversed: true }, fields[n].slice().reverse().map((e) => historyEntry(n, e))))));
+}
 
 const POLL_MS = 1500;
 
@@ -51,6 +122,8 @@ function fieldCard(name, f, pending) {
       ? "Waiting for research — no value yet."
       : "Not found — no source in the evidence states this."));
   }
+  const tl = timesLine(f);
+  if (tl) kids.push(tl);
   if (status === "contested") {
     const others = [];
     for (const c of cands) {
@@ -112,6 +185,22 @@ export function render({ root, params }) {
   const evidenceLink = link(`/dossiers/${domain}/evidence`, { class: "btn btn-secondary", "data-testid": "dossier-evidence-link" }, "All evidence");
   const actions = h("div", { class: "actions" }, refreshBtn, reloadBtn, evidenceLink, readStatus);
   const summary = h("p", { class: "muted small" });
+  const historySlot = h("div", { class: "history-slot" }, loading("Loading history…"));
+  const histGuard = latestGuard();
+  async function loadHistory() {
+    if (!domain) return;
+    const t = histGuard.next();
+    let r;
+    try {
+      r = await api("GET", `/dossiers/${encodeURIComponent(domain)}/history`);
+    } catch {
+      if (alive && histGuard.isLatest(t)) historySlot.replaceChildren(notice("error", "The history could not be loaded.", "No answer from the server. Reload to try again."));
+      return;
+    }
+    if (!alive || !histGuard.isLatest(t)) return;
+    if (r.status === 200) historySlot.replaceChildren(historySection(r.data));
+    else if (r.status !== 401) historySlot.replaceChildren(notice("error", "The history could not be loaded.", errorMessage(r.data, `The server answered ${r.status}.`)));
+  }
   const body = h("div", { class: "dossier-body" }, loading("Loading dossier…"));
 
   root.append(h("div", { class: "dossier-head" }, crumbs,
@@ -166,8 +255,15 @@ export function render({ root, params }) {
     const counts = { known: 0, contested: 0, unknown: 0 };
     for (const n of FIELDS) counts[(d.fields[n] && d.fields[n].status) || "unknown"] += 1;
     summary.textContent = `${counts.known} known · ${counts.contested} contested · ${counts.unknown} unknown`;
-    body.replaceChildren(h("div", { class: "fields" }, FIELDS.map((n) => fieldCard(n, d.fields[n] || { status: "unknown", value: null, citations: [], candidates: [] },
-      d.state === "building" && !d.researched_at))));
+    const pending = d.state === "building" && !d.researched_at;
+    body.replaceChildren(
+      h("div", { class: "fields" }, FIELDS.map((n) => fieldCard(n, d.fields[n] || { status: "unknown", value: null, citations: [], candidates: [] }, pending)),
+        d.fields.executives ? executivesCard(d.fields.executives, pending) : null),
+      h("section", { class: "section", "aria-labelledby": "history-title" },
+        h("div", { class: "section-head" }, h("h2", { id: "history-title" }, "Change history"),
+          h("p", { class: "small muted" }, "Newest first. A correction replaces a value with one true from the same date or earlier.")),
+        historySlot));
+    loadHistory();
     if (d.state === "building") startPolling();
     else stopPolling();
   }
@@ -261,5 +357,6 @@ export function render({ root, params }) {
     alive = false;
     stopPolling();
     guard.cancel();
+    histGuard.cancel();
   };
 }

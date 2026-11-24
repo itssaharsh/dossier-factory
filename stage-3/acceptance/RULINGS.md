@@ -1,93 +1,83 @@
-# Stage 2 rulings
+# Stage 3 rulings
 
-Stage-1 rulings RUL-1..RUL-7 (stage-1/acceptance/RULINGS.md) continue to apply. Each ruling decides an ambiguity from the specification's own words; probes follow them.
+RUL-1..RUL-7 (stage 1) and RUL2-1..RUL2-9 (stage 2) continue. Probes follow these rulings.
 
-## RUL2-1
-
-```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-1: Stage 2 'page text' vs stage-1 served text: which text holds evidence, and may a sentence seen only in a search snippet / non-rendered extract be a candidate?
-decision: Evidence is the browser-shown text (what a rendered nimble extract serves). A candidate's excerpt must be a whole A.1 sentence (RUL-1) of that text and must appear in text served to this service (search, plain extract or rendered extract) by the candidate's provider. A sentence that appears only in the non-rendered text (e.g. before 'Current figures: loading.') is not evidence and not a candidate. When the plain and rendered texts are identical, either provider/serving may be named.
-reason: Stage 2 'Page text': 'a page's text is the text a browser shows once the page has loaded ... Evidence (§4) is read from page text so defined, and a citation's excerpt must appear in the page's text.'
-spec_ref: Stage 2 Page text, Candidates; stage-1 §4
-```
-
-## RUL2-2
+## RUL3-1
 
 ```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-2: Kind header: exact values? How is the host compared for the default kind?
-decision: Only the exact header values own, filing, news, aggregator (case-sensitive, trimmed) set the kind; anything else, or no Kind line, uses the default. Default: take the URL host, normalise it like a domain (lowercase, drop one trailing '.', drop one leading 'www.'); equal to the company's normalised domain -> own, otherwise (including subdomains such as blog.<domain>) -> aggregator.
-reason: 'A page with no Kind line, or with a value not listed above, is of kind own when the host of its URL, normalised as stage-1.md normalises a domain, is the company's domain, and of kind aggregator otherwise.'
-spec_ref: Stage 2 Page kind and publication time
+RULING by spec-analyst  at 2026-11-24T13:02:32Z
+question: RUL3-1: Effective and true_from: what is a valid Effective line, and how is published_at turned into a date?
+decision: Valid: 'Effective: YYYY-MM-DD' naming a real calendar date (2026-02-30, 2026-2-3, 2026-02-03T00:00:00Z are invalid -> fall back). Fallback: convert published_at (RFC 3339 per RUL2-3) to UTC and take its date (2026-01-01T01:00:00+02:00 -> 2025-12-31). Neither -> null. true_from is reported as 'YYYY-MM-DD'. A candidate's true_from is its page's; dates compare as calendar dates.
+reason: Stage 3 'Two times per value': 'A page with no valid Effective line takes the date part, in UTC, of its published_at; with neither, true_from is null.'
+spec_ref: Stage 3 Two times per value
 ```
 
-## RUL2-3
+## RUL3-2
 
 ```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-3: Published and recency: how are timestamps compared and reported?
-decision: Published must be an RFC 3339 date-time with a time and an explicit offset (Z allowed); a date only or anything else gives no publication time (published_at null). Recency compares instants: 2026-01-01T01:00:00+01:00 equals 2026-01-01T00:00:00Z and then ties fall to URL. published_at in responses is RFC 3339 with an offset denoting the same instant (probes compare instants).
-reason: 'A page with no Published line, or with a value that is not an RFC 3339 timestamp, has no publication time'; recency is 'the later published_at'.
-spec_ref: Stage 2 Page kind and publication time, Selection rule 2
+RULING by spec-analyst  at 2026-11-24T13:02:32Z
+question: RUL3-2: learned_at of a candidate and of a selected value across builds.
+decision: Candidate: time of the first ready build of this dossier that gathered a candidate with the same field (and title), the same value (JSON-equal, strings trimmed), URL and provider; it persists across later builds and across imports. Selected value: time of the build whose completion made this value the selected one; it does not move while later builds keep the same selected value, even if candidates or true_from change; if the value changes and later changes back, learned_at is the later build's time. GET's field learned_at equals the learned_at of the field's last history entry.
+reason: Stage 3: 'For a candidate, it is the time of the first build that gathered a candidate with the same field, value, URL and provider. For a selected value, it is the time of the build that made it the selected value.'
+spec_ref: Stage 3 Two times per value, Changes and corrections
 ```
 
-## RUL2-4
+## RUL3-3
 
 ```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-4: Candidates per page: a page with several sentences supporting the same value, or served by several providers?
-decision: One candidate per (field, page URL, value). Its excerpt is any one supporting sentence of that page; its provider any one provider that served that sentence. A page supporting two different values for a field gives two candidates (same URL; ordered by value per rule 4 when authority/time/URL/provider tie).
-reason: 'Every value that a page of the evidence supports for a field is a candidate of that field, once for each such page' and 'when several did, any of them may be given'.
-spec_ref: Stage 2 Candidates, Selection rule 3-4
+RULING by spec-analyst  at 2026-11-24T13:02:32Z
+question: RUL3-3: Comparing selected values for history/feed entries, and typing.
+decision: A field's selected value differs when the values are not equal as JSON values (strings trimmed; executives arrays compared member by member in title order). Six fields: correction iff both values non-null, both true_from non-null and new true_from <= old true_from; otherwise change. Executives: typed per differing title as the spec states. Entries carry the selected value's citations at the time of the entry. A build that keeps the same value adds nothing; a failed build adds nothing.
+reason: Stage 3 'Changes and corrections' table and executives paragraph.
+spec_ref: Stage 3 Changes and corrections, Executives
 ```
 
-## RUL2-5
+## RUL3-4
 
 ```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-5: Accept negotiation on /dossiers/{domain}; browser route with an invalid domain; signed-out browser.
-decision: Serve the UI when the Accept header lists text/html (any parameters, q>0), as browsers send; otherwise (absent, application/json, */*) serve the stage-1 JSON. /dossiers/{domain}/refresh, /dossiers and auth endpoints stay JSON. A browser route whose domain is invalid after normalisation shows dossier-not-found. A signed-out browser on a screen that needs data shows a way to log in (link to /login); probes sign in via /login and /signup only.
-reason: 'Return the UI for Accept: text/html; API requests without that header receive JSON.'
-spec_ref: Stage 2 Screens
+RULING by spec-analyst  at 2026-11-24T13:02:32Z
+question: RUL3-4: /changes and history details: query validation, from/to for executives, seq across reset/import.
+decision: since and limit are integer query parameters (plain decimal digits, stage-1 §5): since >= 0, limit 1..200, otherwise 422 validation_failed; since beyond the last seq -> empty list, has_more false. from/to are the selected values as the API gives them (arrays for executives, null allowed). After POST /_test/reset the feed is empty and numbering may restart; an import restores a stage-3 feed with the same seq and new entries continue above the highest imported seq.
+reason: Stage 3 'GET /changes'; stage-1 §5 integer query parameters.
+spec_ref: Stage 3 GET /changes; stage-1 §5
 ```
 
-## RUL2-6
+## RUL3-5
 
 ```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-6: What counts as a 'lost' research/refresh response, and how is the retry triggered?
-decision: Lost = the browser gets no HTTP response (network error, abort, timeout), whether or not the server committed. Show research-uncertain / refresh-uncertain with non-empty text and no *-error. Activating research-submit (with the domain input unchanged) or dossier-refresh again retries with the SAME Idempotency-Key and the same body. A changed domain input starts a new request with a new key. Any HTTP 4xx answer is a refusal (*-error). The retry's 200 replay or 202 shows the dossier and removes both elements.
-reason: 'If a research or refresh response is lost, including after the request commits, show research-uncertain or refresh-uncertain ... Keep the request retryable with the same key and body ... Unknown outcomes are not confirmed refusals.'
-spec_ref: Stage 2 Refresh and competing clients
+RULING by spec-analyst  at 2026-11-24T13:02:33Z
+question: RUL3-5: as_of: comparison, spending, and builds still running.
+decision: Build times and as_of compare as instants. spent_units = sum of the spending of every build (ready or failed) whose time is <= as_of. Probes query as_of only when no build is running. Candidates and researched_at in an as_of response are exactly those of that snapshot build; field true_from/learned_at come from the history as of that build.
+reason: Stage 3 'GET /dossiers/{domain}?as_of='.
+spec_ref: Stage 3 as_of
 ```
 
-## RUL2-7
+## RUL3-6
 
 ```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-7: 'Text contains' requirements (dossier-item legal name, contested-item field and values, current-user, citation excerpt): exact or formatted?
-decision: Where the spec says text contains a value without 'formatted', the element's text must contain it exactly as the API returns it: domain, legal_name, display name, excerpt, the field's API name (e.g. hq_city) and each distinct candidate value (strings unchanged, integers in plain digits) — a human-formatted form may appear beside it (standards/ui.md rule 11). Where the spec says 'formatted' (field-value, candidate value, dossier-spent, researched-at), probes check the data-* attribute and that the text is non-empty.
-reason: Spec wording 'Text contains the domain, the field and every distinct candidate value'; standards/ui.md 'Exact values'.
-spec_ref: Stage 2 Dossier list, Contested fields, Evidence; standards/ui.md 11
+RULING by spec-analyst  at 2026-11-24T13:02:33Z
+question: RUL3-6: /values: what does 'a version whose true_from is null holds from no date' mean?
+decision: A version with a null true_from holds on no date: its candidates are never 'at true_at'. A later version with a null true_from replaces every earlier version of its URL (so that URL then contributes nothing). A version with date D holds on every date >= D until it is ended: an earlier version is replaced when its true_from >= the later version's true_from; the latest earlier version not replaced stops holding on the later version's true_from (it does not hold on that date). Versions are those of ready builds with time <= as_of, in build order; a URL a build gathered without candidates is still a version.
+reason: Stage 3 'GET /dossiers/{domain}/values' version rules, read literally.
+spec_ref: Stage 3 /values
 ```
 
-## RUL2-8
+## RUL3-7
 
 ```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-8: Stage-1 -> stage-2 migration: which candidates must an imported field have?
-decision: For each imported dossier with a ready build, candidates = one per (field, page URL, value) for every whole sentence (RUL-1) of text the providers served to that last ready stage-1 build that supports a value (App. A, stage-1 served text, i.e. non-rendered). kind and published_at null unless the stage-1 export records them; retrieved_at = researched_at; then value/status/citations by the rule (null kind = aggregator authority, so ties fall to recency, URL, provider, value). Probes derive the expected set from the mock call log of that stage-1 build. A dossier that never completed ready imports with no candidates.
-reason: Stage 2 'Existing clients after an upgrade'.
-spec_ref: Stage 2 Existing clients after an upgrade
+RULING by spec-analyst  at 2026-11-24T13:02:33Z
+question: RUL3-7: Restart drills: what stop, what must hold?
+decision: Probes stop the container with SIGKILL (docker kill) while no build runs, start the same container again, wait for /health (<= 60 s), then require identical answers for login, old tokens, GET with and without as_of, /values, /history, /dossiers, /changes, idempotent replays, and a clock still at the pre-stop time (POST /_test/clock with that time -> 204, one second earlier -> 422). A later refresh's feed entries get seq larger than every pre-stop seq.
+reason: Stage 3 'Restarts'.
+spec_ref: Stage 3 Restarts
 ```
 
-## RUL2-9
+## RUL3-8
 
 ```
-RULING by spec-analyst  at 2026-11-24T12:29:55Z
-question: RUL2-9: Is candidate completeness bounded by the 80-unit budget?
-decision: No relaxation: R1.4 (<= 80 units) and 'every value that a page of the evidence supports ... is a candidate' both hold. Probes require every candidate the company's own corpus pages (searchable, current epoch) and its research-cited pages support, and the selected value the rule picks over the full evidence; candidates from other companies' pages that mention the company are allowed but not required.
-reason: Stage 2 Candidates; stage-1 §1.2 and §9.
-spec_ref: Stage 2 Candidates; stage-1 §1, §9
+RULING by spec-analyst  at 2026-11-24T13:02:33Z
+question: RUL3-8: Upgrades from stage-2: true_from of kept versions when the stage-2 export did not record Effective lines.
+decision: true_from follows from Effective/Published as that build gathered them. If the stage-2 export records only published_at, the Effective date cannot be recovered; probes accept for each kept candidate either the Effective-derived date or the published-derived date (or null when neither is recorded), and require consistency between /values, as_of and candidates. Imported executives are unknown in every kept build.
+reason: Stage 3 Upgrades: '... one page version whose true_from follows from that page's Effective and Published lines as that build gathered them'; history 'true_from null unless the exported state records the dates that give it'.
+spec_ref: Stage 3 Upgrades
 ```
