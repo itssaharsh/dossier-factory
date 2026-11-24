@@ -112,7 +112,8 @@ def ts_param(qs: dict, name: str):
     if name not in qs:
         return None, None
     raw = qs[name][0]
-    dt = clk.parse_rfc3339(raw)
+    # query timestamps need the 'T' separator (a space is not accepted here)
+    dt = clk.parse_rfc3339(raw) if len(raw) > 10 and raw[10] in "Tt" else None
     if dt is None:
         raise errors.invalid(f"{name} must be an RFC 3339 timestamp with an offset")
     return raw, dt
@@ -433,14 +434,8 @@ class Service:
                 raise errors.not_found("no build of this dossier completed ready at or before as_of")
             snap = snap_build.get("snapshot") or {}
             fields = fields_view(snap.get("fields") or snap_build.get("fields"))
-            snap_time = clk.parse_rfc3339(snap_build.get("started_at"))
-            hist = d.get("history") or {}
-            for n, f in fields.items():
-                # the selected value's times from the history as of that build (RUL3-5)
-                h = temporal.field_as_of(hist.get(n) or [], snap_time)
-                if f["value"] is not None and h["value"] is not None and \
-                        temporal.same_field_value(n, h["value"], f["value"]):
-                    f["true_from"], f["learned_at"] = h["true_from"], h["learned_at"]
+            # the snapshot holds each field's true_from/learned_at as GET answered right after
+            # that build, so it uses no later history (RUL3-5)
             view = {"dossier_id": d["dossier_id"], "domain": domain, "state": "ready",
                     "researched_at": snap.get("researched_at") or snap_build.get("started_at"),
                     "spent_units": temporal.spent_at(builds, as_of), "fields": fields}
