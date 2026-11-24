@@ -80,6 +80,15 @@ class Pool:
         return sorted(urls, key=self.rank)
 
 
+def _search(g: Gatherer, query: str, depth: str, **kw):
+    """A search through nimble; when nimble could not answer it (refusals that outlasted their retries), through
+    tavily (8 units, lite) when it is configured."""
+    served = g.search("nimble", query, depth, **kw)
+    if served is None and os.environ.get("TAVILY_API_KEY") and not g.cancelled():
+        served = g.search("tavily", query, "lite")
+    return served
+
+
 def _ingest(ev: Evidence, pool: Pool, served: list[Served], live: bool) -> None:
     for s in served:
         full = (s.complete or s.source == "extract"
@@ -94,16 +103,14 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
     name = support.company_name(domain).title()
 
     # 1. the one search whose query is exactly the normalised domain
-    served = g.search("nimble", domain, "fast", retry_timeout=True)
-    if served is None and os.environ.get("TAVILY_API_KEY"):
-        served = g.search("tavily", domain, "lite")
+    served = _search(g, domain, "fast", retry_timeout=True)
     if served is None:
         return
     _ingest(ev, pool, served, g.live)
 
     # 2. the company's name finds the pages that do not mention the domain
     if g.can_start(5):
-        served = g.search("nimble", name, "fast")
+        served = _search(g, name, "fast")
         if served:
             _ingest(ev, pool, served, g.live)
 
@@ -154,3 +161,17 @@ def _plan(g: Gatherer, ev: Evidence, domain: str) -> None:
     marked = marked[:max(0, min(MAX_RENDER, g.remaining_units() // RENDER_COST))]
     if marked:
         _ingest(ev, pool, g.extract(marked, render=True), g.live)
+
+    # 7. originals: a candidate's page that is a copy points at its original; the build obtains each original
+    #    it needs (at most three hops, one unit each) to know the page's origin
+    for _ in range(3):
+        need = [u for u in ev.missing_originals() if u not in ev.originals][:max(0, g.remaining_units())]
+        if not need or not g.can_start(1):
+            break
+        got = g.extract(need)
+        served = {s.url for s in got}
+        for s in got:
+            ev.add_original(s.url, s.text)
+        for u in need:
+            if u not in served:
+                ev.failed_originals.add(u)  # no provider served it: its host stands in
