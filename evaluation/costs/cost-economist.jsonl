@@ -1,0 +1,1 @@
+{"seat": "cost-economist", "model": "claude-sonnet-5-5", "requests": 100, "input_tokens": 244, "output_tokens": 64154, "cache_read_tokens": 10322739, "cache_write_tokens": 161190, "cost_usd": 2.3191, "backend": "claude-subscription", "source": "Band usage estimate at list prices"}

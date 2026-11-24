@@ -1,0 +1,157 @@
+{
+  "labels": [
+    "probes",
+    "shipped"
+  ],
+  "summary": {
+    "mutants": 10,
+    "counted": 10,
+    "build_broken": 0,
+    "stale": 0,
+    "caught_by": {
+      "probes": 4,
+      "shipped": 4
+    },
+    "caught_only_by": {
+      "probes": 0,
+      "shipped": 0
+    },
+    "timeouts": {
+      "probes": 0,
+      "shipped": 0
+    },
+    "survived_all": 6
+  },
+  "mutants": [
+    {
+      "id": 1,
+      "file": "dossier/research/gather.py",
+      "line": 261,
+      "operator": "compare_flip",
+      "original": ">=",
+      "mutated": ">",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 2,
+      "file": "dossier/research/gather.py",
+      "line": 391,
+      "operator": "negate_if",
+      "original": "c.snippet",
+      "mutated": "not (c.snippet)",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 3,
+      "file": "dossier/store.py",
+      "line": 241,
+      "operator": "return_none",
+      "original": "False",
+      "mutated": "None",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 4,
+      "file": "dossier/app.py",
+      "line": 256,
+      "operator": "off_by_one",
+      "original": "8",
+      "mutated": "9",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "caught"
+      }
+    },
+    {
+      "id": 5,
+      "file": "dossier/app.py",
+      "line": 272,
+      "operator": "remove_with_call",
+      "original": "self.store.commit([\n                ((\"seq\", \"user\"), n),\n                ((\"users\", uid), {\"id\": uid, \"email\": email, \"display_name\": name,\n                                  \"password_hash\": h, \"created_at\": at, \"source\": \"signup\"}),\n                ((\"emails\", ek), uid),\n                ((\"tokens\", auth.token_digest(token)), {\"user_id\": uid, \"created_at\": at}),\n            ])",
+      "mutated": "pass",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "caught"
+      }
+    },
+    {
+      "id": 6,
+      "file": "dossier/research/gather.py",
+      "line": 291,
+      "operator": "and_or_swap",
+      "original": "and",
+      "mutated": "or",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 7,
+      "file": "dossier/research/gather.py",
+      "line": 196,
+      "operator": "status_code",
+      "original": "400",
+      "mutated": "404",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 8,
+      "file": "dossier/app.py",
+      "line": 81,
+      "operator": "compare_flip",
+      "original": "<",
+      "mutated": "<=",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "caught"
+      }
+    },
+    {
+      "id": 9,
+      "file": "dossier/research/gather.py",
+      "line": 216,
+      "operator": "negate_if",
+      "original": "self.spent + units > self.budget",
+      "mutated": "not (self.spent + units > self.budget)",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "caught"
+      }
+    },
+    {
+      "id": 10,
+      "file": "dossier/builds.py",
+      "line": 40,
+      "operator": "return_none",
+      "original": "o.decode(\"utf-8\", \"replace\")",
+      "mutated": "None",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"seat": "builder-two", "model": "claude-sonnet-5-5", "requests": 269, "input_tokens": 606, "output_tokens": 361098, "cache_read_tokens": 100128394, "cache_write_tokens": 682643, "cost_usd": 16.3556, "backend": "claude-subscription", "source": "Band usage estimate at list prices"}

@@ -1,0 +1,1 @@
+{"seat": "team-lead", "model": "claude-sonnet-5-5", "requests": 72, "input_tokens": 192, "output_tokens": 42484, "cache_read_tokens": 10388177, "cache_write_tokens": 269463, "cost_usd": 2.5419, "backend": "claude-subscription", "source": "Band usage estimate at list prices"}

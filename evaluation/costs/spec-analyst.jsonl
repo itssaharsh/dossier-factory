@@ -1,0 +1,1 @@
+{"seat": "spec-analyst", "model": "claude-opus-5-5", "requests": 161, "input_tokens": 356, "output_tokens": 386771, "cache_read_tokens": 53496522, "cache_write_tokens": 587282, "cost_usd": 23.1344, "backend": "claude-subscription", "source": "Band usage estimate at list prices"}

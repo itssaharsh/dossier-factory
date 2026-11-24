@@ -1,0 +1,157 @@
+{
+  "labels": [
+    "probes",
+    "shipped"
+  ],
+  "summary": {
+    "mutants": 10,
+    "counted": 10,
+    "build_broken": 0,
+    "stale": 0,
+    "caught_by": {
+      "probes": 7,
+      "shipped": 2
+    },
+    "caught_only_by": {
+      "probes": 5,
+      "shipped": 0
+    },
+    "timeouts": {
+      "probes": 0,
+      "shipped": 0
+    },
+    "survived_all": 3
+  },
+  "mutants": [
+    {
+      "id": 1,
+      "file": "dossier/app.py",
+      "line": 116,
+      "operator": "compare_flip",
+      "original": ">",
+      "mutated": ">=",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 2,
+      "file": "dossier/research/decide.py",
+      "line": 55,
+      "operator": "negate_if",
+      "original": "k in VALID_KINDS",
+      "mutated": "not (k in VALID_KINDS)",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 3,
+      "file": "dossier/temporal.py",
+      "line": 224,
+      "operator": "return_none",
+      "original": "out",
+      "mutated": "None",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 4,
+      "file": "dossier/research/support.py",
+      "line": 76,
+      "operator": "off_by_one",
+      "original": "0",
+      "mutated": "1",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 5,
+      "file": "dossier/app.py",
+      "line": 257,
+      "operator": "remove_with_call",
+      "original": "self.store.set_clock(now)",
+      "mutated": "pass",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "caught"
+      }
+    },
+    {
+      "id": 6,
+      "file": "dossier/temporal.py",
+      "line": 312,
+      "operator": "and_or_swap",
+      "original": "or",
+      "mutated": "and",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "caught"
+      }
+    },
+    {
+      "id": 7,
+      "file": "dossier/research/gather.py",
+      "line": 198,
+      "operator": "status_code",
+      "original": "400",
+      "mutated": "404",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 8,
+      "file": "dossier/app.py",
+      "line": 158,
+      "operator": "compare_flip",
+      "original": "==",
+      "mutated": "!=",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 9,
+      "file": "dossier/store.py",
+      "line": 222,
+      "operator": "negate_if",
+      "original": "not isinstance(f, dict) or f.get(\"status\") not in (\"known\", \"unknown\")",
+      "mutated": "not (not isinstance(f, dict) or f.get(\"status\") not in (\"known\", \"unknown\"))",
+      "status": "ok",
+      "outcomes": {
+        "probes": "caught",
+        "shipped": "survived"
+      }
+    },
+    {
+      "id": 10,
+      "file": "dossier/store.py",
+      "line": 223,
+      "operator": "return_none",
+      "original": "False",
+      "mutated": "None",
+      "status": "ok",
+      "outcomes": {
+        "probes": "survived",
+        "shipped": "survived"
+      }
+    }
+  ]
+}

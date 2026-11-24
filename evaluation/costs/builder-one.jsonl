@@ -1,0 +1,1 @@
+{"seat": "builder-one", "model": "claude-opus-5-5", "requests": 293, "input_tokens": 668, "output_tokens": 315683, "cache_read_tokens": 111616952, "cache_write_tokens": 694672, "cost_usd": 34.1971, "backend": "claude-subscription", "source": "Band usage estimate at list prices"}

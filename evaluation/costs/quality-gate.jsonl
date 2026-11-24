@@ -1,0 +1,1 @@
+{"seat": "quality-gate", "model": "claude-opus-5-5", "requests": 229, "input_tokens": 560, "output_tokens": 140641, "cache_read_tokens": 50381559, "cache_write_tokens": 394796, "cost_usd": 16.0497, "backend": "claude-subscription", "source": "Band usage estimate at list prices"}

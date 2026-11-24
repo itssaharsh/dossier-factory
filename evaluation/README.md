@@ -1,0 +1,14 @@
+# Evaluation
+
+Everything here was measured after the run, on copies of the frozen folders. Nothing here was shown to
+a seat.
+
+| File | What it holds |
+|---|---|
+| `harness-c5-summary.json` | `python -m harness run --track dossier --all --mode isolated` on a fresh clone. The harness sets `"preview": true` on this track because the shipped checks are only part of the judges' suite |
+| `faultline-c5-stage{1..4}.json` | 10 planted faults per stage (seed 7), each run against the factory's probes and the shipped checks |
+| `probe_check.sh`, `shipped_check.sh` | how a planted-fault copy is run against each suite |
+| `pristine-repeats.tsv` | the probes on unmodified code, three runs per stage: stage, run, exit code, seconds |
+| `costs/<seat>.jsonl` | one line per seat: model, requests, tokens, and Band's estimated cost at list prices |
+| `toy-harness-summary.json` | the same six mandates on the practice track, in isolated mode |
+| `ui/` | the stage-2 screens at 1280 and 375 pixels, from the frozen folder on the sample corpus |
