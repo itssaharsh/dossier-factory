@@ -28,13 +28,14 @@ from datetime import datetime
 
 from . import clock as clk
 
-STATE_VERSION = 1
+STATE_VERSION = 2  # 2: fields carry candidates and status known|contested|unknown
 FIELD_NAMES = ("legal_name", "hq_city", "ceo", "founded_year", "headcount_range", "funding_total")
 DELETE = object()
 
 
 def empty_fields() -> dict:
-    return {n: {"value": None, "status": "unknown", "citations": []} for n in FIELD_NAMES}
+    return {n: {"value": None, "status": "unknown", "citations": [], "candidates": []}
+            for n in FIELD_NAMES}
 
 
 def fresh_state() -> dict:
@@ -181,8 +182,8 @@ def _is_int(v) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
-def _valid_field(name: str, f) -> bool:
-    """A field exactly as GET /dossiers/{domain} serves it (R1.43)."""
+def _valid_field_v1(name: str, f) -> bool:
+    """A stage-1 field exactly as the stage-1 GET /dossiers/{domain} serves it (R1.43)."""
     if not isinstance(f, dict) or f.get("status") not in ("known", "unknown"):
         return False
     value, cits = f.get("value"), f.get("citations")
@@ -205,13 +206,104 @@ def _valid_field(name: str, f) -> bool:
     return True
 
 
-def validate_state(st) -> bool:
+def _valid_value(name: str, value) -> bool:
+    if name in ("founded_year", "funding_total"):
+        return _is_int(value)
+    return isinstance(value, str)
+
+
+def _valid_citation(c) -> bool:
+    return isinstance(c, dict) and all(isinstance(c.get(k), str) for k in ("url", "excerpt", "provider"))
+
+
+KINDS = ("own", "filing", "news", "aggregator")
+
+
+def _valid_candidate(name: str, c) -> bool:
+    if not _valid_citation(c) or not _valid_value(name, c.get("value")):
+        return False
+    if c.get("kind") is not None and c.get("kind") not in KINDS:
+        return False
+    for k in ("published_at", "retrieved_at"):
+        v = c.get(k)
+        if v is not None and (not isinstance(v, str) or clk.parse_rfc3339(v) is None):
+            return False
+    return isinstance(c.get("selected"), bool)
+
+
+def _valid_field_v2(name: str, f) -> bool:
+    """A stage-2 field as GET /dossiers/{domain} serves it: candidates ranked, the first
+    selected, value/status/citations consistent with them."""
+    if not isinstance(f, dict) or f.get("status") not in ("known", "contested", "unknown"):
+        return False
+    cands, cits = f.get("candidates"), f.get("citations")
+    if not isinstance(cands, list) or not isinstance(cits, list):
+        return False
+    if not cands:
+        return f["status"] == "unknown" and f.get("value") is None and cits == []
+    if f["status"] == "unknown" or f.get("value") is None or not cits:
+        return False
+    if not all(_valid_candidate(name, c) for c in cands) or not all(_valid_citation(c) for c in cits):
+        return False
+    return [c["selected"] for c in cands] == [True] + [False] * (len(cands) - 1)
+
+
+def migrate_v1(st: dict) -> dict:
+    """Stage-1 state -> stage-2 state ("Existing clients after an upgrade").
+
+    Each dossier's fields are rebuilt from the raw pages its last ready stage-1 build stored:
+    one candidate per value and supporting page, retrieved_at = the dossier's researched_at,
+    then value/status/citations by the selection rule. Everything else is kept as it is."""
+    import copy as _copy
+    from . import selection
+    from .research import migrate as rmigrate
+    st = _copy.deepcopy(st)
+    for dom, d in st["dossiers"].items():
+        pages = None
+        for bid in reversed(d.get("builds") or []):
+            b = st["builds"].get(bid)
+            if isinstance(b, dict) and b.get("status") == "ready":
+                pages = b.get("pages") or []
+                break
+        if pages is None:
+            d["fields"] = empty_fields()
+            continue
+        try:
+            cands = rmigrate.derive_candidates(dom, pages)
+        except Exception:  # noqa: BLE001 - a page the deriver cannot read gives no candidate
+            cands = {}
+        fields = {}
+        for n in FIELD_NAMES:
+            fc = [c for c in (cands.get(n) or []) if isinstance(c, dict)]
+            fields[n] = selection.select_field(fc, retrieved_at=d.get("researched_at"))
+        d["stage1_fields"] = d.get("fields")  # kept for provenance
+        d["fields"] = fields
+    st["state_version"] = STATE_VERSION
+    st.setdefault("migrations", []).append({"from_state_version": 1, "to_state_version": 2})
+    return st
+
+
+def prepare_import(st):
+    """The state to install for an imported `state` object, or None when it is invalid.
+    Stage-1 states (state_version 1) are validated as stage 1 serves them, then migrated."""
+    if not isinstance(st, dict):
+        return None
+    v = st.get("state_version")
+    if v == 1 and not isinstance(v, bool):
+        if not validate_state(st, 1):
+            return None
+        st = migrate_v1(st)
+    return st if validate_state(st, STATE_VERSION) else None
+
+
+def validate_state(st, version: int = STATE_VERSION) -> bool:
     """Check an imported `state` object against everything the service later serves from it."""
     from . import auth
     from .app import normalise_domain
     from .errors import ApiError
-    if not isinstance(st, dict) or st.get("state_version") != STATE_VERSION:
+    if not isinstance(st, dict) or st.get("state_version") != version:
         return False
+    valid_field = _valid_field_v1 if version == 1 else _valid_field_v2
     for k in ("users", "emails", "tokens", "dossiers", "builds", "idem", "seq"):
         if not isinstance(st.get(k), dict):
             return False
@@ -246,7 +338,7 @@ def validate_state(st) -> bool:
         if d.get("outcome") not in ("ready", "failed", None):
             return False
         f = d.get("fields")
-        if not isinstance(f, dict) or not all(_valid_field(n, f.get(n)) for n in FIELD_NAMES):
+        if not isinstance(f, dict) or not all(valid_field(n, f.get(n)) for n in FIELD_NAMES):
             return False
         if not _is_int(d.get("spent_units")) or d["spent_units"] < 0:
             return False

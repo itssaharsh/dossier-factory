@@ -14,6 +14,7 @@ import threading
 import time
 
 from . import clock as clk
+from . import selection
 from .store import DELETE, FIELD_NAMES, Store
 
 log = logging.getLogger("dossier.builds")
@@ -45,17 +46,16 @@ def _default(o):
     return str(o)
 
 
-def normalise_fields(raw) -> dict:
+def normalise_fields(raw, retrieved_at: str | None = None) -> dict:
+    """Served fields from the engine's candidates: ranked by the selection rule, the first
+    selected, value/status/citations derived from them, retrieved_at = the build's time."""
     out = {}
     raw = raw if isinstance(raw, dict) else {}
     for n in FIELD_NAMES:
         f = raw.get(n) if isinstance(raw.get(n), dict) else {}
-        value = f.get("value")
-        cits = f.get("citations") if isinstance(f.get("citations"), list) else []
-        if value is None:
-            out[n] = {"value": None, "status": "unknown", "citations": []}
-        else:
-            out[n] = {"value": value, "status": "known", "citations": cits}
+        cands = f.get("candidates") if isinstance(f.get("candidates"), list) else []
+        cands = [c for c in cands if isinstance(c, dict) and c.get("value") is not None]
+        out[n] = selection.select_field(cands, retrieved_at=retrieved_at)
     return out
 
 
@@ -123,10 +123,10 @@ class BuildManager:
         spent = res.get("spent_units", 0)
         if not isinstance(spent, int) or isinstance(spent, bool) or spent < 0:
             spent = 0
-        fields = normalise_fields(res.get("fields"))
         with self.store.lock:
             if self._stale(domain, bid, gen):
                 return
+            fields = normalise_fields(res.get("fields"), self.store.state["builds"][bid]["started_at"])
             st = self.store.state
             d = st["dossiers"][domain]
             b = dict(st["builds"][bid])

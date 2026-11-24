@@ -212,3 +212,18 @@ input[aria-invalid="true"] { border-color: var(--failed); }
   .field-value { font-size: var(--fs-lg); }
   .actions .btn { flex: 1 1 auto; }
 }
+
+/* screen-specific */
+.auth-wrap { max-width: 480px; margin: 0 auto; }
+.auth-wrap .switch { margin-top: var(--s4); text-align: center; }
+.auth-wrap .notice { margin-bottom: var(--s4); }
+.search-box { max-width: 480px; }
+.spacer { height: var(--s3); }
+.outcome:not(:empty) { margin-top: var(--s1); }
+.dossier-head .notice { margin-top: var(--s1); }
+.dossier-body { margin-top: var(--s2); }
+.cites { display: flex; flex-direction: column; gap: var(--s1); }
+.alt-sources { list-style: none; padding-left: 0 !important; margin-top: var(--s1) !important; }
+.alt-sources li { display: flex; flex-direction: column; gap: 2px; }
+.alt-sources q { color: var(--text); }
+.time .raw { white-space: nowrap; }
