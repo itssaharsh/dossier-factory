@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from . import auth, idem
+from . import auth, idem, ui
 from . import clock as clk
 from . import errors
 from .builds import BuildManager
@@ -119,6 +119,16 @@ class Service:
         qs = parse_qs(parts.query, keep_blank_values=True)
 
         route = None
+        browser = method in ("GET", "HEAD")
+        if browser and segs and segs[0] == "ui" and len(segs) > 1:
+            body_ = ui.asset("/".join(segs[1:]))
+            if body_ is None:
+                raise errors.not_found("no such asset")
+            return 200, body_
+        if browser and (path in ("/", "/signup", "/login", "/contested")
+                        or (len(segs) == 3 and segs[0] == "dossiers" and segs[2] == "evidence")
+                        or (len(segs) == 2 and segs[0] == "dossiers" and ui.wants_html(headers))):
+            return 200, ui.shell()
         if path == "/health":
             route = {"GET": self.health}
         elif path == "/_test/reset":
@@ -470,6 +480,16 @@ class Handler(BaseHTTPRequestHandler):
             pass
 
     def _send(self, status: int, payload):
+        if isinstance(payload, ui.Raw):
+            self.send_response(status)
+            self.send_header("Content-Type", payload.content_type)
+            self.send_header("Content-Length", str(len(payload.data)))
+            for k, v in payload.headers.items():
+                self.send_header(k, v)
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(payload.data)
+            return
         if payload is None:
             self.send_response(status)
             self.send_header("Content-Length", "0")
