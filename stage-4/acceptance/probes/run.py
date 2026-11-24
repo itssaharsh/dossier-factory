@@ -1,5 +1,5 @@
-"""Stage-3 acceptance probes (stage-1/2 probes carried over with stage-3 rules, stage-3 API,
-upgrades from frozen stage-1/stage-2, restart drills, Playwright UI): build the mock web and the service image, start them the way
+"""Stage-4 acceptance probes (stage-1/2/3 probes carried over with stage-4 rules, stage-4 API,
+upgrades from frozen stage-1/2/3, restart drills with running builds, Playwright UI): build the mock web and the service image, start them the way
 RUN.md / the participant guide does (`docker build stage-1`, `docker run -e PORT=...`),
 run every probe against the public HTTP interface, print a summary and exit 0 only when
 every non-advisory probe passed.
@@ -28,6 +28,7 @@ import probes_stage2  # noqa: E402,F401
 import probes_migrate  # noqa: E402,F401
 import probes_ui  # noqa: E402,F401
 import probes_stage3  # noqa: E402,F401
+import probes_stage4  # noqa: E402,F401
 from expected import load_corpus  # noqa: E402
 from lib import PROBES, RESULTS, Ctx, Mock, host_port, run_probe, sh, wait_http  # noqa: E402
 
@@ -46,13 +47,15 @@ def main():
                     help="frozen stage-1 service folder for the upgrade probe")
     ap.add_argument("--stage2", default=os.path.join(os.path.dirname(REPO_STAGE), "stage-2"),
                     help="frozen stage-2 service folder for the upgrade probe")
+    ap.add_argument("--stage3", default=os.path.join(os.path.dirname(REPO_STAGE), "stage-3"),
+                    help="frozen stage-3 service folder for the upgrade probe")
     ap.add_argument("--skip", action="append", default=[], help="skip probes whose id contains this")
     a = ap.parse_args()
 
     run_id = uuid.uuid4().hex[:8]
-    net, web = f"s3p-net-{run_id}", f"s3p-web-{run_id}"
-    svc, dest, nim = f"s3p-svc-{run_id}", f"s3p-dest-{run_id}", f"s3p-nim-{run_id}"
-    s1c, s2c = f"s3p-s1-{run_id}", f"s3p-s2-{run_id}"
+    net, web = f"s4p-net-{run_id}", f"s4p-web-{run_id}"
+    svc, dest, nim = f"s4p-svc-{run_id}", f"s4p-dest-{run_id}", f"s4p-nim-{run_id}"
+    s1c, s2c, s3c = f"s4p-s1-{run_id}", f"s4p-s2-{run_id}", f"s4p-s3-{run_id}"
     corpus_dir = tempfile.mkdtemp(prefix="s1p-corpus-")
     os.chmod(corpus_dir, 0o755)
     sample = os.path.join(a.web, "corpus", "sample")
@@ -127,14 +130,16 @@ def main():
                 run_probe(p, Ctx(base, mock, corpus, {"dest": dbase}))
         if groups["migrate"]:
             extra = {"dest": dbase}
-            for key, folder, cname, port in (("s1", a.stage1, s1c, 8125), ("s2", a.stage2, s2c, 8126)):
+            for key, folder, cname, port in (("s1", a.stage1, s1c, 8125), ("s2", a.stage2, s2c, 8126),
+                                             ("s3", a.stage3, s3c, 8127)):
                 b1 = sh(["docker", "build", "-q", "-t", f"s1p-svc:{run_id}-{key}", folder], timeout=1800, check=False)
                 if RESULTS.add("UPGRADE", f"UPGRADE.{key}_build", b1.returncode == 0, b1.stderr[-800:]):
                     xb, ok = start(cname, port, env + tav + other, image=f"s1p-svc:{run_id}-{key}")
                     if RESULTS.add("UPGRADE", f"UPGRADE.{key}_health", ok is not None):
                         extra[key] = xb
             for p in groups["migrate"]:
-                need = {"P2_MIGRATE": "s1", "P3_UPGRADE_S1": "s1", "P3_UPGRADE_S2": "s2"}.get(p["id"], "s1")
+                need = {"P2_MIGRATE": "s1", "P3_UPGRADE_S1": "s1", "P3_UPGRADE_S2": "s2", "P4_UPGRADE_S1": "s1",
+                        "P4_UPGRADE_S2": "s2", "P4_UPGRADE_S3": "s3"}.get(p["id"], "s1")
                 if need in extra:
                     run_probe(p, Ctx(base, mock, corpus, extra))
         if groups["restart"]:
@@ -168,10 +173,10 @@ def main():
                     run_probe(p, Ctx(nbase, mock, corpus, {"dest": dbase}))
     finally:
         if not a.keep:
-            for c in started + [s1c, s2c]:
+            for c in started + [s1c, s2c, s3c]:
                 sh(["docker", "rm", "-f", c], check=False)
             sh(["docker", "network", "rm", net], check=False)
-            sh(["docker", "rmi", f"s1p-svc:{run_id}", f"s1p-svc:{run_id}-s1", f"s1p-svc:{run_id}-s2"], check=False, timeout=120)
+            sh(["docker", "rmi", f"s1p-svc:{run_id}", f"s1p-svc:{run_id}-s1", f"s1p-svc:{run_id}-s2", f"s1p-svc:{run_id}-s3"], check=False, timeout=120)
         shutil.rmtree(corpus_dir, ignore_errors=True)
     return finish(t0)
 
@@ -194,7 +199,7 @@ def finish(t0):
     for r in fails:
         print(f"  FAILED {r[1]} :: {r[4][:400]}")
     out = os.environ.get("PROBE_RESULTS") or os.path.join(
-        tempfile.gettempdir(), f"stage3-probe-results-{os.getuid()}.json")
+        tempfile.gettempdir(), f"stage4-probe-results-{os.getuid()}.json")
     try:
         with open(out, "w") as f:
             json.dump([{"probe": r[0], "check": r[1], "ok": r[2], "advisory": r[3], "detail": r[4]}

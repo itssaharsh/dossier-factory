@@ -7,8 +7,9 @@ from __future__ import annotations
 from expected2 import (FIELDS, page_by_url, page_kind, page_published, page_text_sentences,
                        parse_ts, rank_key, same_value, expected_candidates)
 from lib import RFC3339
-from oracle import RANGE_NAMES, supports, ws
+from oracle import RANGE_NAMES, supports, values, ws
 from expected3 import candidates3, page_true_from, parse_date
+from expected4 import investor_members, origin
 
 TYPES = {"legal_name": str, "hq_city": str, "ceo": str, "founded_year": int,
          "headcount_range": str, "funding_total": int}
@@ -31,11 +32,18 @@ def check_shape(ctx, doc, tag):
     if not ok:
         return False
     flds = doc["fields"]
-    ctx.check(f"{tag}.P3_SHAPE.seven_fields", isinstance(flds, dict) and list(flds) == FIELDS + ["executives"]
+    ctx.check(f"{tag}.P3_SHAPE.seven_fields", isinstance(flds, dict) and list(flds) == FIELDS + ["executives", "investors"]
               if isinstance(flds, dict) else False, repr(list(flds) if isinstance(flds, dict) else flds)[:200])
     if isinstance(flds, dict):
-        for f in FIELDS + ["executives"]:
+        for f in FIELDS + ["executives", "investors"]:
             fv = flds.get(f) or {}
+            ok4 = isinstance(fv, dict) and isinstance(fv.get("origins"), list) and fv.get("origins") == sorted(set(fv.get("origins") or [])) \
+                and isinstance(fv.get("corroborated"), bool) and (fv.get("corroborated_since") is None or (
+                    isinstance(fv.get("corroborated_since"), str) and RFC3339.match(fv["corroborated_since"]))) \
+                and all(isinstance(c, dict) and isinstance(c.get("origin"), str) and c["origin"] for c in fv.get("candidates") or [])
+            if fv.get("value") is None and isinstance(fv, dict):
+                ok4 = ok4 and fv.get("origins") == [] and fv.get("corroborated") is False and fv.get("corroborated_since") is None
+            ctx.check(f"{tag}.{f}.P4_SHAPE", ok4, repr({k: fv.get(k) for k in ("value", "origins", "corroborated", "corroborated_since")})[:300])
             ok3 = isinstance(fv, dict) and "true_from" in fv and "learned_at" in fv and (
                 (fv.get("value") is None and fv.get("true_from") is None and fv.get("learned_at") is None)
                 or (fv.get("value") is not None and (fv.get("true_from") is None or parse_date(fv["true_from"]) is not None)
@@ -155,6 +163,8 @@ def check_expected(ctx, doc, domain, epoch, tag, log=None):
                 pp, cp = page_published(pg), parse_ts(c["published_at"])
                 if pp != cp:
                     bad.append(f"published_at {c['published_at']} != {pg.get('published_at')}")
+            if pg is not None and c.get("origin") != origin(ctx.corpus, pg, domain, epoch):
+                bad.append(f"origin {c.get('origin')} != {origin(ctx.corpus, pg, domain, epoch)}")
             if pg is not None and parse_date(c.get("true_from")) != page_true_from(pg):
                 bad.append(f"true_from {c.get('true_from')} != {page_true_from(pg)}")
             rt = parse_ts(c["retrieved_at"])
@@ -163,6 +173,9 @@ def check_expected(ctx, doc, domain, epoch, tag, log=None):
             ctx.check(f"{tag}.{f}.P2_CAND_VALID", not bad, f"{c['value']!r}@{url}: {bad} :: {ex!r}"[:500])
         check_rule(ctx, fv, tag, f)
         if cands:
+            want_o = sorted({c.get("origin") for c in cands if same_value(c["value"], fv.get("value"))})
+            ctx.check(f"{tag}.{f}.P4_CORROBORATION.origins", fv.get("origins") == want_o and
+                      fv.get("corroborated") is (len(want_o) >= 2), f"{fv.get('origins')} {fv.get('corroborated')} != {want_o}")
             ctx.check(f"{tag}.{f}.P3_TRUE_FROM.field", fv.get("true_from") == cands[0].get("true_from"),
                       f"field true_from {fv.get('true_from')} != selected candidate's {cands[0].get('true_from')}")
         # the selected value is what the rule picks over required + present candidates
@@ -182,6 +195,8 @@ def check_expected(ctx, doc, domain, epoch, tag, log=None):
             ctx.check(f"{tag}.{f}.P2_SELECT_ORACLE", fv.get("value") is None, f"value {fv.get('value')!r} without evidence")
     if "executives" in doc["fields"]:
         check_executives(ctx, doc, domain, epoch, tag, log)
+    if "investors" in doc["fields"]:
+        check_investors(ctx, doc, domain, epoch, tag, log)
 
 
 def check_executives(ctx, doc, domain, epoch, tag, log=None):
@@ -232,6 +247,65 @@ def check_executives(ctx, doc, domain, epoch, tag, log=None):
               f"{fv.get('status')}")
     want_tf = None if any(x is None for x in tfs) else max(tfs)
     ctx.check(f"{tag}.executives.P3_EXEC.true_from", fv.get("true_from") == want_tf, f"{fv.get('true_from')} != {want_tf}")
+    per = [{c.get("origin") for c in cands if c.get("title") == m["title"] and same_value(c["value"], m["name"])} for m in members]
+    want_o = sorted(set().union(*per))
+    ctx.check(f"{tag}.executives.P4_CORROBORATION", fv.get("origins") == want_o
+              and fv.get("corroborated") is all(len(x) >= 2 for x in per), f"{fv.get('origins')} {fv.get('corroborated')} vs {want_o} {per}")
+
+
+def check_investors(ctx, doc, domain, epoch, tag, log=None):
+    """Investors: candidates complete/valid (incl. origin, kind), membership, value, selected, order,
+    citations, true_from, status, origins/corroborated."""
+    log = log if log is not None else ctx.mock.log()
+    fv = doc["fields"].get("investors") or {}
+    cands = fv.get("candidates") or []
+    exp = candidates3(ctx.corpus, domain, epoch)["investors"]
+    have = {(c["url"], c["value"]) for c in cands}
+    ctx.check(f"{tag}.investors.P4_INVESTORS.complete", set(exp) <= have, f"missing {sorted(set(exp) - have)}")
+    for c in cands:
+        bad = []
+        names = values(c["excerpt"], "investors", domain)
+        if not names or c["value"] not in names:
+            bad.append("excerpt does not name this investor")
+        if ws(c["excerpt"]) not in page_text_sentences(ctx.corpus, c["url"], epoch):
+            bad.append("not a whole sentence of page text")
+        if not served_by(log, c["provider"], c["url"], c["excerpt"]):
+            bad.append("not served")
+        _o, pg = page_by_url(ctx.corpus, c["url"], epoch)
+        if pg is not None:
+            if c.get("kind") != page_kind(pg, domain):
+                bad.append(f"kind {c.get('kind')} != {page_kind(pg, domain)}")
+            if c.get("origin") != origin(ctx.corpus, pg, domain, epoch):
+                bad.append(f"origin {c.get('origin')} != {origin(ctx.corpus, pg, domain, epoch)}")
+            if parse_date(c.get("true_from")) != page_true_from(pg):
+                bad.append("true_from")
+        ctx.check(f"{tag}.investors.P4_INVESTORS.cand_valid", not bad, f"{c}: {bad}"[:400])
+    keyed = [dict(c, published=parse_ts(c.get("published_at"))) for c in cands]
+    ctx.check(f"{tag}.investors.P4_INVESTORS.rank", [rank_key(k) for k in keyed] == sorted(rank_key(k) for k in keyed))
+    infos = {(c["url"], c["value"]): {"kind": c.get("kind"), "origin": c.get("origin")} for c in cands}
+    members, by = investor_members(infos)
+    if not members:
+        ctx.check(f"{tag}.investors.P4_INVESTORS.unknown", fv.get("value") is None and fv.get("status") == "unknown"
+                  and fv.get("citations") == [] and fv.get("true_from") is None and not any(c.get("selected") for c in cands),
+                  repr({k: fv.get(k) for k in ("value", "status")}))
+        return
+    ctx.check(f"{tag}.investors.P4_INVESTORS.value", fv.get("value") == members and fv.get("status") == "known",
+              f"{fv.get('value')} {fv.get('status')} != {members}")
+    ctx.check(f"{tag}.investors.P4_INVESTORS.selected", all(c.get("selected") is (c["value"] in members) for c in cands))
+    cits = [{"url": c["url"], "excerpt": c["excerpt"], "provider": c["provider"]} for m in members for c in cands
+            if c["value"] == m]
+    ctx.check(f"{tag}.investors.P4_INVESTORS.citations", [{k: c.get(k) for k in ("url", "excerpt", "provider")}
+                                                          for c in fv.get("citations") or []] == cits)
+    mt = []
+    for m in members:
+        tfs = [parse_date(c.get("true_from")) for c in cands if c["value"] == m and c.get("true_from")]
+        mt.append(min(tfs) if tfs else None)
+    want_tf = None if any(x is None for x in mt) else max(mt)
+    ctx.check(f"{tag}.investors.P4_INVESTORS.true_from", parse_date(fv.get("true_from")) == want_tf,
+              f"{fv.get('true_from')} != {want_tf}")
+    per = [{c.get("origin") for c in cands if c["value"] == m} for m in members]
+    ctx.check(f"{tag}.investors.P4_CORROBORATION", fv.get("origins") == sorted(set().union(*per))
+              and fv.get("corroborated") is all(len(x) >= 2 for x in per), f"{fv.get('origins')} {fv.get('corroborated')} {per}")
 
 
 def check_citations(ctx, doc, domain, log, tag):

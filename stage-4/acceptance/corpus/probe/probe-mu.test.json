@@ -1,0 +1,284 @@
+{
+ "domain": "probe-mu.test",
+ "names": [
+  "Probe Mu"
+ ],
+ "pages": [
+  {
+   "url": "https://probe-mu.test/",
+   "kind": "own",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": null,
+   "true_from": null,
+   "title": "probe-mu.test",
+   "text": "Probe Mu builds kites.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "probe-mu.test"
+   }
+  },
+  {
+   "url": "https://a-mu.test/p",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-01T00:00:00Z",
+   "true_from": null,
+   "title": "a-mu.test",
+   "text": "Probe Mu was founded in 2001.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://h1-mu.test/x",
+    "first_published_by": null,
+    "registrant": "a-mu.test"
+   }
+  },
+  {
+   "url": "https://h1-mu.test/x",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "h1-mu.test",
+   "text": "An archived page.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://h2-mu.test/x",
+    "first_published_by": null,
+    "registrant": "h1-mu.test"
+   }
+  },
+  {
+   "url": "https://h2-mu.test/x",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "h2-mu.test",
+   "text": "An archived page.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://h3-mu.test/x",
+    "first_published_by": null,
+    "registrant": "h2-mu.test"
+   }
+  },
+  {
+   "url": "https://h3-mu.test/x",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "h3-mu.test",
+   "text": "An archived page.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "h3reg.test"
+   }
+  },
+  {
+   "url": "https://b-mu.test/p",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-02T00:00:00Z",
+   "true_from": null,
+   "title": "b-mu.test",
+   "text": "Probe Mu was founded in 2002.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://k1-mu.test/x",
+    "first_published_by": null,
+    "registrant": "b-mu.test"
+   }
+  },
+  {
+   "url": "https://k1-mu.test/x",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "k1-mu.test",
+   "text": "An archived page.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://k2-mu.test/x",
+    "first_published_by": null,
+    "registrant": "k1-mu.test"
+   }
+  },
+  {
+   "url": "https://k2-mu.test/x",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "k2-mu.test",
+   "text": "An archived page.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://k3-mu.test/x",
+    "first_published_by": null,
+    "registrant": "k2-mu.test"
+   }
+  },
+  {
+   "url": "https://k3-mu.test/x",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "k3-mu.test",
+   "text": "An archived page.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://k4-mu.test/x",
+    "first_published_by": null,
+    "registrant": "k3-mu.test"
+   }
+  },
+  {
+   "url": "https://k4-mu.test/x",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": false,
+   "published_at": null,
+   "true_from": null,
+   "title": "k4-mu.test",
+   "text": "An archived page.",
+   "facts": {},
+   "lineage": {
+    "canonical": null,
+    "first_published_by": null,
+    "registrant": "k4reg.test"
+   }
+  },
+  {
+   "url": "https://c-mu.test/p",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-03T00:00:00Z",
+   "true_from": null,
+   "title": "c-mu.test",
+   "text": "Probe Mu was founded in 2003.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://gone-mu.test/missing",
+    "first_published_by": null,
+    "registrant": "c-mu.test"
+   }
+  },
+  {
+   "url": "https://d-mu.test/p",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-04T00:00:00Z",
+   "true_from": null,
+   "title": "d-mu.test",
+   "text": "Probe Mu was founded in 2004.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://d-mu.test/p",
+    "first_published_by": null,
+    "registrant": "dreg.test"
+   }
+  },
+  {
+   "url": "https://e-mu.test/p",
+   "kind": "news",
+   "epochs": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "searchable": true,
+   "published_at": "2026-01-05T00:00:00Z",
+   "true_from": null,
+   "title": "e-mu.test",
+   "text": "Probe Mu was founded in 2005.",
+   "facts": {},
+   "lineage": {
+    "canonical": "https://h1-mu.test/x",
+    "first_published_by": "Fpb-Mu.TEST.",
+    "registrant": "e-mu.test"
+   }
+  }
+ ],
+ "research": {
+  "nimble": {}
+ }
+}

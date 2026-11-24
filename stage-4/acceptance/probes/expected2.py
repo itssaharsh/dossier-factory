@@ -31,12 +31,39 @@ def norm_domain(host: str) -> str:
     return s
 
 
-def page_kind(pg: dict, domain: str):
+_LABEL = re.compile(r"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$")
+
+
+def valid_domain(d):
+    if not isinstance(d, str):
+        return None
+    n = norm_domain(d)
+    labels = n.split(".")
+    return n if len(n) <= 253 and len(labels) >= 2 and all(_LABEL.match(x) for x in labels) else None
+
+
+def url_host(url: str) -> str:
+    return norm_domain(url.split("/")[2].split(":")[0])
+
+
+def registrant(pg: dict) -> str:
+    """Stage 4: valid Registrant line, else the page URL's host (normalised)."""
+    return valid_domain((pg.get("lineage") or {}).get("registrant")) or url_host(pg["url"])
+
+
+def page_kind2(pg: dict, domain: str):
     k = pg.get("kind")
     if isinstance(k, str) and k.strip() in KINDS and k == k.strip():
         return k
-    host = pg["url"].split("/")[2].split(":")[0]
-    return "own" if norm_domain(host) == domain else "aggregator"
+    return "own" if url_host(pg["url"]) == domain else "aggregator"
+
+
+def page_kind(pg: dict, domain: str):
+    """Stage 4 (R4.2): own only when the registrant is the company's domain."""
+    k = page_kind2(pg, domain)
+    if k == "own" and registrant(pg) != domain:
+        return "aggregator"
+    return k
 
 
 def parse_ts(s):

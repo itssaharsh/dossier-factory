@@ -47,7 +47,7 @@ spec_ref: Stage 4 Investors
 ```
 RULING by spec-analyst  at 2026-11-24T13:59:42Z
 question: RUL4-5: POST /batches validation details and order.
-decision: Order: 401 auth, 400 missing Idempotency-Key, 400 unparseable body/not an object, claimed key (409 or replay), then validation. Listed rows are 422. budget_units of any non-integer JSON type (string, true, 1.5, null) is 422; 1 and 100000 are valid; 1.0 is not an integer -> 422. domains that is not an array, or an entry that is not a string, is 400 malformed_request per §5 (probes accept 400 or 422 there). 50 entries valid, 51 invalid. Duplicates are judged after normalisation (Acme.test and www.acme.test). A domain whose dossier exists (any state, incl. building) is not researched and costs the batch 0.
+decision: Order: 401 auth, 400 missing Idempotency-Key, 400 unparseable body/not an object, claimed key (409 or replay), then validation. Listed rows are 422. budget_units of any non-integer JSON type (string, true, 1.5, null) is 422; 1 and 100000 are valid; 1.0 is not probed (JSON parsers may not distinguish it from 1). domains that is not an array, or an entry that is not a string, is 400 malformed_request per §5 (probes accept 400 or 422 there). 50 entries valid, 51 invalid. Duplicates are judged after normalisation (Acme.test and www.acme.test). A domain whose dossier exists (any state, incl. building) is not researched and costs the batch 0.
 reason: Stage 4 POST /batches table and the sentence on budget_units types; stage-1 §5 and §7.
 spec_ref: Stage 4 Batches; stage-1 §5, §7
 ```

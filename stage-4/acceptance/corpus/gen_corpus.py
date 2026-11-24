@@ -194,3 +194,88 @@ company("probe-kappa.test", [
     page3(K + "/hq", "Probe Kappa is headquartered in Lyon.", (4,), None, None),
     page3(K + "/team", "Probe Kappa CEO: Rolf Aas.", (0, 1, 2, 3, 4), "2019-01-01"),
 ])
+
+
+# ---------------------------------------------------------------- stage 4: lineage, origins, investors
+def page4(url, text, kind="news", epochs=(0, 1, 2, 3), registrant=None, canonical=None, fpb=None,
+          searchable=True, published=None, effective=None):
+    p = page(url, text, epochs=epochs, kind=kind, searchable=searchable)
+    p["lineage"] = {"canonical": canonical, "first_published_by": fpb,
+                    "registrant": registrant or url.split("/")[2]}
+    p["published_at"] = published
+    p["true_from"] = effective
+    return p
+
+
+L = "https://probe-lambda.test"
+company("probe-lambda.test", [
+    page4(L + "/about", "Probe Lambda is headquartered in Oslo.\n"
+          "Probe Lambda raised $10M in a round led by Granite Peak.\nProbe Lambda is led by Dana Ruiz.",
+          kind="own", effective="2024-05-02"),
+    # lookalike: states own, registered to someone else -> aggregator, origin = company domain
+    page4("https://getprobe-lambda.test/about", "Probe Lambda is headquartered in Lyon.", kind="own",
+          registrant="shadyhost.test"),
+    # syndication: one origin (wire-lambda.test) behind three URLs; a filing adds a second origin
+    page4("https://wire-lambda.test/story", "Probe Lambda employs 120 people.", published="2026-01-10T00:00:00Z"),
+    page4("https://copyone.test/story", "Probe Lambda employs 120 people.", fpb="WIRE-LAMBDA.TEST.",
+          published="2026-01-11T00:00:00Z"),
+    page4("https://copytwo.test/s", "Probe Lambda employs 120 people.", canonical="https://wire-lambda.test/story",
+          published="2026-01-12T00:00:00Z"),
+    page4("https://registry-lambda.test/x", "Probe Lambda employs 150 people.", kind="filing",
+          published="2025-06-01T00:00:00Z"),
+    # investors: Northwind via two origins (member); Bluebird via one origin twice (not a member)
+    page4("https://agg-lambda.test/a", "Northwind Ventures is an investor in Probe Lambda.", kind="aggregator",
+          effective="2025-02-01"),
+    page4("https://news-lambda.test/b", "Probe Lambda is backed by Northwind Ventures.", effective="2025-01-01"),
+    page4("https://agg-lambda.test/c", "Bluebird Capital participated in Probe Lambda's seed round.",
+          kind="aggregator"),
+    page4("https://mirror-lambda.test/c", "Bluebird Capital participated in Probe Lambda's seed round.",
+          kind="aggregator", fpb="agg-lambda.test"),
+])
+
+M = "https://probe-mu.test"
+_arch = "An archived page."
+company("probe-mu.test", [
+    page4(M + "/", "Probe Mu builds kites.", kind="own"),
+    # chain A: three hops -> origin of the third original (its registrant)
+    page4("https://a-mu.test/p", "Probe Mu was founded in 2001.", canonical="https://h1-mu.test/x",
+          published="2026-01-01T00:00:00Z"),
+    page4("https://h1-mu.test/x", _arch, canonical="https://h2-mu.test/x", searchable=False),
+    page4("https://h2-mu.test/x", _arch, canonical="https://h3-mu.test/x", searchable=False),
+    page4("https://h3-mu.test/x", _arch, registrant="h3reg.test", searchable=False),
+    # chain B: a fourth hop is not followed -> host of the fourth URL
+    page4("https://b-mu.test/p", "Probe Mu was founded in 2002.", canonical="https://k1-mu.test/x",
+          published="2026-01-02T00:00:00Z"),
+    page4("https://k1-mu.test/x", _arch, canonical="https://k2-mu.test/x", searchable=False),
+    page4("https://k2-mu.test/x", _arch, canonical="https://k3-mu.test/x", searchable=False),
+    page4("https://k3-mu.test/x", _arch, canonical="https://k4-mu.test/x", searchable=False),
+    page4("https://k4-mu.test/x", _arch, registrant="k4reg.test", searchable=False),
+    # dangling canonical -> host of that URL
+    page4("https://c-mu.test/p", "Probe Mu was founded in 2003.", canonical="https://gone-mu.test/missing",
+          published="2026-01-03T00:00:00Z"),
+    # canonical = own URL -> registrant
+    page4("https://d-mu.test/p", "Probe Mu was founded in 2004.", canonical="https://d-mu.test/p",
+          registrant="dreg.test", published="2026-01-04T00:00:00Z"),
+    # First-Published-By beats Canonical
+    page4("https://e-mu.test/p", "Probe Mu was founded in 2005.", canonical="https://h1-mu.test/x",
+          fpb="Fpb-Mu.TEST.", published="2026-01-05T00:00:00Z"),
+])
+
+N = "https://probe-nu.test"
+company("probe-nu.test", [
+    page4(N + "/team", "Probe Nu CEO: Kai Moe.\nProbe Nu CFO: Ina Lund.\nProbe Nu CTO: Per Lund.", kind="own",
+          epochs=(0, 1, 2)),
+    page4(N + "/team", "Probe Nu CEO: Liv Moe.\nProbe Nu CFO: Ina Lund.\nProbe Nu CTO: Per Lund.", kind="own",
+          epochs=(3,)),
+    page4("https://press-nu.test/a", "Probe Nu CFO: Ina Lund.", epochs=(0, 1, 2, 3), published="2026-01-01T00:00:00Z"),
+    page4("https://press-nu.test/b", "Probe Nu CEO: Kai Moe.\nProbe Nu CTO: Per Lund.", epochs=(1,),
+          published="2026-01-02T00:00:00Z"),
+    page4("https://press-nu.test/c", "Probe Nu CEO: Liv Moe.", epochs=(3,), published="2026-01-03T00:00:00Z"),
+])
+
+X = "https://probe-xi.test"
+company("probe-xi.test", [
+    page4(X + "/investors", "Alpha Ventures is an investor in Probe Xi.", kind="own", epochs=(0, 1), effective="2024-01-01"),
+    page4(X + "/backers", "Beta Capital is an investor in Probe Xi.", kind="own", epochs=(1, 2), effective="2023-01-01"),
+    page4(X + "/about", "Probe Xi is headquartered in Oslo.", kind="own", epochs=(0, 1, 2), effective="2020-01-01"),
+])

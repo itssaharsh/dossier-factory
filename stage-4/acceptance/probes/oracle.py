@@ -32,6 +32,8 @@ STATEMENT = {
     "coo": ["chief operating officer", "COO"],
     "cto": ["chief technology officer", "CTO"],
 }
+STATEMENT["investors"] = ["investor", "investors", "led by", "backed by", "participated"]
+INVESTOR_LAST = {"Ventures", "Capital", "Partners", "Fund", "Investments", "Holdings", "Equity"}
 PERSON_FIELDS = ("ceo", "cfo", "coo", "cto")
 TITLES = ("cfo", "coo", "cto")
 NEGATING = ["in talks to", "plans to", "planning to", "wants to", "expects to", "hopes to",
@@ -366,6 +368,30 @@ def ceo_values(s: str, domain: str, field: str = "ceo") -> set:
     return {t[a:b] for (a, b, n) in _cap_runs(t, " ") if n in (2, 3)}
 
 
+def investor_values(s: str, domain: str) -> set:
+    chars = list(s)
+    spans = find_phrase(s, company_name(domain))
+    for ph in STATEMENT["investors"]:
+        spans += find_phrase(s, ph)
+    for (a, b) in spans:
+        for k in range(a, b):
+            chars[k] = SEP
+    t = "".join(chars)
+    runs = _cap_runs(t, " ")
+    out = set()
+    for (a, b, n) in runs:
+        if n >= 2 and t[a:b].split(" ")[-1] in INVESTOR_LAST:
+            out.add(t[a:b])
+    if amounts(s):
+        for ph in ("led by", "backed by"):
+            for (a, b) in find_phrase(s, ph):
+                if b < len(s) and s[b] == " ":
+                    for (ra, rb, n) in runs:
+                        if ra == b + 1:
+                            out.add(t[ra:rb])
+    return out
+
+
 def _in_amount(a, b, ams):
     return any(x <= a and b <= y for (x, y, _v) in ams)
 
@@ -432,6 +458,8 @@ def values(excerpt: str, field: str, domain: str):
         return hq_values(view)
     if field in PERSON_FIELDS:
         return ceo_values(view, domain, field)
+    if field == "investors":
+        return investor_values(view, domain)
     if field == "founded_year":
         return year_values(view)
     if field == "headcount_range":
