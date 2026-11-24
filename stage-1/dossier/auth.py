@@ -6,19 +6,24 @@ import hashlib
 import hmac
 import re
 import secrets
+import threading
 
 # scrypt parameters: N=2^14, r=8, p=1 (16 MiB, ~40 ms). Encoded into each hash so a later
 # version can change them without breaking stored hashes.
 _N, _R, _P = 2 ** 14, 8, 1
 _DKLEN = 32
+# Bound concurrent hashes: each takes 16 MiB and the container has 2 vCPU, so more in parallel
+# only adds memory, not throughput.
+_HASH_SLOTS = threading.BoundedSemaphore(4)
 
 EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+")
 
 
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
-    dk = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=_N, r=_R, p=_P,
-                        maxmem=64 * 1024 * 1024, dklen=_DKLEN)
+    with _HASH_SLOTS:
+        dk = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=_N, r=_R, p=_P,
+                            maxmem=64 * 1024 * 1024, dklen=_DKLEN)
     return "scrypt${}${}${}${}${}".format(
         _N, _R, _P,
         base64.b64encode(salt).decode("ascii"),
@@ -33,8 +38,9 @@ def verify_password(password: str, encoded: str) -> bool:
             return False
         salt = base64.b64decode(salt_b64)
         want = base64.b64decode(dk_b64)
-        got = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=int(n), r=int(r), p=int(p),
-                             maxmem=128 * 1024 * 1024, dklen=len(want))
+        with _HASH_SLOTS:
+            got = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=int(n), r=int(r),
+                                 p=int(p), maxmem=128 * 1024 * 1024, dklen=len(want))
     except (ValueError, TypeError):
         return False
     return hmac.compare_digest(got, want)
