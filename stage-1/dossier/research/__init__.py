@@ -37,7 +37,11 @@ def run_build(
     budget: int = 80,
     deadline_s: float = 280.0,
     cancelled: Callable[[], bool] = lambda: False,
+    **testing: Any,
 ) -> BuildResult:
+    """Research `domain` (already normalised) within `budget` units and `deadline_s` seconds.
+
+    Never raises. `testing` takes `router`, `clock`, `sleep`, `live` for unit tests."""
     from .engine import run_build as _run
 
-    return _run(domain, budget=budget, deadline_s=deadline_s, cancelled=cancelled)
+    return _run(domain, budget=budget, deadline_s=deadline_s, cancelled=cancelled, **testing)

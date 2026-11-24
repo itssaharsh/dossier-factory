@@ -223,6 +223,8 @@ class Gatherer:
                 if isinstance(orig, TimeoutError) or getattr(orig, "kind", "") == "timeout" \
                         or type(orig).__name__ in ("DeadlineExceededError", "ResearchTimeoutError"):
                     rec["status"] = "timeout"
+                elif type(orig).__name__ == "ExtractFailedError":
+                    rec["status"] = "no_page"  # answered, with no page for the URL: costs its units
                 else:
                     rec["status"] = getattr(orig, "status_code", None) or "connection_error"
             rec["response"] = f"{type(err).__name__}: {err}"

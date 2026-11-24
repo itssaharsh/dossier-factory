@@ -440,6 +440,77 @@ def values_in(s: str, field: str, domain: str) -> list[Any]:
     return _VALUE_FINDERS[field](s, domain)
 
 
+
+# ---------------------------------------------------------------------------- markdown (RUL-2, RUL-3)
+
+_LINK = re.compile(r"\[[^\[\]]*\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*\)|\[[^\[\]]*\]\([^)]*\)")
+_NAV_GAP = re.compile(r"[\s|·•/\\>»–—,;:\-]*")
+_MD_HINT = re.compile(r"\]\(|\[")
+_SEP = "\x00"
+
+
+def markdown_view(s: str) -> tuple[str, list[tuple[int, int]]]:
+    """The sentence as A.2 reads it: nav bars absent, a link replaced by its text, targets dropped.
+
+    Returns (text, link_text_spans) where the spans are the positions of link text in `text`
+    (including a link cut off at either end of the sentence).
+    """
+    links = list(_LINK.finditer(s))
+    # nav bars: runs of 2+ links with only whitespace / separators between them
+    pieces: list[tuple[str, object]] = []  # ("text", str) | ("link", Match) | ("nav", None)
+    i = 0
+    last = 0
+    while i < len(links):
+        j = i
+        while j + 1 < len(links) and _NAV_GAP.fullmatch(s[links[j].end():links[j + 1].start()]):
+            j += 1
+        pieces.append(("text", s[last:links[i].start()]))
+        if j > i:
+            pieces.append(("nav", None))
+        else:
+            pieces.append(("link", links[i]))
+        last = links[j].end()
+        i = j + 1
+    pieces.append(("text", s[last:]))
+    out: list[str] = []
+    spans: list[tuple[int, int]] = []
+    pos = 0
+    for kind, val in pieces:
+        if kind == "text":
+            t = val  # type: ignore[assignment]
+            out.append(t)
+            pos += len(t)
+        elif kind == "nav":
+            out.append(_SEP)
+            pos += 1
+        else:
+            m = val  # type: ignore[assignment]
+            txt = m.group()[1:m.group().index("](")]  # type: ignore[union-attr]
+            out.append(txt)
+            spans.append((pos, pos + len(txt)))
+            pos += len(txt)
+    text = "".join(out)
+    # a link cut off at the start ("text](target) ...") or at the end ("... [text")
+    k = text.find("](")
+    if k >= 0 and "[" not in text[:k]:
+        e = text.find(")", k)
+        e = len(text) if e < 0 else e + 1
+        text = text[:k] + text[e:]
+        spans = [(a if a >= e else a, b) for a, b in spans]
+        spans = [(a - (e - k), b - (e - k)) if a >= e else (a, b) for a, b in spans]
+        spans.append((0, k))
+    k = text.rfind("[")
+    if k >= 0 and "](" not in text[k:]:
+        text = text[:k] + text[k + 1:]
+        spans = [(a - 1, b - 1) if a > k else (a, b) for a, b in spans]
+        spans.append((k, len(text)))
+    return text, spans
+
+
+def _outside(spans: list[tuple[int, int]], a: int, b: int) -> bool:
+    return not any(a < y and b > x for x, y in spans)
+
+
 # ---------------------------------------------------------------------------- A.2
 
 
@@ -463,9 +534,16 @@ def supported_value(excerpt: str, field: str, domain: str) -> Any:
 def _supported_norm(s: str, field: str, domain: str) -> Any:
     if not s or not is_single_sentence(s):
         return None
+    spans: list[tuple[int, int]] = []
+    if _MD_HINT.search(s):
+        s, spans = markdown_view(s)
     if not names_company(s, domain):
         return None
-    if not has_phrase(s, PHRASES[field]):
+    if field == "ceo" and spans:
+        ok = any(_outside(spans, a, b) for p in PHRASES["ceo"] for a, b in occurrences(s, p))
+    else:
+        ok = has_phrase(s, PHRASES[field])
+    if not ok:
         return None
     if has_phrase(s, NEGATING):
         return None

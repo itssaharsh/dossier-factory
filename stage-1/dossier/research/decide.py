@@ -42,32 +42,19 @@ def is_own_site(url: str, domain: str) -> bool:
 
 
 def find_support(sentence: str, field: str, domain: str) -> Optional[tuple[Any, str]]:
-    """(value, excerpt) for a sentence: the sentence itself (1..500 chars) when it supports a value,
-    else, for a longer sentence, the longest contiguous part within 500 chars that does
-    (any part of a single sentence is itself a single sentence)."""
+    """(value, excerpt): the whole sentence (whitespace runs as one space, 1..500 chars) when it supports a value."""
     s = support.normalise_ws(sentence)
-    if not s:
+    if not s or len(s) > MAX_EXCERPT:
         return None
-    if len(s) <= MAX_EXCERPT:
-        v = support.supported_value(s, field, domain)
-        return (v, s) if v is not None else None
-    words = [m.span() for m in re.finditer(r"\S+", s)]
-    for i, (a, _) in enumerate(words):
-        for k in range(len(words) - 1, i - 1, -1):
-            if words[k][1] - a <= MAX_EXCERPT:
-                piece = s[a:words[k][1]]
-                v = support.supported_value(piece, field, domain)
-                if v is not None:
-                    return v, piece
-                break
-    return None
+    v = support.supported_value(s, field, domain)
+    return (v, s) if v is not None else None
 
 
 def sentences_of(text: str, complete: bool) -> tuple[dict[str, str], list[str]]:
     headers_lines, prose = support.split_page(text)
     headers = support.header_dict(headers_lines)
     sents = support.split_sentences(prose)
-    if sents and not complete and not _END.search(sents[-1]):
+    if sents and not complete and (not _END.search(sents[-1]) or support._ends_dotted_suffix(sents[-1], len(sents[-1]))):
         sents = sents[:-1]  # a cut-off last sentence is not evidence
     return headers, sents
 
