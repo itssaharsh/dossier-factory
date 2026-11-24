@@ -9,7 +9,7 @@ Fixed workload: the corpus company files, sorted by name, first N (default all),
 weather off, no faults, one build per domain in that order. Same inputs every run.
 Spend = sum of `cost` in the mock's own call log, reset before each build.
 
-Correctness (never reads key.json): oracle = probes/expected.py. A field is correct when known with a
+Correctness (never reads key.json): oracle = probes/expected2.py. A field is correct when known with a
 value in allowed[f] AND every cited excerpt is a whitespace-normalised substring of a text the mock
 served in this build, or when unknown and not required[f]. Also reports spent_units vs log cost and
 uncited_units (units of calls whose served text yielded no cited excerpt: savings candidates).
@@ -69,7 +69,7 @@ def cites_of(f):
 
 
 def is_known(f):
-    return isinstance(f, dict) and f.get("status") == "known" and f.get("value") is not None
+    return isinstance(f, dict) and f.get("status") in ("known", "contested") and f.get("value") is not None
 
 
 def build_and_wait(service, tok, domain, refresh=False, limit=300):
@@ -87,7 +87,8 @@ def build_and_wait(service, tok, domain, refresh=False, limit=300):
 
 def measure(args):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "probes"))
-    from expected import load_corpus, expected
+    from expected import load_corpus
+    from expected2 import expected_candidates, rank_key, same_value
     from lib import FIXTURE
     corpus = load_corpus(args.corpus)
     mock = Mock(args.mock, args.admin_token)
@@ -109,22 +110,29 @@ def measure(args):
         calls = mock.log()
         spend = spend_of(calls)
         texts = served_texts(calls)
-        e = expected(corpus, d, 0)
+        e = expected_candidates(corpus, d, 0)
         fields = (doc or {}).get("fields", {}) if isinstance(doc, dict) else {}
         prod = corr = badc = 0
         per, cited = {}, []
         for name in FIELDS:
             f = fields.get(name)
+            req, allowed = e[name]["required"], e[name]["allowed"]
+            pool = {k: dict(i, provider="nimble") for k, i in req.items()}
+            for cd in ((f or {}).get("candidates") or []):
+                k = (cd["url"], cd["value"].strip() if isinstance(cd["value"], str) else cd["value"])
+                if k in allowed:
+                    pool[k] = dict(allowed[k], provider=cd["provider"])
+            top = sorted(pool.values(), key=rank_key)[0]["value"] if pool else None
             if not is_known(f):
-                ok = st == "ready" and not e["required"][name]
+                ok = st == "ready" and not pool
                 corr += ok
                 per[name] = "unknown_ok" if ok else "unknown_but_required"
                 continue
             prod += 1
-            ex = [x for x in cites_of(f) if x]
+            ex = [x for x in cites_of(f) if x] or [cd.get("excerpt", "") for cd in (f.get("candidates") or []) if cd.get("excerpt")]
             cited += [norm(x) for x in ex]
             cite_ok = bool(ex) and all(any(norm(x) in t for t in texts) for x in ex)
-            val_ok = f["value"] in e["allowed"][name]
+            val_ok = top is not None and same_value(f["value"], top)
             badc += not cite_ok
             corr += cite_ok and val_ok
             per[name] = "ok" if (cite_ok and val_ok) else ("bad_citation" if not cite_ok else "wrong_value")
@@ -151,7 +159,7 @@ def measure(args):
     tot["spend_per_correct"] = round(tot["spend"] / tot["correct"], 3) if tot["correct"] else None
     tot["spend_per_known_correct"] = round(tot["spend"] / tot["known_correct"], 3) if tot["known_correct"] else None
     tot["avg_budget_share"] = round(tot["spend"] / (CAP * tot["builds"]), 3) if tot["builds"] else None
-    tot["oracle"] = "probes/expected.py (spec-analyst) + citation substring check"
+    tot["oracle"] = "probes/expected2.py (stage-2 browser-text oracle; status known|contested count as produced) + citation substring check"
     return dict(service=rows, total=tot)
 
 
