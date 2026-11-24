@@ -81,3 +81,13 @@ decision: Imported candidates take their URL host (normalised) as origin unless 
 reason: Stage 4 Origins ('Imported candidates whose export records no origin take the host of their URL') and Upgrades.
 spec_ref: Stage 4 Origins, Upgrades
 ```
+
+## RUL4-9
+
+```
+RULING by spec-analyst  at 2026-11-24T14:16:41Z
+question: RUL4-9: Stage-1 export imported into stage 4: are imported values kept as exported, or re-derived from the re-derived candidates (stage-2 upgrade rule)?
+decision: Re-derived. The stage-2 rule still applies: each imported field's value, status and citations follow from its re-derived candidates by the selection rule and Status (imported kind/published_at null per RUL2-8, so ties fall to URL order). Dossier ids, states, researched_at and spent_units are kept. Probes compare values only for stage-2 and stage-3 exports.
+reason: Stage 4 'All requirements from stages 1-3 continue to apply'; stage-2 'Existing clients after an upgrade': 'Each imported field's value, status and citations then follow from its candidates by the selection rule and Status'.
+spec_ref: Stage 2 Existing clients after an upgrade; Stage 4 Upgrades
+```
