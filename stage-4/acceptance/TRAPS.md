@@ -1,29 +1,27 @@
-# Stage 3 trap list
+# Stage 4 trap list
 
-Stage-1 traps T1–T59 and stage-2 traps S1–S41 still apply. Each trap names its probe.
+Earlier traps T1–T59, S1–S41 and H1–H23 still apply. Each trap names its probe.
 
 | # | Trap | Probe |
 |---|---|---|
-| H1 | true_from from published_at in local offset instead of UTC (`2026-01-01T01:00:00+02:00` -> 2025-12-31). | P3_TRUE_FROM |
-| H2 | Invalid Effective (`2026-02-30`) accepted, or valid Effective ignored in favour of Published. | P3_TRUE_FROM |
-| H3 | Candidate learned_at reset on every refresh (should keep the first build's time), or keyed without provider/URL. | P3_CAND_TIMES |
-| H4 | Field learned_at moved by a refresh that keeps the same value. | P3_FIELD_TIMES |
-| H5 | History entry added when only candidates/citations/true_from changed. | P3_HISTORY |
-| H6 | `initial` entries emitted to the feed, or initial given to a field first valued by a later build (must be `change`). | P3_HISTORY, P3_FEED |
-| H7 | correction/change typing: equal true_from is a correction; null true_from on either side is a change; a value disappearing is a change. | P3_HISTORY |
-| H8 | Executives typed as a whole instead of per title (one title corrected + one title added = change). | P3_HISTORY_EXEC |
-| H9 | Executives field true_from = earliest member's, or not null when a member's is null. | P3_EXEC |
-| H10 | Executives candidates from research claims; `CEO` phrase counted for `cfo`. | P3_EXEC |
-| H11 | Feed seq per dossier instead of global; one build's entries not in field order; feed duplicates under concurrent refreshes. | P3_FEED, P3_CONC_FEED |
-| H12 | `since`/`limit` parsed loosely (`+1`, `1.0`), has_more off by one. | P3_FEED_PAGING |
-| H13 | as_of chosen by true_from instead of build time; string-compared timestamps; ties returning the first instead of the last build. | P3_AS_OF, P3_AS_OF_TIES |
-| H14 | as_of spent_units = current total instead of builds up to as_of; failed builds' spending omitted. | P3_AS_OF |
-| H15 | as_of field true_from/learned_at taken from current history (leaking later entries). | P3_AS_OF |
-| H16 | /values: a newer version with an earlier true_from not replacing later-dated versions; earlier version not ended at the newer true_from (off by one day); null true_from versions treated as always holding. | P3_VALUES |
-| H17 | /values ignoring pages that a build gathered without candidates (they still end earlier versions). | P3_VALUES |
-| H18 | Restart loses in-memory state (tokens, idempotency store, feed counter, clock, builds for as_of). | P3_RESTART |
-| H19 | Feed seq restarting at 1 after restart or import. | P3_RESTART, P3_EXPORT_ROUNDTRIP |
-| H20 | Clock after restart following system time. | P3_RESTART |
-| H21 | Stage-1/2 import: feed entries invented for imported values; executives guessed; as_of before researched_at answering instead of 404. | P3_UPGRADE_S1, P3_UPGRADE_S2 |
-| H22 | Stage-2 import flattening builds into one (as_of at an older stage-2 build time returns newest fields). | P3_UPGRADE_S2 |
-| H23 | Stage-3 export dropping builds/versions/history (as_of or /values differ after round trip). | P3_EXPORT_ROUNDTRIP |
+| Q1 | Trusting `Kind: own` on a lookalike domain (getacme.test registered to someone else) — it must report `aggregator` and lose to the real own/filing page. | P4_LINEAGE (probe-lambda lookalike) |
+| Q2 | Lookalike origin taken as its registrant instead of the company's domain (it adds a fake independent origin). | P4_ORIGINS |
+| Q3 | Syndicated copies (First-Published-By) or Canonical copies counted as independent origins -> false corroboration. | P4_CORROBORATION |
+| Q4 | Canonical chain followed past three hops, or not followed when the original is non-searchable (must be fetched). | P4_ORIGINS (3-hop, 4-hop, dangling) |
+| Q5 | Dangling Canonical (no page served) not falling back to the URL host. | P4_ORIGINS |
+| Q6 | Canonical equal to the page's own URL treated as a copy. | P4_ORIGINS |
+| Q7 | corroborated_since reset when a later build gathers fewer origins, or not reset when the selected value changes. | P4_CORR_SINCE |
+| Q8 | corroborated for executives true when only one member is corroborated. | P4_CORROBORATION |
+| Q9 | Investor names: single-word runs, runs not ending with an investor word, `led by` without an amount (`is led by Dana Ruiz`) taken as investors; company name joined into a run. | P4_INVESTORS, oracle selftest |
+| Q10 | Investor membership: one aggregator mention made a member; two pages from one origin counted as two origins. | P4_INVESTORS |
+| Q11 | investors value not sorted by code point, or selected only on the first candidate. | P4_INVESTORS |
+| Q12 | investors true_from: latest instead of earliest per member. | P4_INVESTORS |
+| Q13 | Batch budget exceeded by concurrent builds each checking the budget separately. | P4_BATCH_BUDGET |
+| Q14 | Existing dossier researched again by a batch, or its cost charged to the batch. | P4_BATCH |
+| Q15 | `budget_units: "200"`, `true`, `1.5`, `null` -> 400 instead of 422; 0 / 100001 accepted. | P4_BATCH_422 |
+| Q16 | Duplicates checked before normalisation (Acme.test vs www.acme.test). | P4_BATCH_422 |
+| Q17 | Another user's batch visible. | P4_BATCH |
+| Q18 | A failing provider makes the build fail (tavily 500 / 429, research 500). | P4_FAILURE_MATRIX |
+| Q19 | All providers failing: build hangs on retries beyond the 10 s bound. | P4_FAILURE_MATRIX |
+| Q20 | Build left `building` forever after kill -9; restarted build double-spends (>80) or batch over budget across the restart; billed units lost from spent_units. | P4_RESTART |
+| Q21 | Stage-3 import losing builds (as_of/values) or inventing investors. | P4_UPGRADE_S3 |
