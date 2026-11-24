@@ -1,113 +1,99 @@
-# Stage 2 requirement ledger
+# Stage 3 requirement ledger
 
-Source: stage-2 specification (Dossier — Stage 2: competing sources and the dossier screens).
-Stage-1 requirements R1.1–R1.149 (`stage-1/acceptance/LEDGER.md`, frozen at
-43177bee1a42b1c20ee1653bc5951ebb08d0446d) continue to apply except where a row below marked
-**CHANGES** replaces them. Rulings RUL-1..RUL-7 continue; stage-2 rulings are RUL2-n in
-`RULINGS.md`. Probes: `stage-2/acceptance/run_probes.sh` (API) and the `ui` group (Playwright).
+Source: stage-3 specification (Dossier — Stage 3: change over time). Stage-1 (R1.x, frozen
+43177be) and stage-2 (R2.x, frozen f4d6775) requirements continue except where a row marked
+**CHANGES** replaces them. Rulings RUL-1..7 and RUL2-1..9 continue; stage-3 rulings are RUL3-n
+(`RULINGS.md`). One command: `stage-3/acceptance/run_probes.sh`.
 
-## Changes to stage-1 behaviour
-
-| Id | Section | Requirement | Probe |
-|---|---|---|---|
-| R2.1 | Page text | **CHANGES R1.148/R1.3**: a page's text is the text a browser shows once loaded (corpus `text`, served by a rendered nimble extract); evidence is read from it and every excerpt must appear in it. Static-only sentences (e.g. `... head office in Brno ...` behind `Current figures: loading.`) are not evidence. | P2_EVIDENCE_TEXT, P2_CAND_VALID |
-| R2.2 | Web access | **CHANGES R1.114**: a nimble extract may set `render` (3 units per URL requested). | P2_SPENT (cost from log), P2_RENDER_COST |
-| R2.3 | Status | **CHANGES R1.43**: `status` is `known`, `contested` or `unknown`. | P2_STATUS |
-| R2.4 | Selection | **CHANGES R1.51**: with several supported values the field holds the value the selection rule picks (not "one of them"), and `citations` are every candidate with that value in rank order. | P2_SELECT, P2_CITATIONS |
-| R2.5 | Rate limits | **CHANGES R1.94**: time waiting after a 429 before calling again does not count toward the 10 s bound. | P2_429_THROTTLE |
-| R2.6 | Candidates | The evidence also holds the page each research claim cites (read like any other page), even when the claim's citation does not support it (RUL-5 narrows: such a page's sentences are now evidence). | P2_RESEARCH_PAGE |
-| R2.7 | §8/§10 | Stage-1 invariants still hold: <= 80 units per build, exactly one successful search whose query is the domain, spent_units = log cost, idempotency, export/import, list. | stage-1 probe set re-run against stage 2 (`-k S1_`) |
-
-## Page kind and publication time
+## Changes to earlier stages
 
 | Id | Section | Requirement | Probe |
 |---|---|---|---|
-| R2.8 | Kind | `Kind: own|filing|news|aggregator` header gives the page's kind. | P2_KIND |
-| R2.9 | Kind | No `Kind` line, or an unlisted value: kind `own` when the URL host normalised as a domain equals the company's domain (`www.` host counts), else `aggregator`. | P2_KIND (probe corpus pages with null kind, own host, www host, subdomain host, foreign host) |
-| R2.10 | Published | `Published:` RFC 3339 gives `published_at`; missing or not RFC 3339 -> null. | P2_PUBLISHED |
+| R3.1 | Executives | **CHANGES R1.5/R2.16**: every response listing a dossier's fields holds a seventh field `executives`, after the six. | P3_SHAPE (every build), carried-over probes |
+| R3.2 | Restarts | **CHANGES stage-1 §2 Disk / §10**: state survives an abrupt container stop and restart. | P3_RESTART |
+| R3.3 | Executives | Research runs still ask for the six fields only (output_schema properties ⊆ six). | P_RESEARCH_REQ (every build) |
+| R3.4 | Executives | UI testids name only the six fields; `/contested` empty-state ignores executives. | U_* (carried over), U3_CONTESTED_EXEC |
 
-## Web access, sessions, rate limits
-
-| Id | Section | Requirement | Probe |
-|---|---|---|---|
-| R2.11 | Web access | Rendered nimble extract via `provider_options={"render": True}`; costs 3/URL incl. URLs with no page. | P2_RENDER_COST (spent_units == log cost) |
-| R2.12 | Web access | Kernel/Browserbase optional; Nimble render alone suffices. Their costs (open 0/2, page 1, browse 4; failed open/load and release 0) count in spent_units and the 80 cap. | P2_SPENT, P2_BUDGET |
-| R2.13 | Web access | At most 4 sessions per provider; a 5th open is an error/429 until one closes. | untestable as a requirement on the service (mock behaviour); P2_BUDGET covers spend |
-| R2.14 | Rate limits | A 429 costs nothing; the same call within 1 s after a 429 gets 429 again; no call gets more than 3 429s in a row. A build retries and still ends `ready` with the same result. | P2_429_THROTTLE, P2_429_WEATHER |
-| R2.15 | Rate limits | 429 handling never produces a 5xx or a `failed` build while the provider eventually answers. | P2_429_THROTTLE, GLOBAL no_5xx |
-
-## Candidates
+## Two times per value
 
 | Id | Section | Requirement | Probe |
 |---|---|---|---|
-| R2.16 | Candidates | Every field has `candidates` (list). | P2_SHAPE |
-| R2.17 | Candidates | One candidate per (field, page, value) for every value a page of the evidence supports (App. A on page text). | P2_CAND_COMPLETE |
-| R2.18 | Candidates | No candidate whose excerpt is not served/in page text/supporting (stage-1 citation rules). | P2_CAND_VALID |
-| R2.19 | Candidates | Research claim whose citation does not support it is not a candidate; its cited page is still read. | P2_RESEARCH_PAGE |
-| R2.20 | Candidates | Candidate keys: value, url, excerpt, provider, kind, published_at, retrieved_at, selected. | P2_SHAPE |
-| R2.21 | Candidates | `kind` = page kind; `published_at` = publication time or null; only imported candidates have null kind. | P2_KIND, P2_PUBLISHED, P2_MIGRATE |
-| R2.22 | Candidates | `retrieved_at` = time of the build that gathered it (its request time). | P2_RETRIEVED_AT |
-| R2.23 | Candidates | Exactly one `selected: true` when candidates exist, the first one. | P2_SELECT |
-| R2.24 | Candidates | Candidates are those of the last build that completed `ready`, in rank order; unchanged while a later build runs or after a failed build. | P2_RANK, P2_DURING_REFRESH |
-| R2.25 | Candidates | Field with no candidate: `candidates: []`, `unknown`, null, `[]` citations. | P2_STATUS |
-| R2.26 | Candidates | Same value = equal JSON values; strings compared after trimming. | P2_STATUS (oracle) |
+| R3.5 | true_from | Page `Effective: YYYY-MM-DD` gives true_from; invalid/missing Effective -> UTC date of published_at; neither -> null. | P3_TRUE_FROM (corpus probe-iota: valid, invalid, offset-crossing midnight) |
+| R3.6 | true_from | Candidates carry `true_from` of their page; selected value's true_from = selected candidate's. | P3_TRUE_FROM, P3_CAND_TIMES |
+| R3.7 | learned_at | Candidate learned_at = time of the first build that gathered (field[,title], value, URL, provider). | P3_CAND_TIMES (refresh at later clock keeps earlier learned_at; new page -> new time) |
+| R3.8 | learned_at | Selected value's learned_at = time of the build that made it selected (unchanged while it stays selected). | P3_FIELD_TIMES |
+| R3.9 | times | retrieved_at stays the time of the build that gathered the candidate in the current set. | P3_CAND_TIMES |
+| R3.10 | times | Each field of GET carries true_from and learned_at; both null when unknown. | P3_SHAPE |
+| R3.11 | times | In an as_of response they describe the selected value at that snapshot, no later history. | P3_AS_OF |
+| R3.12 | selection | Selection rule unchanged. | carried-over P2 checks |
 
-## Selection rule and status
+## Executives
 
 | Id | Section | Requirement | Probe |
 |---|---|---|---|
-| R2.27 | Selection | Rank by authority: own = filing > news > aggregator (imported null kind = aggregator). | P2_RANK |
-| R2.28 | Selection | Then recency: later `published_at` first; no publication time ranks below all with one (same authority). Instants compared, not strings (RUL2-3). | P2_RANK |
-| R2.29 | Selection | Then URL by Unicode code point ascending; same URL: provider order nimble, tavily, kernel, browserbase. | P2_RANK (tie corpus) |
-| R2.30 | Selection | Then value: integers numerically, strings by code point after trimming. | P2_RANK (same-page two values) |
-| R2.31 | Selection | `value` = selected candidate's value; `citations` = url/excerpt/provider of every candidate with that value, in rank order. | P2_CITATIONS |
-| R2.32 | Selection | Same candidates always give the same value (determinism, refresh with unchanged web). | P2_DETERMINISM |
-| R2.33 | Status | known = all candidates same value; contested = 2+ values; unknown = none. | P2_STATUS |
-| R2.34 | Status | `GET /dossiers` unchanged; listed `legal_name` = selected value. | P2_LIST |
+| R3.13 | value | Array of `{title, name}` for each title (cfo, coo, cto order) with a selected person; null + unknown when none. | P3_EXEC |
+| R3.14 | App. A | Each title is an App. A field with the ceo format/normalisation and its own phrases (cfo: chief financial officer, CFO; coo: chief operating officer, COO; cto: chief technology officer, CTO). | P3_EXEC (oracle) |
+| R3.15 | candidates | Candidate carries `title` and `value` (name); research claims never executives candidates. | P3_EXEC |
+| R3.16 | selection | Selection rule per title; `selected` true on each title's top candidate. | P3_EXEC |
+| R3.17 | order | candidates by title (cfo, coo, cto) then rank order. | P3_EXEC |
+| R3.18 | citations | For each member in order: every candidate with that title+name, rank order. | P3_EXEC |
+| R3.19 | status | unknown when null; contested when some title has 2+ names; else known. | P3_EXEC |
+| R3.20 | times | member true_from = title's selected candidate's; field true_from = latest member true_from, null if any null; candidate learned_at keyed by title, name, URL, provider. | P3_EXEC, P3_CAND_TIMES |
+| R3.21 | /values | Executives chosen per title from candidates at true_at. | P3_VALUES |
+| R3.22 | history | Executives entry typed by title: correction iff every differing title has members in both values with non-null true_from and new <= old; else change. | P3_HISTORY_EXEC |
 
-## Screens (browser) — group `ui`, Playwright at 375 and 1280 px
-
-| Id | Section | Requirement | Probe |
-|---|---|---|---|
-| R2.35 | Screens | `/`, `/dossiers/{domain}`, `/dossiers/{domain}/evidence`, `/contested`, `/signup`, `/login` reachable by URL. | U_ROUTES |
-| R2.36 | Screens | `/dossiers/{domain}` returns UI for `Accept: text/html`, JSON otherwise (no Accept, `application/json`, `*/*`). | P2_ACCEPT |
-| R2.37 | Screens | Domain in a browser route is normalised (`/dossiers/WWW.X.test.` shows `x.test`). | U_DOSSIER_NORM |
-| R2.38 | Screens | Every listed `data-testid` exists in its state. | U_* (each testid) |
-| R2.39 | Visual | No horizontal page scroll at 375 and 1280 px on every route and state. | U_OVERFLOW (uiaudit) |
-| R2.40 | Visual | Inputs have visible labels; buttons/links have names; focus visible; contrast. | U_A11Y (uiaudit + focus ring + contrast check) |
-| R2.41 | Visual | known/unknown/contested/building/failed/loading/success/refused/uncertain states visually distinct. | U_STATES_DISTINCT (computed style differs) |
-| R2.42 | Visual | Citation shows excerpt as quoted text and links to its URL. | U_DOSSIER |
-| R2.43 | Visual | Self-contained: no external fonts/scripts/styles. | U_NO_EXTERNAL |
-| R2.44 | Auth UI | signup-*/login-* inputs and buttons; `auth-error` only when there is an error; `current-user` with display name on every screen when signed in; `logout-button`. | U_AUTH |
-| R2.45 | List UI | `research-domain`, `research-submit` sends POST /dossiers; success (202/200) opens `/dossiers/{normalised}`; existing dossier opens and starts no build (incl. created by another client after the list was read). | U_RESEARCH |
-| R2.46 | List UI | `research-error` on refusal incl. invalid domain; `research-uncertain` on lost response. | U_RESEARCH_ERROR, U_UNCERTAIN |
-| R2.47 | List UI | `dossier-search` filters like `q`; `dossier-list` children by domain asc; `dossier-item-{domain}` with `data-state`, domain + legal name text, link; `empty-dossiers`. | U_LIST |
-| R2.48 | Dossier UI | `dossier-domain` exact, `dossier-state` exact, `dossier-spent` data-units, `dossier-researched-at` (absent when null). | U_DOSSIER |
-| R2.49 | Dossier UI | `field-{field}` x6 in §4 order with `data-status`; `field-value-{field}` with `data-value` only when not null; `field-contested-{field}` only when contested. | U_DOSSIER |
-| R2.50 | Dossier UI | `field-citations-{field}` / `citation-{field}-{n}` in API order with excerpt text, link href = url, `data-provider`. | U_DOSSIER |
-| R2.51 | Dossier UI | `dossier-evidence-link`, `dossier-refresh` (POST refresh), `refresh-error`, `refresh-uncertain`, `dossier-reload` (GET, no build), `dossier-not-found`. | U_DOSSIER, U_REFRESH, U_NOT_FOUND |
-| R2.52 | Dossier UI | `data-value`: strings unchanged, integers plain digits. | U_DOSSIER |
-| R2.53 | Dossier UI | While building, re-read at least every 2 s until ready/failed, then show new fields without manual reload. | U_POLL |
-| R2.54 | Evidence UI | `evidence-{field}` x6, `candidate-{field}-{n}` in API order with formatted value + excerpt text and data-value/-provider/-kind/-url/-published-at/-selected; `evidence-empty-{field}`. | U_EVIDENCE |
-| R2.55 | Contested UI | `contested-list` ordered by domain then field order; `contested-item-{domain}-{field}` with data-value (selected), text with domain, field and every distinct candidate value, link to evidence; `empty-contested`. | U_CONTESTED |
-| R2.56 | Refresh UI | After a successful action the page shows the new state without manual reload; navigation waits for the write. | U_RESEARCH, U_REFRESH |
-| R2.57 | Refresh UI | Latest read wins for reloads and building polls, also with out-of-order responses. | U_LATEST_READ |
-| R2.58 | Refresh UI | Refresh while another client's build runs -> 202, screen follows the build to its end. | U_REFRESH_COMPETING |
-| R2.59 | Refresh UI | Lost research/refresh response (also after commit) -> `*-uncertain` (non-empty), not `*-error`; retry uses the same key and body; success removes both, shows the dossier, at most one build. | U_UNCERTAIN |
-
-## Existing clients after an upgrade
+## Changes, corrections, history, feed
 
 | Id | Section | Requirement | Probe |
 |---|---|---|---|
-| R2.60 | Upgrade | Stage-2 import accepts a stage-1 export of this team's stage-1 service (frozen 43177be). | P2_MIGRATE |
-| R2.61 | Upgrade | Stage-1 tokens remain valid; a browser signed in before export/import remains signed in. | P2_MIGRATE, U_UPGRADE |
-| R2.62 | Upgrade | Imported dossiers appear in list and screens with ids, states, researched_at, spent_units preserved. | P2_MIGRATE, U_UPGRADE |
-| R2.63 | Upgrade | Each imported field gains one candidate per (page, value) that text served to the last ready stage-1 build supports; excerpt from that text; provider = server of that text; kind/published_at as recorded or null; retrieved_at = researched_at. | P2_MIGRATE |
-| R2.64 | Upgrade | Imported value/status/citations follow from candidates by the selection rule and Status. | P2_MIGRATE |
-| R2.65 | Upgrade | A research/refresh request whose response was lost before export is retryable after import with same key+body (original response); UI recovers it and shows the dossier. | P2_MIGRATE (API), U_UPGRADE (UI) |
-| R2.66 | Upgrade | The next completed build replaces imported candidates. | P2_MIGRATE |
+| R3.23 | history | First ready build: one `initial` entry per field with a value; no feed entry. | P3_HISTORY |
+| R3.24 | history | Field unknown after the first build gets a `change` when it first gets a value. | P3_HISTORY |
+| R3.25 | history | Ready build: each field whose selected value differs gets one history + one feed entry. | P3_HISTORY, P3_FEED |
+| R3.26 | typing | correction iff both non-null and new true_from <= old true_from (both non-null); else change (appear, disappear, null true_from). | P3_HISTORY (epoch scenarios: change, correction, disappear, null true_from) |
+| R3.27 | history | Same selected value adds nothing even if candidates/citations/true_from differ; failed build adds nothing. | P3_HISTORY |
+| R3.28 | history | GET /history: all seven fields, entries oldest first; value/true_from/learned_at/citations of the recorded selected value; null value -> null true_from + []. 404 unknown dossier. | P3_HISTORY |
+| R3.29 | feed | GET /changes: every change/correction entry of every dossier, `seq` positive unique increasing; one build's entries in field order then executives. | P3_FEED |
+| R3.30 | feed | Entry keys seq, domain, field, type, from, to, true_from (new value's), learned_at (build time). | P3_FEED |
+| R3.31 | feed | since default 0, integer >= 0, entries seq > since ascending; limit default 50, 1..200; has_more. Invalid -> 422. | P3_FEED_PAGING |
+| R3.32 | feed | Concurrent refreshes of one dossier run one build and add each entry once; no change twice, none missing. | P3_CONC_FEED |
+
+## as_of and values
+
+| Id | Section | Requirement | Probe |
+|---|---|---|---|
+| R3.33 | as_of | GET ?as_of= returns fields, candidates, researched_at of the latest ready build with time <= as_of (by build time, never true_from); state ready; spent_units = total of builds with time <= as_of. | P3_AS_OF |
+| R3.34 | as_of | Same-time ready builds: the last in build order; equivalent offsets are the same instant. | P3_AS_OF_TIES |
+| R3.35 | as_of | Not RFC 3339 with offset -> 422; none <= as_of -> 404; no dossier -> 404. | P3_AS_OF_ERRORS |
+| R3.36 | values | /values?true_at=&as_of= (as_of default now): per field value held on true_at by evidence known at as_of; page-version replacement/ending rules; selection rule; true_from of chosen; citations of candidates at true_at with chosen value. | P3_VALUES |
+| R3.37 | values | Null-true_from versions hold on no date and replace every earlier version of their URL (RUL3-6). | P3_VALUES (probe-kappa) |
+| R3.38 | values | A gathered version with no candidates still replaces/ends earlier versions. | P3_VALUES |
+| R3.39 | values | Errors: true_at missing/not YYYY-MM-DD, as_of bad -> 422; no dossier or no ready build <= as_of -> 404. | P3_VALUES_ERRORS |
+| R3.40 | values | Response keys domain, true_at, as_of, fields{value,true_from,citations} for all seven fields. | P3_VALUES |
+
+## Upgrades
+
+| Id | Section | Requirement | Probe |
+|---|---|---|---|
+| R3.41 | upgrade | Accept stage-1 and stage-2 exports of this team's frozen services. | P3_UPGRADE_S1, P3_UPGRADE_S2 |
+| R3.42 | upgrade | Each imported field with a value: one `initial` entry, learned_at = researched_at, true_from null unless recorded. Feed empty. | P3_UPGRADE_S1, P3_UPGRADE_S2 |
+| R3.43 | upgrade | First build after import compares with imported values (change/correction entries). | P3_UPGRADE_S1 |
+| R3.44 | upgrade | Tokens, dossiers, idempotent responses survive. | P3_UPGRADE_S1, P3_UPGRADE_S2 |
+| R3.45 | upgrade | Stage-1 import = one ready build at researched_at; candidates learned_at = retrieved_at; as_of before -> 404; null researched_at -> 404 until a build. | P3_UPGRADE_S1 |
+| R3.46 | upgrade | Stage-2 import keeps builds (time, outcome, spending), candidates, page versions; as_of/values/learned_at as if made here; history still initial-only. | P3_UPGRADE_S2 |
+| R3.47 | upgrade | Imported executives unknown, no history; first ready build with a value adds change (or initial on first ready build). | P3_UPGRADE_S1, P3_UPGRADE_S2 |
+| R3.48 | upgrade | Stage-3 export -> stage-3 import: history, feed, builds, as_of, values unchanged. | P3_EXPORT_ROUNDTRIP |
+
+## Concurrency and restarts
+
+| Id | Section | Requirement | Probe |
+|---|---|---|---|
+| R3.49 | concurrency | Concurrent refreshes and reads serializable; feed complete and duplicate-free. | P3_CONC_FEED, P_MODEL_RANDOM |
+| R3.50 | restarts | After kill -9 + start (no build running): logins and tokens valid; GET with/without as_of, values, history, list identical. | P3_RESTART |
+| R3.51 | restarts | Feed same entries/seq; new entries after restart have larger seq. | P3_RESTART |
+| R3.52 | restarts | Completed idempotent request replays as §7. | P3_RESTART |
+| R3.53 | restarts | Clock reads the pre-stop time until reset/clock moves it. | P3_RESTART |
+| R3.54 | restarts | Health within 60 s after restart. | P3_RESTART |
 
 ## Coverage
 
-66 stage-2 requirements; 65 probed; 1 untestable as a service requirement (R2.13, provider-side
-session cap). Stage-1 ledger continues (145 probed there).
+54 stage-3 requirements, all probed. Earlier ledgers continue (stage 1: 145 probed; stage 2: 65 probed).
