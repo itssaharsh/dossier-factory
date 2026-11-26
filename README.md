@@ -13,7 +13,7 @@ three hours later. Nobody types anything in between.
 | Stages | **1–4**, each folder claims its stage with `--mode isolated` on a fresh clone |
 | Human messages in the room | **1** (the dispatch) |
 | Delivery time | **3 h 04 min** to the final report |
-| Model spend | **$94.60**, Band's estimate at list prices |
+| Model spend | **$94.60** for all six seats, Band's estimate at list prices (Band's room header shows $78.55, which leaves out the gate; `FACTORY.md` §6) |
 | Planted faults caught | **26 of 40** by the factory's probes, against **11 of 40** by the shipped checks |
 | Research economy | **6.37 units per correct field** for stage 4 on the kickoff package's mock web (535 units for 12 sample companies) |
 | Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |

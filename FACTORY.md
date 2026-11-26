@@ -11,7 +11,7 @@ economist owns the bill. Only the gate's ACCEPT moves work forward.**
 | Human input | **1 message** (the dispatch); nothing else from a person in the room |
 | Delivery time | **3 h 04 min** from the first to the last message a seat sent (11:27:09 → 14:31:26 UTC; the final report is at 14:31:18); 3 h 05 min 24 s if the seats' tool and thinking events count too |
 | Per stage (to its freeze) | 1: 60 min · 2: 34 min · 3: 58 min · 4: 34 min |
-| Model spend | **$94.60**, Band's usage estimate at list prices, on a Claude subscription |
+| Model spend | **$94.60** for all six seats, Band's estimate at list prices from their session logs, on a Claude subscription (§6 explains the $78.55 in Band's room header) |
 | Review that changed work | 7 gate verdicts on distinct revisions: 5 accepts and 2 rejections, 1 of which changed the work (the other re-found a defect the analyst's probes had already sent back), plus findings from the analyst, builders and economist |
 | Planted faults | **26 of 40** caught by the factory's probes, **11 of 40** by the shipped checks |
 | Research economy | **535 units** for the 12-company sample: **6.37 units per correct field** (84 of 84) |
@@ -191,6 +191,14 @@ BAND Dark Factory entry and were rewritten for Band Desktop seats; everything un
 The figures are Band's catalog estimate from each seat's Claude Code session log, not a provider bill. Tokens
 and the estimate per seat are in `evaluation/costs/`; to recompute the total, run
 `python3 tools/metrics.py --room room.json --repo . --costs evaluation/costs`.
+
+**Which cost figure is which.** Every dollar figure here is Band's estimate at list prices; the run used a Claude
+subscription, so there is no per-call bill. **$94.60** is the headline: the model calls of all six seats in this
+run, priced by Band from each seat's Claude Code session log (the table above, 1,124 requests). Band Desktop's room
+header shows **$78.55**: the five seats served by the first daemon (34.20 + 23.13 + 16.36 + 2.54 + 2.32, to the
+cent); quality-gate's $16.05 ran under the second daemon (§3), which that header leaves out. The per-seat figures,
+and $23.13 and $16.05 in §5, are parts of $94.60. The $20.61 in §9 is a different run, the practice track. Research
+spend is metered in the specification's units, not dollars (§7).
 
 ## 7. Research economy
 
