@@ -70,6 +70,8 @@ The stage-2 screens, from the frozen folder on the kickoff package's sample corp
 | `evaluation/` | measurements made after the run on copies of the frozen folders, spend per seat and screenshots (see its `README.md`) |
 | `room.json` | the whole room, as downloaded from Band |
 | `dossier-runway.com.json` | the live research of runway.com (see the limits in `FACTORY.md` §10) |
+| `presentation/` | the presentation (PDF, 8 slides) |
+| `LICENSE` | MIT |
 
 ## Words used here
 

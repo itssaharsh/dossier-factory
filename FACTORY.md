@@ -110,19 +110,30 @@ probes are the factory's own, and the shipped checks are only part of the judges
 4–8 % of stages 2–4).
 
 **An information boundary in file permissions, with one gap.** Two Band daemons run under two Unix users. In
-the kickoff package the seats worked from, only the gate's user can read the shipped checks, the harness and the
-answer key; the other seats also got a copy holding only the specifications. Neither user can read the human's
-secrets folder, which holds the Nimble key. The gap: a second copy of the kickoff package on the same machine,
-kept for the operator's own testing, left its harness code and the sample corpus's answer key readable by the
-seats' user (its checks folder was closed), and earlier rehearsal runs' folders were visible too. At 11:28
-builder-two listed that copy's top folder while looking for the mock web, and the top folder of one earlier run;
-no seat opened a file in either, or in any other run's folder. Each daemon also holds the Band sign-in and passes the model login to
-its seats, and the seats have Docker access, so the boundary prevents accidents rather than a deliberate bypass.
-We therefore audited the room: none of the 948 tool calls made by non-gate seats opens a check, harness or
-answer-key file, and the seats' own scripts skip the answer key by name. The seats did read the mock web, which
-the kickoff package gives every team to run beside the service: builder-one and the economist read its README and
-provider code, and the economist replayed its search ranking offline to size finding C2-1. The change C2-1 led to
-(render only pages that can yield a value for the company being researched) names no company or page.
+the kickoff package the seats worked from (`/work/sf-buildathon-2026`), only the gate's user can read the shipped
+checks, the harness and the answer key, and the other seats also got a copy holding only the specifications.
+Neither user can read the human's secrets folder, which holds the Nimble key. **The gap: a second copy of the
+kickoff package, `/work/shadow-kit`, kept for the operator's own testing, left its harness code and the sample
+corpus's answer key (`challenges/dossier/web/corpus/sample/key.json`) readable by the seats' user.** Its checks
+folder was closed. Earlier rehearsal runs' folders under `/work/runs/` were readable too. Each daemon also holds
+the Band sign-in and passes the model login to its seats, and the seats have Docker access, so the boundary
+prevents accidents rather than a deliberate bypass.
+
+**How we checked that no seat opened those files.** We searched every tool call by the five seats other than the
+gate, in `room.json` (948 calls) and in the seats' Claude Code session logs (1,423 tool-call entries; kept on the run machine,
+not in this repository), for the second copy, the harness, the checks folder, the answer key and other runs'
+folders, and for searches broad enough to reach them (`find` over `/` or `/work`, `/work/*` globs, recursive
+grep). Every hit: builder-two listed the top folder of `/work/shadow-kit` and ran `find / -type d` for the mock
+web's folder (11:28:01 UTC), and listed the top folder of one earlier run (11:28:21); builder-one listed
+`/work/*/challenges/dossier/web` (11:28:02); the economist ran `find` over its own folders and `/tmp` (12:54:02);
+and the analyst's and economist's scripts name `key.json` only to skip it. No call reads a file in the second
+copy, the harness, the checks or another run. To repeat the search: `python3 evaluation/path_audit.py room.json`
+(the same script takes the session logs as arguments).
+
+The seats did read the mock web, which the kickoff package gives every team to run beside the service:
+builder-one and the economist read its README and provider code, and the economist replayed its search ranking
+offline to size finding C2-1. The change C2-1 led to (render only pages that can yield a value for the company
+being researched) names no company or page.
 
 **Freezes the repository enforces.** `tools/freeze.py` records a folder's revision, and a git hook then
 refuses any push that changes it. Each freeze followed the gate's STAGE ACCEPT, and no seat saw a later
