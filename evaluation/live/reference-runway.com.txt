@@ -1,0 +1,39 @@
+```json
+{
+  "legal_name": "Runway AI, Inc.",
+  "hq_city": "New York City",
+  "ceo": ["Cristóbal Valenzuela", "Anastasis Germanidis"],
+  "founded_year": 2018,
+  "employees_estimate": 579,
+  "total_funding_usd": 859500000,
+  "cfo": null,
+  "coo": null,
+  "cto": "Anastasis Germanidis",
+  "major_investors": [
+    "General Atlantic",
+    "Google",
+    "Nvidia",
+    "Salesforce Ventures",
+    "Felicis Ventures",
+    "SoftBank Group",
+    "Fidelity Investments",
+    "Baillie Gifford",
+    "Initialized Capital",
+    "Amplify Partners",
+    "Lux Capital",
+    "Coatue",
+    "Madrona Venture Group",
+    "Adobe Ventures",
+    "AMD Ventures",
+    "Premji Invest",
+    "Mirae Asset"
+  ],
+  "confusable_companies": [],
+  "uncertain": {
+    "hq_city": "Sources vary between Manhattan, New York City, and Brooklyn, New York for the specific headquarters location within New York City.",
+    "ceo": "Cristóbal Valenzuela has been CEO since 2018, and Anastasis Germanidis became co-CEO in February 2026.",
+    "employees_estimate": "Estimates for the number of employees vary. Some sources state 265, 86, 382 as of November 2025, 313, 343, 329 as of September 2026, and 579 as of September 2026. The most recent estimate is 579 in September 2026.",
+    "total_funding_usd": "The total funding is consistently reported around $860 million to $887 million across various funding rounds. Individual funding rounds include $2 million (Seed, 2018), $8.5 million (Series A, 2020), $35 million (Series B, 2021), $50 million (Series C, 2022), $141 million (Series C extension, June 2023), $308 million (Series D, April 2025), and $315 million (Series E, February 2026). Summing these reported rounds yields $859.5 million. Other sources state $859.5 million across seven rounds, $544 million across six funding rounds, $863.52 million to date, $887 million over 10 rounds, and $860 million across 9 rounds."
+  }
+}
+```

@@ -9,10 +9,10 @@ economist owns the bill. Only the gate's ACCEPT moves work forward.**
 |---|---|
 | Stages frozen | **4 of 4**; every folder claims its stage in `--mode isolated` on a fresh clone |
 | Human input | **1 message** (the dispatch); nothing else from a person in the room |
-| Delivery time | **3 h 04 min** (first seat text 11:27:09 UTC → final report 14:31:26 UTC); 3 h 05 min 33 s from the first to the last seat event, including join events |
-| Per stage (to its freeze) | 1: 60 min · 2: 34 min · 3: 57 min · 4: 34 min |
+| Delivery time | **3 h 04 min** from the first to the last message a seat sent (11:27:09 → 14:31:26 UTC; the final report is at 14:31:18); 3 h 05 min 24 s if the seats' tool and thinking events count too |
+| Per stage (to its freeze) | 1: 60 min · 2: 34 min · 3: 58 min · 4: 34 min |
 | Model spend | **$94.60**, Band's usage estimate at list prices, on a Claude subscription |
-| Review that changed work | 2 gate rejections among 7 verdicts on distinct revisions, plus findings from the analyst, builders and economist |
+| Review that changed work | 7 gate verdicts on distinct revisions: 5 accepts and 2 rejections, 1 of which changed the work (the other re-found a defect the analyst's probes had already sent back), plus findings from the analyst, builders and economist |
 | Planted faults | **26 of 40** caught by the factory's probes, **11 of 40** by the shipped checks |
 | Research economy | **535 units** for the 12-company sample: **6.37 units per correct field** (84 of 84) |
 | Frozen folders | 0 changes after any freeze, enforced by a git hook |
@@ -33,7 +33,7 @@ Each seat is a persistent Band Desktop agent with an owned, headless Claude Code
 **Why these six.** Correctness is checked twice by seats that cannot fix what they find: the analyst
 writes probes from the specification without seeing code, and the gate runs them, the harness and the
 drills without being allowed to edit. Throughput comes from two builders on disjoint files. Cost has an
-owner whose only output is a number and a veto. The plan sits with a cheaper model. Opus goes where
+owner: the economist writes the cost model and the workload, and its findings change the research path. The plan sits with a cheaper model. Opus goes where
 judgement decides correctness (analyst, gate, the core builder); Sonnet where the work is coordination
 or breadth.
 
@@ -47,13 +47,14 @@ work in both directions.
 
 1. The lead opens one stage's specification, pastes it verbatim to the analyst, splits the work into
    items two builders can do in parallel, and assigns them with the verbatim sections they depend on.
-   Later stages start by copying the frozen folder forward unchanged.
+   Later stages start by copying the frozen folder forward unchanged (this is how two `RUN.md` files
+   kept the earlier folder's name; see §10).
 2. The analyst turns every normative sentence into a numbered requirement in the stage's ledger, lists
    the traps a plausible implementation falls into, writes black-box probes, and rules on ambiguity.
 3. Builders implement, run the probes for their requirements, and hand off to the gate with a card:
    full revision, commands and exit codes, requirement ids and the complete task text.
 4. The gate checks out that exact revision in its own clone and runs, in order: diff scope ·
-   container build per `RUN.md` · the analyst's probes · the kickoff harness · an upgrade drill from
+   container build from the folder's own `Dockerfile` · the analyst's probes · the kickoff harness · an upgrade drill from
    every earlier frozen stage · failure drills (hard kill and restart, provider errors and rate limits,
    concurrent identical requests) · a browser audit at 375 and 1280 px, signed out and signed in ·
    the economist's cost number. One verdict per revision, to the builder directly.
@@ -75,12 +76,16 @@ work in both directions.
 | Who | What was wrong |
 |---|---|
 | Gate REJECT, stage 3 (standards/ui.md rule 10) | for a contested executive, the screen showed the chosen name and only "Sources also name: …" for the rest, not every competing value with its source |
-| Gate REJECT, stage 3 (R3.11) | an `?as_of=` answer took `true_from` from history written after that moment |
+| spec-analyst ruling RUL3-9 and its probes, stage 3 (R3.11) | an `?as_of=` answer took `true_from` from history written after that moment; builder-one committed the fix at 13:26:42, before the gate's REJECT of the older revision was posted at 13:39:52 |
 | `tools/freeze.py`, stage 2 | refused to freeze the accepted revision because a cost script had changed after it; the gate re-checked the new revision and accepted it before the freeze |
 | builder-two, F-S1-3-1 and F-S1-3-2 | huge integers and bad framing could produce a 5xx; an invalid import was not refused cleanly |
 | spec-analyst, F4-1 | a change to the budget handling broke 359 probe checks; fixed before stage 4 was accepted |
 | builder-one, F3-B1-1 and F4-B1-1 | defects in the analyst's own feed, concurrency and upgrade probes: review runs both ways |
 | cost-economist, C2-1 | rendered page fetches were bought for pages that could not yield a candidate; limited to the company's own site and pages naming it |
+
+**Missed by the gate.** `stage-2/RUN.md` and `stage-4/RUN.md` still name the earlier folder (§10). The gate
+printed the stale stage-2 file at 12:34:38 UTC, then built the folder with its own command; no check compares a
+`RUN.md` with the folder it sits in.
 
 **Planted faults.** After the run, `tools/faultline.py` planted 10 random faults (fixed seed) in a copy of
 each frozen stage's product code and ran both check suites against every copy.
@@ -167,9 +172,11 @@ and the estimate per seat are in `evaluation/costs/`; to recompute the total, ru
 
 ## 7. Research economy
 
-The economist extracted the cost model from each specification, built a fixed workload on the kickoff
-package's mock web (12 sample companies, fixed seed), and measured the service after accepted changes to the
-research path.
+The economist extracted the cost model from each specification and wrote a fixed workload on the kickoff
+package's mock web (12 sample companies, fixed seed) with a script that runs it. The economist's own sandbox
+could not open a network port, so it never ran the service: the gate ran the script on every candidate
+revision and posted the numbers, and twice sent the script back broken (findings F2 and G2-2). The economist
+worked from those numbers and from an offline replay of the mock's search ranking, which is how it found C2-1.
 
 | Stage | Units for 12 builds | Correct fields | Units per correct field | Most units in one build |
 |---|---|---|---|---|
@@ -178,9 +185,13 @@ research path.
 | 3 | 534 | 72 of 72 | 7.42 | — |
 | 4 | 535 | 84 of 84 (7 fields) | **6.37** | 51 |
 
-These numbers are on the sample corpus with the economist's own oracle; no build went over the 80-unit cap,
+The figures are the gate's runs of that script, as posted in its verdicts and in the final report
+(`room.json`); each stage's `acceptance/COSTS.md` holds the cost model and the workload. They are on the
+sample corpus, with the factory's own oracle and one seed, and no other research strategy was measured for
+comparison. No build went over the 80-unit cap,
 and a batch's spend always matched the mock's own log. A saving of about 3 units per build from pairing
-queries was found but not applied, because it needed checking on more companies first.
+queries was found but not applied, because it needed checking on more companies first. Live, the runway.com
+build in `dossier-runway.com.json` spent 59 units.
 
 ## 8. What we tried that failed
 
@@ -206,23 +217,50 @@ queries was found but not applied, because it needed checking on more companies 
 
 The mandates name no endpoint, field, error code or test; the dispatch carries everything specific to
 Dossier. The same six mandates, byte for byte, built the kickoff package's practice track (a shared counter,
-four stages) in **58 min 27 s** for about $20.61, and all four folders claim their stage at 100 % of that
+four stages) in **58 min 27 s** for about $20.61 (from that run's room and Band usage export, which are not
+in this repository), and all four folders claim their stage at 100 % of that
 track's suite in isolated mode (`evaluation/toy-harness-summary.json`). Some mandate rules were learned in
 Dossier rehearsals and kept in general wording, such as exports that keep raw responses and a trap list of
 stale, unrendered, negated or imitated inputs.
 
 ## 10. Known limits
 
-- **Live accuracy is mixed.** We ran `stage-4/` once on live Nimble for runway.com, stripe.com, databricks.com
-  and figma.com and scored the six core fields by hand against an independent search: **14 of 24 right, 7
-  wrong, 3 unknown**. Headquarters and founding year were right 4 of 4, CEO 3 of 4, headcount 2 of 4, legal
-  name 1 of 4, funding 0 of 4. figma.com was right on 5 of 6.
+**Live accuracy is mixed.** After the run we built `stage-4/` once against live Nimble for four companies and
+graded the six core fields against a reference made beforehand by a different model with web search
+(Gemini 2.5 Flash with Google Search, 21 Nov). The reference is a check, not ground truth. Result: **12 of 24
+right, 8 wrong, 3 unknown**, and 1 not graded because the reference has no value. Responses and references
+are in `evaluation/live/`; the runway.com response is `dossier-runway.com.json`.
+
+| Field | runway.com | stripe.com | databricks.com | figma.com |
+|---|---|---|---|---|
+| legal name | wrong: RUNWAY EXPRESS LLC (Runway AI, Inc.) | wrong: STRIPE, LLC (Stripe, Inc.) | unknown | right: Figma, Inc. |
+| headquarters | right: New York | wrong: San Francisco (South San Francisco) | right: San Francisco | right: San Francisco |
+| CEO | wrong: Chang She (Cristóbal Valenzuela) | right: Patrick Collison | right: Ali Ghodsi | right: Dylan Field |
+| founded | right: 2018 | right: 2010 | right: 2013 | right: 2012 |
+| headcount | wrong: 201–500 (579) | not graded: 1001–5000 (none) | unknown | right: 1001–5000 (2,877) |
+| funding | wrong: $100M ($859.5M) | unknown | wrong: $500M (about $32B) | wrong: $749M ($1.4B) |
+| units spent | 59 | 65 | 69 | 69 |
+
+The reference's value is in brackets. Two cells are close calls, both counted wrong: Stripe's headquarters, and
+Runway's headcount, where the reference lists estimates from 265 to 579 and gives 579.
+
 - **`dossier-runway.com.json` shows the hard part.** It was built once from the frozen `stage-4/` after the run
   and we did not edit or re-run it. Its CEO is Chang She: the company's own site quotes him, as the CEO of
-  another company, on its fund page, and an own-site page outranks every other source. Its legal name belongs
-  to a trucking company called Runway Express, and its CFO "Growth Capital" is the end of another company's
-  name. The specification's support rule accepts each of them, and every competing value is listed with its
-  source.
+  another company, on its fund page, and under the specification's ranking an own-site page outranks every
+  other source. The field is marked contested and lists Cristóbal Valenzuela (Wikipedia) and a third name as
+  competing values with their sources. Its legal name belongs to a trucking company called Runway Express, and
+  its CFO "Growth Capital" is the end of another company's name ("Runway Growth Capital"); each came from a
+  single page about a different company whose name contains "Runway", and the service did not tell them apart.
+- **Two `RUN.md` files name the earlier folder.** `stage-2/RUN.md` is `stage-1/RUN.md` and `stage-4/RUN.md`
+  is `stage-3/RUN.md`, copied forward unchanged (commits `179e0d8` and `96c5a91`); no seat updated them. The
+  gate printed the stale file at 12:34:38 UTC but built the folder itself, so it did not notice. To run stage 2
+  or 4, follow that file with the folder and image name changed to the stage's own (for example
+  `docker build -t dossier-stage-4 stage-4`, then run `dossier-stage-4`); every other line applies unchanged.
+  We did this after the run on a fresh clone: both folders build, answer `GET /health` with 200 and serve the
+  UI. The harness builds each folder from its own `Dockerfile` and claimed all four stages
+  (`evaluation/harness-c5-summary.json`). Stage folders are the seats' work, so we did not edit them.
+- **The economist could not run the service.** Its sandbox could not open a network port, so the gate ran
+  every cost measurement for it (§7).
 - **Past-date answers.** In an `?as_of=` answer the values are right, but a field's `true_from` and
   `learned_at` can come from a different build than the one current at that moment.
 - **Upgrades.** A stage-3 export records a lookalike's page as `own`. After import to stage 4, the

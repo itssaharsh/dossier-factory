@@ -12,3 +12,4 @@ a seat.
 | `costs/<seat>.jsonl` | one line per seat: model, requests, tokens, and Band's estimated cost at list prices |
 | `toy-harness-summary.json` | the same six mandates on the practice track, in isolated mode |
 | `ui/` | the stage-2 screens at 1280 and 375 pixels, from the frozen folder on the sample corpus |
+| `live/` | `stage-4/` against live Nimble for stripe.com, databricks.com and figma.com (runway.com is `dossier-runway.com.json` at the root), each saved unedited, and `reference-<domain>.txt`: the reference used to grade them, made on 21 Nov by Gemini 2.5 Flash with Google Search (see `FACTORY.md` §10) |

@@ -1,0 +1,33 @@
+```json
+{
+  "legal_name": "Figma, Inc.",
+  "hq_city": "San Francisco",
+  "ceo": [
+    "Dylan Field"
+  ],
+  "founded_year": 2012,
+  "employees_estimate": 2877,
+  "total_funding_usd": 1400000000,
+  "cfo": "Praveer Melwani",
+  "coo": null,
+  "cto": "Kris Rasmussen",
+  "major_investors": [
+    "Index Ventures",
+    "Greylock Partners",
+    "Kleiner Perkins",
+    "Sequoia Capital",
+    "Andreessen Horowitz",
+    "Durable Capital Partners",
+    "Coatue",
+    "Alkeon Capital",
+    "General Catalyst",
+    "Founders Fund"
+  ],
+  "confusable_companies": null,
+  "uncertain": {
+    "founded_year": "Some sources indicate 2011, while others state 2012.",
+    "employees_estimate": "Estimates vary significantly: 2,877 (as of April 30, 2026), 2,183 (as of June 2026), 1,886 (2025), 2,425 (late 2023), and 4,476 observed profiles (July 2026, though noted as a coverage measure, not reported total). Other figures include 1,266 (Dec 31, 2024), 1,600+ (Figma's newsroom), 1,646 (March 31, 2025), 1,916 (mid-2025), 2,119 (2025), and 2,473 (2025 by PitchBook).",
+    "total_funding_usd": "Reported total funding ranges from $1.4 billion (as of November 18, 2026), $749 million (over 7 rounds), and $748.6 million (over eight funding rounds). An older source from March 2024 reported $333.6 million with the latest round in June 2021."
+  }
+}
+```

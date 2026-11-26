@@ -2,9 +2,11 @@
 
 **Team:** Saharsh Tibrewala (solo) · **Track:** dossier · **Event:** BAND Dark Factory Buildathon, San Francisco & Remote
 
-You give the factory one message naming four specifications. Six Claude Code seats in one Band Desktop
-room plan, build, check and cost the service, stage by stage, and post a final report about three hours
-later. Nobody types anything in between.
+Dossier is a web service that researches a company from its domain name and returns each fact (CEO,
+headquarters, funding and more) beside the quoted sentence and page it came from. This repository is the
+factory that built it: you give it one message naming four specifications, six Claude Code seats in one
+Band Desktop room plan, build, check and cost the service, stage by stage, and post a final report about
+three hours later. Nobody types anything in between.
 
 | | |
 |---|---|
@@ -13,11 +15,11 @@ later. Nobody types anything in between.
 | Delivery time | **3 h 04 min** to the final report |
 | Model spend | **$94.60**, Band's estimate at list prices |
 | Planted faults caught | **26 of 40** by the factory's probes, against **11 of 40** by the shipped checks |
-| Research economy | **6.37 units per correct field** on the stage-4 sample (535 units for 12 companies) |
-| Gate | 7 verdicts on distinct revisions: 5 accepts, 2 rejections that changed the work |
+| Research economy | **6.37 units per correct field** for stage 4 on the kickoff package's mock web (535 units for 12 sample companies) |
+| Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |
 
-Live accuracy on real companies is mixed (14 of 24 core fields right, 7 wrong, 3 unknown); `FACTORY.md` §10
-shows the evidence and why.
+Live accuracy on real companies is mixed: 12 of 24 core fields right against a reference search, 8 wrong,
+3 unknown, 1 not graded. `FACTORY.md` §10 has the table and the reasons.
 
 ## For judges, in five minutes
 
@@ -25,12 +27,18 @@ shows the evidence and why.
    measured time and spend) and `mandates/` (one file per seat; generic: no endpoint, field or code).
 2. **The run:** `room.json` is the whole room as downloaded from Band; `dispatch/sent.md` is the one
    message a person sent. Every commit under `stage-*/` is a seat's (`git log --format=%an -- 'stage-*'`).
-3. **The service:** follow `stage-4/RUN.md`, or from the kickoff checkout:
+3. **The service:** from the kickoff checkout:
    ```sh
    python -m harness run --track dossier --repo <this repository> --all --mode isolated
    ```
+   Or by hand: `stage-1/RUN.md` and `stage-3/RUN.md` are correct as written. `stage-2/RUN.md` and
+   `stage-4/RUN.md` are the earlier stage's file copied forward unchanged by a seat, so they still say
+   `stage-1` and `stage-3`: use the stage's own folder and image name instead
+   (`docker build -t dossier-stage-4 stage-4`, then run `dossier-stage-4`). Every other line applies.
+   `FACTORY.md` §10 has the details.
 4. **Live:** `dossier-runway.com.json` is `GET /dossiers/runway.com` from `stage-4/`, built against the
-   live web with a Nimble key and saved unedited.
+   live web with a Nimble key and saved unedited. Its CEO, legal name and CFO are wrong. The CEO field is marked
+   contested and lists the right name with its source; `FACTORY.md` §10 says why.
 
 ## The app
 
@@ -55,3 +63,16 @@ The stage-2 screens, from the frozen folder on the kickoff package's sample corp
 | `evaluation/` | measurements made after the run on copies of the frozen folders, spend per seat and screenshots (see its `README.md`) |
 | `room.json` | the whole room, as downloaded from Band |
 | `dossier-runway.com.json` | the live research of runway.com (see the limits in `FACTORY.md` §10) |
+
+## Words used here
+
+| Word | Meaning |
+|---|---|
+| seat | one AI coding agent with its own identity in the Band room and its own instruction file (mandate) |
+| room | the shared Band chat where the seats hand work to each other; `room.json` is its full export |
+| dispatch | the one message a person sends to start the run |
+| gate | the seat that runs every check and alone can accept work |
+| probes | black-box checks the analyst writes from the specification, without seeing the code |
+| shipped checks | the tests the organisers ship with the kickoff package, a sample of their full suite |
+| freeze | locking a finished stage's folder so no later commit can change it |
+| units | the metered research cost the specification charges per provider call |
