@@ -10,7 +10,7 @@ three hours later. Nobody types anything in between.
 
 | | |
 |---|---|
-| Stages | **1–4**, each folder claims its stage with `--mode isolated` on a fresh clone |
+| Stages | **1–4**, each folder passes the public kit's checks for its stage with `--mode isolated` on a fresh clone (the judges' harness has more tests) |
 | Human messages in the room | **1** (the dispatch) |
 | Delivery time | **3 h 04 min** to the final report |
 | Model spend | **$94.60** for all six seats, Band's estimate at list prices (Band's room header shows $78.55, which leaves out the gate; `FACTORY.md` §6) |

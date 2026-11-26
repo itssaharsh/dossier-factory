@@ -7,7 +7,7 @@ economist owns the bill. Only the gate's ACCEPT moves work forward.**
 
 | Submitted run | |
 |---|---|
-| Stages frozen | **4 of 4**; every folder claims its stage in `--mode isolated` on a fresh clone |
+| Stages frozen | **4 of 4**; every folder passes the public kit's checks for its stage in `--mode isolated` on a fresh clone (the judges' harness has more tests) |
 | Human input | **1 message** (the dispatch); nothing else from a person in the room |
 | Delivery time | **3 h 04 min** from the first to the last message a seat sent (11:27:09 → 14:31:26 UTC; the final report is at 14:31:18); 3 h 05 min 24 s if the seats' tool and thinking events count too |
 | Per stage (to its freeze) | 1: 60 min · 2: 34 min · 3: 58 min · 4: 34 min |
@@ -249,8 +249,8 @@ correct core field, against 6.37 on the mock web (the live builds' executives an
 The mandates name no endpoint, field, error code or test; the dispatch carries everything specific to
 Dossier. The same six mandates, byte for byte, built the kickoff package's practice track (a shared counter,
 four stages) in **58 min 27 s** for about $20.61 (from that run's room and Band usage export, which are not
-in this repository), and all four folders claim their stage at 100 % of that
-track's suite in isolated mode (`evaluation/toy-harness-summary.json`). Some mandate rules were learned in
+in this repository), and all four folders pass all of the public kit's checks for that
+track in isolated mode (`evaluation/toy-harness-summary.json`). Some mandate rules were learned in
 Dossier rehearsals and kept in general wording, such as exports that keep raw responses and a trap list of
 stale, unrendered, negated or imitated inputs.
 
@@ -288,8 +288,8 @@ Runway's headcount, where the reference lists estimates from 265 to 579 and give
   or 4, follow that file with the folder and image name changed to the stage's own (for example
   `docker build -t dossier-stage-4 stage-4`, then run `dossier-stage-4`); every other line applies unchanged.
   We did this after the run on a fresh clone: both folders build, answer `GET /health` with 200 and serve the
-  UI. The harness builds each folder from its own `Dockerfile` and claimed all four stages
-  (`evaluation/harness-c5-summary.json`). Stage folders are the seats' work, so we did not edit them.
+  UI. The public kit's harness builds each folder from its own `Dockerfile`, and all four pass its
+  checks (`evaluation/harness-c5-summary.json`). Stage folders are the seats' work, so we did not edit them.
 - **The economist could not run the service.** Its sandbox could not open a network port, so the gate ran
   every cost measurement for it (§7).
 - **Past-date answers.** In an `?as_of=` answer the values are right, but a field's `true_from` and
