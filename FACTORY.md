@@ -83,9 +83,10 @@ work in both directions.
 | builder-one, F3-B1-1 and F4-B1-1 | defects in the analyst's own feed, concurrency and upgrade probes: review runs both ways |
 | cost-economist, C2-1 | rendered page fetches were bought for pages that could not yield a candidate; limited to the company's own site and pages naming it |
 
-**Missed by the gate.** `stage-2/RUN.md` and `stage-4/RUN.md` still name the earlier folder (§10). The gate
-printed the stale stage-2 file at 12:34:38 UTC, then built the folder with its own command; no check compares a
-`RUN.md` with the folder it sits in.
+**Missed by the gate.** `stage-2/RUN.md` and `stage-4/RUN.md` still name the earlier folder (§10). The gate's
+mandate says to build "following RUN.md exactly"; it printed the stale stage-2 file at 12:34:38 UTC, then built
+the folder with its own command, so the file was never tested. The check that would have caught it compares the
+folder and image names in a `RUN.md` with the folder it sits in.
 
 **Planted faults.** After the run, `tools/faultline.py` planted 10 random faults (fixed seed) in a copy of
 each frozen stage's product code and ran both check suites against every copy.
@@ -113,8 +114,9 @@ the kickoff package the seats worked from, only the gate's user can read the shi
 answer key; the other seats also got a copy holding only the specifications. Neither user can read the human's
 secrets folder, which holds the Nimble key. The gap: a second copy of the kickoff package on the same machine,
 kept for the operator's own testing, left its harness code and the sample corpus's answer key readable by the
-seats' user (its checks folder was closed). At 11:28 builder-two listed that copy's top folder while looking for
-the mock web; no seat opened a file in it. Each daemon also holds the Band sign-in and passes the model login to
+seats' user (its checks folder was closed), and earlier rehearsal runs' folders were visible too. At 11:28
+builder-two listed that copy's top folder while looking for the mock web, and the top folder of one earlier run;
+no seat opened a file in either, or in any other run's folder. Each daemon also holds the Band sign-in and passes the model login to
 its seats, and the seats have Docker access, so the boundary prevents accidents rather than a deliberate bypass.
 We therefore audited the room: none of the 948 tool calls made by non-gate seats opens a check, harness or
 answer-key file, and the seats' own scripts skip the answer key by name. The seats did read the mock web, which

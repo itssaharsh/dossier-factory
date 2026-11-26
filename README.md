@@ -21,6 +21,17 @@ three hours later. Nobody types anything in between.
 Live accuracy on real companies is mixed: 12 of 24 core fields right against a reference search (CEO 3 of 4,
 founding year 4 of 4, funding 0 of 4), 8 wrong, 3 unknown, 1 not graded. `FACTORY.md` §10 has the table and the reasons.
 
+> **Running a stage by hand.** `stage-2/RUN.md` and `stage-4/RUN.md` are the earlier stage's file, copied
+> forward unchanged by a seat, so they still say `stage-1` and `stage-3`. Use each stage's own folder and image
+> name; every other line of its `RUN.md` applies. From the repository root, with `N` set to the stage (1 to 4):
+>
+> ```sh
+> N=4
+> docker build -t dossier-stage-$N stage-$N
+> docker run --rm -p 8080:8080 -e PORT=8080 \
+>   -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-$N
+> ```
+
 ## For judges, in five minutes
 
 1. **The factory:** `FACTORY.md` (seats, the one-line separation of duties, how bad work is caught,
@@ -31,16 +42,7 @@ founding year 4 of 4, funding 0 of 4), 8 wrong, 3 unknown, 1 not graded. `FACTOR
    ```sh
    python -m harness run --track dossier --repo <this repository> --all --mode isolated
    ```
-   Or by hand, from the repository root (set `N` to the stage, 1 to 4):
-   ```sh
-   N=4
-   docker build -t dossier-stage-$N stage-$N
-   docker run --rm -p 8080:8080 -e PORT=8080 \
-     -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-$N
-   ```
-   These are the commands in each stage's `RUN.md`. `stage-2/RUN.md` and `stage-4/RUN.md` are the earlier
-   stage's file, copied forward unchanged by a seat, so they still say `stage-1` and `stage-3`; use the
-   stage's own name as above, and everything else in them applies (`FACTORY.md` §10).
+   Or by hand: see "Running a stage by hand" above.
 4. **Live:** `dossier-runway.com.json` is `GET /dossiers/runway.com` from `stage-4/`, built against the
    live web with a Nimble key and saved unedited. Its CEO, legal name and CFO are wrong. The CEO field is marked
    contested and lists the right name with its source; `FACTORY.md` §10 says why.
