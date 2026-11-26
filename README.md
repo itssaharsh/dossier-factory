@@ -18,8 +18,8 @@ three hours later. Nobody types anything in between.
 | Research economy | **6.37 units per correct field** for stage 4 on the kickoff package's mock web (535 units for 12 sample companies) |
 | Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |
 
-Live accuracy on real companies is mixed: 12 of 24 core fields right against a reference search, 8 wrong,
-3 unknown, 1 not graded. `FACTORY.md` §10 has the table and the reasons.
+Live accuracy on real companies is mixed: 12 of 24 core fields right against a reference search (CEO 3 of 4,
+founding year 4 of 4, funding 0 of 4), 8 wrong, 3 unknown, 1 not graded. `FACTORY.md` §10 has the table and the reasons.
 
 ## For judges, in five minutes
 
@@ -31,11 +31,16 @@ Live accuracy on real companies is mixed: 12 of 24 core fields right against a r
    ```sh
    python -m harness run --track dossier --repo <this repository> --all --mode isolated
    ```
-   Or by hand: `stage-1/RUN.md` and `stage-3/RUN.md` are correct as written. `stage-2/RUN.md` and
-   `stage-4/RUN.md` are the earlier stage's file copied forward unchanged by a seat, so they still say
-   `stage-1` and `stage-3`: use the stage's own folder and image name instead
-   (`docker build -t dossier-stage-4 stage-4`, then run `dossier-stage-4`). Every other line applies.
-   `FACTORY.md` §10 has the details.
+   Or by hand, from the repository root (set `N` to the stage, 1 to 4):
+   ```sh
+   N=4
+   docker build -t dossier-stage-$N stage-$N
+   docker run --rm -p 8080:8080 -e PORT=8080 \
+     -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-$N
+   ```
+   These are the commands in each stage's `RUN.md`. `stage-2/RUN.md` and `stage-4/RUN.md` are the earlier
+   stage's file, copied forward unchanged by a seat, so they still say `stage-1` and `stage-3`; use the
+   stage's own name as above, and everything else in them applies (`FACTORY.md` §10).
 4. **Live:** `dossier-runway.com.json` is `GET /dossiers/runway.com` from `stage-4/`, built against the
    live web with a Nimble key and saved unedited. Its CEO, legal name and CFO are wrong. The CEO field is marked
    contested and lists the right name with its source; `FACTORY.md` §10 says why.

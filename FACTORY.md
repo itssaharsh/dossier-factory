@@ -108,12 +108,19 @@ This measures what the factory's checks add beyond the shipped sample. It is not
 probes are the factory's own, and the shipped checks are only part of the judges' suite (57 % of stage 1,
 4–8 % of stages 2–4).
 
-**An information boundary in file permissions.** Two Band daemons run under two Unix users. The gate's
-user alone can read the kickoff package's shipped checks, harness and answer key. Neither user can read the
-human's secrets folder, which holds the Nimble key. Each daemon does hold the Band sign-in and passes the
-model login to its seats, and the seats have Docker access, so this prevents accidents rather than a
-deliberate bypass. We therefore audited the room: none of the 948 tool calls made by non-gate seats names
-those check paths.
+**An information boundary in file permissions, with one gap.** Two Band daemons run under two Unix users. In
+the kickoff package the seats worked from, only the gate's user can read the shipped checks, the harness and the
+answer key; the other seats also got a copy holding only the specifications. Neither user can read the human's
+secrets folder, which holds the Nimble key. The gap: a second copy of the kickoff package on the same machine,
+kept for the operator's own testing, left its harness code and the sample corpus's answer key readable by the
+seats' user (its checks folder was closed). At 11:28 builder-two listed that copy's top folder while looking for
+the mock web; no seat opened a file in it. Each daemon also holds the Band sign-in and passes the model login to
+its seats, and the seats have Docker access, so the boundary prevents accidents rather than a deliberate bypass.
+We therefore audited the room: none of the 948 tool calls made by non-gate seats opens a check, harness or
+answer-key file, and the seats' own scripts skip the answer key by name. The seats did read the mock web, which
+the kickoff package gives every team to run beside the service: builder-one and the economist read its README and
+provider code, and the economist replayed its search ranking offline to size finding C2-1. The change C2-1 led to
+(render only pages that can yield a value for the company being researched) names no company or page.
 
 **Freezes the repository enforces.** `tools/freeze.py` records a folder's revision, and a git hook then
 refuses any push that changes it. Each freeze followed the gate's STAGE ACCEPT, and no seat saw a later
@@ -139,7 +146,9 @@ run/end_run.sh <run dir>                          # after FINAL REPORT
 seat's harness, model and effort from its mandate, prepares a spec-only copy of the kickoff package for
 every seat except the gate, gives each seat its own clone, creates or restarts the Band Desktop seats, and
 sends `dispatch/dossier.md` with the run's paths filled in. The exact message sent in this run is
-`dispatch/sent.md`. Users, permissions and secrets: see `run/README.md`.
+`dispatch/sent.md`. Users, permissions and secrets: see `run/README.md`. The room driver (`run/room.py`), the
+seat script (`run/seats.sh`) and the handoff cards (`tools/card.py`) began as my operator tools for an earlier
+BAND Dark Factory entry and were rewritten for Band Desktop seats; everything under `stage-*/` was written in this run.
 
 ## 5. Design choices and what they cost
 
@@ -190,8 +199,9 @@ The figures are the gate's runs of that script, as posted in its verdicts and in
 sample corpus, with the factory's own oracle and one seed, and no other research strategy was measured for
 comparison. No build went over the 80-unit cap,
 and a batch's spend always matched the mock's own log. A saving of about 3 units per build from pairing
-queries was found but not applied, because it needed checking on more companies first. Live, the runway.com
-build in `dossier-runway.com.json` spent 59 units.
+queries was found but not applied, because it needed checking on more companies first. Live, the four builds
+in §10 spent 262 units (59 to 69 each) for 12 correct of 24 graded core fields: about 22 units per
+correct core field, against 6.37 on the mock web (the live builds' executives and investors were not graded).
 
 ## 8. What we tried that failed
 
