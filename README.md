@@ -2,6 +2,8 @@
 
 **Team:** Saharsh Tibrewala (solo) · **Track:** dossier · **Event:** BAND Dark Factory Buildathon, San Francisco & Remote
 
+**Video:** [2 min 32 s walkthrough of the room and the result](https://youtu.be/OY2V-6fhE40) · **Presentation:** [`presentation/dossier-factory-presentation.pdf`](presentation/dossier-factory-presentation.pdf)
+
 Dossier is a web service that researches a company from its domain name and returns each fact (CEO,
 headquarters, funding and more) beside the quoted sentence and page it came from. This repository is the
 factory that built it: you give it one message naming four specifications, six Claude Code seats in one
