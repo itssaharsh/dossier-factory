@@ -87,6 +87,7 @@ The live numbers are graded by a script against references checked on the compan
 | Research economy against a baseline | `evaluation/economy-benchmark.json`; `evaluation/economy_benchmark.py` |
 | Live accuracy and precision, and why misses happen | `python3 evaluation/live/grade.py`; `evaluation/live/MISSES.md`; references and their sources in `evaluation/live/SOURCES.md` |
 | The live file is the service's own output | `dossier-runway.com.json` is `GET /dossiers/runway.com` from `stage-4/`, built once against the live web and saved unedited. Its CEO, legal name and CFO are wrong; the CEO field is marked contested and lists the right name with its source (`FACTORY.md` §10) |
+| A reader who never saw the code tests it from the specifications | `evaluation/examiner/RESULTS.md`: 96 tests written from the four specifications alone, hashed and committed before any run, added after the factory run; 94 pass. One failure is a real defect in stage 3's `as_of` response, the other is the test's own |
 | No seat opened the checks or an answer key | `python3 evaluation/path_audit.py room.json`; `FACTORY.md` §3 |
 
 The 168 `[redacted]` markers in `room.json` are Band's own: it masks strings that look like credentials; we changed nothing.
