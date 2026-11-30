@@ -355,6 +355,24 @@ corrected: 13 right, 3 wrong, 3 unknown. The pattern is the same as on the twelv
 | supabase.com | right: Supabase Inc. | wrong: Camden (San Francisco, CA) | right: Paul Copplestone | right: 2020 | right: 201-500 | wrong: $500M ($1,000M) | 70 |
 | webflow.com | unknown | right: San Francisco | right: Linda Tong | right: 2013 | wrong: 1001-5000 (800) | wrong: $72M ($335M) | 54 |
 
+**Second held-out check, against primary sources only.** The five above were read during the root-cause work, so
+six more companies were chosen on 30 Nov: posthog.com, sentry.io, gitlab.com, mercury.com, elevenlabs.io and
+retool.com. Their references use only the companies' own pages and press releases, with the page and sentence for
+every value (`evaluation/live/HELDOUT2.md`), and were committed (`5046f99`, 15:49 UTC) before their one live build
+each (15:52 UTC). 26 of the 36 cells have a primary source and are graded. Result: **12 right, 7 wrong, 7
+unknown**; precision 12 of 19 (63 %), 5 of 5 where the service marks the field `known` and 7 of 14 where it marks
+it `contested`. All six legal names are unknown; CEO is right for 5 of 6 (352 units in all). One wrong cell is a
+close call: Mercury's own page says "1,000+ employees", the reference is 1,000 and the service returned 1001-5000.
+
+| Company | legal name | headquarters | CEO | founded | headcount | funding | units |
+|---|---|---|---|---|---|---|---|
+| elevenlabs.io | unknown | not graded: New York (None) | right: Mati Staniszewski | right: 2022 | right: 501-1000 | wrong: $180M ($781M) | 68 |
+| gitlab.com | unknown | not graded: San Francisco (None) | wrong: Sytse Sijbrandij (Bill Staples) | not graded: 2012 (None) | right: 1001-5000 | not graded: $436M (None) | 58 |
+| mercury.com | unknown | not graded: San Francisco (None) | right: Immad Akhund | wrong: 2016 (2017) | wrong: 1001-5000 (1000) | not graded: $150M (None) | 64 |
+| posthog.com | unknown | not graded: San Francisco (None) | right: James Hawkins | right: 2020 | unknown | right: $194M | 67 |
+| retool.com | unknown | right: San Francisco | right: David Hsu | right: 2017 | not graded: 201-500 (None) | not graded: $45M (None) | 64 |
+| sentry.io | unknown | wrong: Foxborough (San Francisco) | right: Milin Desai | wrong: 2011 (2008) | not graded: 201-500 (None) | wrong: $60M ($217M) | 31 |
+
 - **`dossier-runway.com.json` shows the hard part.** It was built once from the frozen `stage-4/` after the run
   and we did not edit or re-run it. Its CEO is Chang She: the company's own site quotes him, as the CEO of
   another company, on its fund page, and under the specification's ranking an own-site page outranks every
