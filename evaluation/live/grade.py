@@ -80,12 +80,14 @@ def reference(domain):
 def show(v):
     if isinstance(v, list):
         return " / ".join(map(str, v))
+    if isinstance(v, dict):
+        return "a range"
     return f"${v / 1e6:,.0f}M" if isinstance(v, (int, float)) and v >= 1e6 else str(v)
 
 
 def main():
     files = [HERE.parent.parent / "dossier-runway.com.json"] + sorted(HERE.glob("dossier-*.json"))
-    total, by_field, rows = {}, {f: [0, 0] for f, _ in FIELDS}, []
+    total, by_field, rows = {}, {f: {} for f, _ in FIELDS}, []
     for path in files:
         domain = path.name[len("dossier-"):-len(".json")]
         dossier, ref = json.loads(path.read_text(encoding="utf-8")), reference(domain)
@@ -94,8 +96,7 @@ def main():
             got, want = dossier["fields"][field]["value"], ref.get(REF_KEY.get(field, field))
             g = grade(field, got, want)
             total[g] = total.get(g, 0) + 1
-            by_field[field][0] += g == "right"
-            by_field[field][1] += 1
+            by_field[field][g] = by_field[field].get(g, 0) + 1
             cells.append(g if g == "unknown" else f"{g}: {show(got)} ({show(want)})" if g != "right" else f"right: {show(got)}")
         rows.append((domain, cells, dossier.get("spent_units")))
     print("| Company | " + " | ".join(name for _, name in FIELDS) + " | units |")
@@ -104,7 +105,9 @@ def main():
         print(f"| {domain} | " + " | ".join(cells) + f" | {units} |")
     n = sum(total.values())
     print(f"\n{len(rows)} companies, {n} cells: " + ", ".join(f"{total.get(k, 0)} {k}" for k in ("right", "wrong", "unknown", "not graded")))
-    print("right per field: " + ", ".join(f"{name} {by_field[f][0]} of {by_field[f][1]}" for f, name in FIELDS))
+    print("\n| Field | right | wrong | unknown | not graded |\n|---|---|---|---|---|")
+    for f, name in FIELDS:
+        print(f"| {name} | " + " | ".join(str(by_field[f].get(k, 0)) for k in ("right", "wrong", "unknown", "not graded")) + " |")
     print(f"units spent: {sum(u or 0 for *_, u in rows)}")
 
 

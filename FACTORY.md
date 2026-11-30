@@ -103,7 +103,9 @@ The probes passed on unmodified code in 12 of 12 repeat runs (three per stage), 
 false alarms. Of the 14 survivors, 2 only change a retry wait or count, 3 return None instead of False inside
 validators, 1 is in a defensive path, and 8 are real or unproven gaps in the probes. Stage 1 is the weakest:
 most of its survivors sit in the live-provider retry and research code that the mock web rarely reaches.
-Results: `evaluation/faultline-c5-stage{1..4}.json`.
+Results: `evaluation/faultline-c5-stage{1..4}.json`. On 30 Nov we repeated the whole measurement from a fresh
+clone of the public repository with `evaluation/faultline.sh`: each of the 40 faults had the same outcome under
+both suites, and the probes again passed 12 of 12 runs on unmodified code.
 
 This measures what the factory's checks add beyond the shipped sample. It is not a neutral benchmark: the
 probes are the factory's own, and the shipped checks are only part of the judges' suite (57 % of stage 1,
@@ -220,9 +222,9 @@ The figures are the gate's runs of that script, as posted in its verdicts and in
 sample corpus, with the factory's own oracle and one seed, and no other research strategy was measured for
 comparison. No build went over the 80-unit cap,
 and a batch's spend always matched the mock's own log. A saving of about 3 units per build from pairing
-queries was found but not applied, because it needed checking on more companies first. Live, the four builds
-in §10 spent 262 units (59 to 69 each) for 12 correct of 24 graded core fields: about 22 units per
-correct core field, against 6.37 on the mock web (the live builds' executives and investors were not graded).
+queries was found but not applied, because it needed checking on more companies first. Live, the twelve builds
+in §10 spent 748 units (50 to 69 each) for 33 correct of 72 core fields: about 23 units per correct
+core field, against 6.37 on the mock web (the live builds' executives and investors were not graded).
 
 ## 8. What we tried that failed
 
@@ -256,24 +258,49 @@ stale, unrendered, negated or imitated inputs.
 
 ## 10. Known limits
 
-**Live accuracy is mixed.** After the run we built `stage-4/` once against live Nimble for four companies and
-graded the six core fields against a reference made beforehand by a different model with web search
-(Gemini 2.5 Flash with Google Search, 21 Nov). The reference is a check, not ground truth. Result: **12 of 24
-right, 8 wrong, 3 unknown**, and 1 not graded because the reference has no value. Responses and references
-are in `evaluation/live/`; the runway.com response is `dossier-runway.com.json`.
+**Live accuracy is mixed, and uneven by field.** We built the frozen `stage-4/` once per company against live
+Nimble for twelve companies and graded the six core fields against a reference made beforehand by a different
+model with web search (Gemini 2.5 Flash with Google Search). The reference is a check, not ground truth. Result:
+**33 of 72 right, 22 wrong, 11 unknown**, and 6 not graded because the reference gives no single value.
 
-| Field | runway.com | stripe.com | databricks.com | figma.com |
+| Field | right | wrong | unknown | not graded |
 |---|---|---|---|---|
-| legal name | wrong: RUNWAY EXPRESS LLC (Runway AI, Inc.) | wrong: STRIPE, LLC (Stripe, Inc.) | unknown | right: Figma, Inc. |
-| headquarters | right: New York | wrong: San Francisco (South San Francisco) | right: San Francisco | right: San Francisco |
-| CEO | wrong: Chang She (Cristóbal Valenzuela) | right: Patrick Collison | right: Ali Ghodsi | right: Dylan Field |
-| founded | right: 2018 | right: 2010 | right: 2013 | right: 2012 |
-| headcount | wrong: 201–500 (579) | not graded: 1001–5000 (none) | unknown | right: 1001–5000 (2,877) |
-| funding | wrong: $100M ($859.5M) | unknown | wrong: $500M (about $32B) | wrong: $749M ($1.4B) |
-| units spent | 59 | 65 | 69 | 69 |
+| legal name | 1 | 2 | 9 | 0 |
+| headquarters | 8 | 3 | 0 | 1 |
+| CEO | 9 | 2 | 0 | 1 |
+| founded | 12 | 0 | 0 | 0 |
+| headcount | 2 | 5 | 1 | 4 |
+| funding | 1 | 10 | 1 | 0 |
 
-The reference's value is in brackets. Two cells are close calls, both counted wrong: Stripe's headquarters, and
-Runway's headcount, where the reference lists estimates from 265 to 579 and gives 579.
+The service is dependable on founding year, CEO and headquarters. It is not on the other three: it rarely finds
+a sentence that supports a legal name, its headcount range is often off, and for funding it usually returns one
+round, a valuation or a partial sum instead of the total.
+
+How the sample was made, so it can be checked: the first four companies (runway, stripe, databricks, figma) were
+run on 24 Nov, right after the factory run, and alone score 12 of 24. The other eight were chosen on 30 Nov
+before any result existed, and their references were committed (`d842807`, 09:13 UTC) before their live runs
+started (09:14 UTC). One build per company, no retries, nothing edited. `evaluation/live/` holds every response,
+every reference and the three scripts; `python3 evaluation/live/grade.py` prints the tables here from those
+files, and its docstring states the grading rules.
+
+| Company | legal name | headquarters | CEO | founded | headcount | funding | units |
+|---|---|---|---|---|---|---|---|
+| runway.com | wrong: RUNWAY EXPRESS LLC (Runway AI, Inc.) | right: New York | wrong: Chang She (Cristóbal Valenzuela / Anastasis Germanidis) | right: 2018 | wrong: 201-500 (579) | wrong: $100M ($860M) | 59 |
+| airtable.com | unknown | right: San Francisco | not graded: Howie Liu (None) | right: 2012 | not graded: 1001-5000 (None) | wrong: $3M ($1,400M) | 50 |
+| anthropic.com | unknown | right: San Francisco | right: Dario Amodei | right: 2021 | wrong: 501-1000 (5300) | wrong: $65,000M ($142,490M) | 53 |
+| brex.com | unknown | not graded: Salt Lake City (None) | wrong: Henrique Dubugras (Pedro Franceschi) | right: 2017 | right: 1001-5000 | wrong: $315M ($1,500M) | 68 |
+| canva.com | unknown | wrong: Austin (Sydney) | right: Melanie Perkins | right: 2013 | wrong: 1001-5000 (5800) | wrong: $248M ($569M) | 52 |
+| databricks.com | unknown | right: San Francisco | right: Ali Ghodsi | right: 2013 | unknown | wrong: $500M (Approximately $32,000,000,000) | 69 |
+| figma.com | right: Figma, Inc. | right: San Francisco | right: Dylan Field | right: 2012 | right: 1001-5000 | wrong: $749M ($1,400M) | 69 |
+| notion.so | unknown | right: San Francisco | right: Ivan Zhao | right: 2013 | not graded: 11-50 (a range) | wrong: $10M ($344M) | 62 |
+| plaid.com | unknown | right: San Francisco | right: Zach Perret | right: 2013 | wrong: 201-500 (1361) | wrong: $575M ($1,300M) | 65 |
+| stripe.com | wrong: STRIPE, LLC (Stripe, Inc.) | wrong: San Francisco (South San Francisco, California and Dublin, Ireland) | right: Patrick Collison | right: 2010 | not graded: 1001-5000 (None) | unknown | 65 |
+| vercel.com | unknown | right: San Francisco | right: Guillermo Rauch | right: 2015 | wrong: 1001-5000 (966) | wrong: $9,300M ($863M) | 68 |
+| zapier.com | unknown | wrong: New England (San Francisco, California) | right: Wade Foster | right: 2011 | not graded: 1001-5000 (None) | right: $1M | 68 |
+
+The reference's value is in brackets; units are the specification's research units for that build (748 in all).
+Close calls are counted wrong: Stripe's headquarters (San Francisco against South San Francisco) and Runway's
+headcount, where the reference lists estimates from 265 to 579 and gives 579.
 
 - **`dossier-runway.com.json` shows the hard part.** It was built once from the frozen `stage-4/` after the run
   and we did not edit or re-run it. Its CEO is Chang She: the company's own site quotes him, as the CEO of

@@ -16,12 +16,15 @@ three hours later. Nobody types anything in between.
 | Human messages in the room | **1** (the dispatch) |
 | Delivery time | **3 h 04 min** to the final report |
 | Model spend | **$94.60** for all six seats, Band's estimate at list prices (Band's room header shows $78.55, which leaves out the gate; `FACTORY.md` §6) |
-| Planted faults caught | **26 of 40** by the factory's probes, against **11 of 40** by the shipped checks |
+| Planted faults caught | **26 of 40** by the factory's probes, against **11 of 40** by the shipped checks (repeated on 30 Nov from a public clone: same 40 outcomes) |
 | Research economy | **6.37 units per correct field** for stage 4 on the kickoff package's mock web (535 units for 12 sample companies) |
 | Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |
 
-Live accuracy on real companies is mixed: 12 of 24 core fields right against a reference search (CEO 3 of 4,
-founding year 4 of 4, funding 0 of 4), 8 wrong, 3 unknown, 1 not graded. `FACTORY.md` §10 has the table and the reasons.
+Live accuracy on real companies is mixed: across 12 companies, 33 of 72 core fields right against a reference
+search, 22 wrong, 11 unknown, 6 not graded. Founding year (12 of 12), CEO (9) and headquarters (8) hold up; legal
+name (1), headcount (2) and funding (1) do not. `FACTORY.md` §10 has every cell, and
+`python3 evaluation/live/grade.py` regrades it. Every number on this page has a reproducing command in
+`evaluation/README.md`.
 
 > **Running a stage by hand.** `stage-2/RUN.md` and `stage-4/RUN.md` are the earlier stage's file, copied
 > forward unchanged by a seat, so they still say `stage-1` and `stage-3`. Use each stage's own folder and image
