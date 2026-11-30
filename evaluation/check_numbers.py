@@ -52,12 +52,20 @@ for m in seat_text:
 both = sum(1 for a, b in itertools.combinations(sorted(set(ids.values())), 2) if (a, b) in pairs and (b, a) in pairs)
 print(f"seat-to-seat mentions: {mentions}, to the lead: {to_lead}, pairs with work in both directions: {both} of 15")
 
-verdicts = set()
+verdicts, listing = set(), []
 for m in seat_text:
-    hit = re.search(r"VERDICT (ACCEPT|REJECT).*?revision:\s*([0-9a-f]{7,40})", m["content"], re.S)
-    if hit and m["senderName"] == GATE:
-        verdicts.add(hit.groups())
-print("gate verdicts on distinct revisions:", dict(collections.Counter(d for d, _ in verdicts)))
+    hit = re.search(r"VERDICT (ACCEPT|REJECT)\s+(\S+(?: \+ \S+)*).*?revision:\s*([0-9a-f]{7,40})", m["content"], re.S)
+    if hit and m["senderName"] == GATE and (hit.group(1), hit.group(3)) not in verdicts:
+        verdicts.add((hit.group(1), hit.group(3)))
+        listing.append(f"  {clock(m)} {hit.group(1):6} {hit.group(2):18} revision {hit.group(3)[:12]}")
+print("gate verdicts on distinct revisions:", dict(sorted(collections.Counter(d for d, _ in verdicts).items())))
+print("\n".join(listing))
+seen = set()
+for m in seat_text:
+    hit = re.search(r"STAGE ACCEPT (stage-\d).{0,45}?([0-9a-f]{40})", m["content"], re.S)
+    if hit and m["senderName"] == GATE and hit.groups() not in seen:
+        seen.add(hit.groups())
+        print(f"  {clock(m)} STAGE ACCEPT {hit.group(1)}        revision {hit.group(2)[:12]}")
 print("tool calls by seats other than the gate:",
       sum(1 for m in ROOM if m["messageType"] == "tool_call" and m["senderName"] != GATE))
 print("event types:", dict(collections.Counter(m["messageType"] for m in ROOM)),

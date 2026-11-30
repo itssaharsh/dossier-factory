@@ -63,21 +63,24 @@ comes back in seconds. `NIMBLE_API_KEY=… ./demo.sh stripe.com` researches a re
 The live numbers are graded by a script against references checked on the companies' own sites (`FACTORY.md` §10,
 `python3 evaluation/live/grade.py`). Every number on this page has a reproducing command in `evaluation/README.md`.
 
-## For judges, in five minutes
+## For judges, in five minutes: each claim and where to check it
 
-1. **The factory:** `FACTORY.md` (seats, the one-line separation of duties, how bad work is caught,
-   measured time and spend) and `mandates/` (one file per seat; generic: no endpoint, field or code).
-2. **The run:** `room.json` is the whole room as downloaded from Band (the 168 `[redacted]` markers in it are Band's
-   own: it masks strings that look like credentials; we changed nothing); `dispatch/sent.md` is the one
-   message a person sent. Every commit under `stage-*/` is a seat's (`git log --format=%an -- 'stage-*'`).
-3. **The service:** from the kickoff checkout:
-   ```sh
-   python -m harness run --track dossier --repo <this repository> --all --mode isolated
-   ```
-   Or by hand: the four-row table above (`RUN_OVERRIDES.md`).
-4. **Live:** `dossier-runway.com.json` is `GET /dossiers/runway.com` from `stage-4/`, built against the
-   live web with a Nimble key and saved unedited. Its CEO, legal name and CFO are wrong. The CEO field is marked
-   contested and lists the right name with its source; `FACTORY.md` §10 says why.
+| Claim | Where to check it |
+|---|---|
+| Six seats, what each owns and may not do, and the protocol between them | `FACTORY.md` §1–2; `mandates/` (one file per seat, generic: no endpoint, field or code) |
+| One human message; everything else is seats | `room.json` (the whole room as downloaded from Band) and `dispatch/sent.md`; `python3 evaluation/check_numbers.py` counts it |
+| Every commit under `stage-*/` is a seat's | `git log --format=%an -- 'stage-*' \| sort \| uniq -c` |
+| Each gate verdict names its exact revision | `python3 evaluation/check_numbers.py` lists the 7 verdicts and 5 stage acceptances with time and revision; search `room.json` for `VERDICT` |
+| A rejection that changed the work | `room.json` at 13:39:45 UTC: `VERDICT REJECT S3-1+S3-2` on revision `0091f7b`, naming `standards/ui.md` rule 10; the fix is commit `f9f0e7e` (13:44:50); `STAGE ACCEPT stage-3` at 13:56:48 names `f9f0e7e` |
+| Delivery time and cost | `python3 evaluation/check_numbers.py`; per seat in `evaluation/costs/`; `FACTORY.md` §6 |
+| Stages pass the public kit's checks | `evaluation/harness-c5-summary.json`; from the kickoff checkout: `python -m harness run --track dossier --repo <this repository> --all --mode isolated` |
+| 26 of 40 planted faults caught, 11 by the shipped checks | `evaluation/faultline-c5-stage{1..4}.json`; `evaluation/faultline.sh` repeats it (done on 30 Nov: same 40 outcomes) |
+| Research economy against a baseline | `evaluation/economy-benchmark.json`; `evaluation/economy_benchmark.py` |
+| Live accuracy and precision, and why misses happen | `python3 evaluation/live/grade.py`; `evaluation/live/MISSES.md`; references and their sources in `evaluation/live/SOURCES.md` |
+| The live file is the service's own output | `dossier-runway.com.json` is `GET /dossiers/runway.com` from `stage-4/`, built once against the live web and saved unedited. Its CEO, legal name and CFO are wrong; the CEO field is marked contested and lists the right name with its source (`FACTORY.md` §10) |
+| No seat opened the checks or an answer key | `python3 evaluation/path_audit.py room.json`; `FACTORY.md` §3 |
+
+The 168 `[redacted]` markers in `room.json` are Band's own: it masks strings that look like credentials; we changed nothing.
 
 ## The app
 
