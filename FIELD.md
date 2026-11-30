@@ -106,3 +106,24 @@ ran its own measurements in containers and posted a baseline.
 The held-out five were then run once on run 5's stage 4, the one in this repository: 16 of 30 right
 (`FACTORY.md` §10). The evidence added on this branch (run table and its record, matched benchmark, misses and root
 causes, sealed examiner, held-out five) describes run 5 and changes no stage folder, `room.json`, mandate or dispatch.
+
+## Run 7: one more run, aimed at live accuracy (rules fixed before its dispatch)
+
+Changes are to the mandates only, generic, and committed on this branch (`96d17cb`) before the dispatch; the diff
+from run 5 also carries run 6's two changes. From the root causes of the live misses (`evaluation/live/MISSES.md`):
+
+1. settle which real subject the given identifier names, from its own pages, and use only sources about that subject;
+2. return a value only when its quoted evidence contains the value and says it of this subject, otherwise "not known";
+3. where the specification leaves the choice open, prefer the most recently dated source and keep the date;
+4. give every requested item a share of the budget.
+
+All four are bounded by "inside the specification's own rules, never against them", because the organisers' tests
+grade the specification.
+
+Comparison: six new companies (`evaluation/live/HELDOUT2.md`), references from primary sources only, committed
+(`5046f99`) before the dispatch. One live build each on run 7's stage 4 and on run 5's (`main`), no retries.
+
+Run 7 replaces run 5 only if all hold: four stages pass the isolated harness on a fresh clone; one dispatch and no
+other human message; right fields and precision on the new six clearly beat run 5's; delivery within 4 hours; and
+every number in the documents is regenerated for run 7 in time. It is stopped if stage 4 is not frozen by 20:30
+UTC on 30 Nov. Otherwise `main` stays as it is and the outcome is recorded here.
