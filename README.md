@@ -85,7 +85,8 @@ The live numbers are graded by a script against references checked on the compan
 | Each gate verdict names its exact revision | `python3 evaluation/check_numbers.py` lists the 7 verdicts and 5 stage acceptances with time and revision; search `room.json` for `VERDICT` |
 | A rejection that changed the work | `room.json` at 13:39:45 UTC: `VERDICT REJECT S3-1+S3-2` on revision `0091f7b`, naming `standards/ui.md` rule 10; the fix is commit `f9f0e7e` (13:44:50); `STAGE ACCEPT stage-3` at 13:56:48 names `f9f0e7e` |
 | Delivery time and cost | `python3 evaluation/check_numbers.py`; per seat in `evaluation/costs/`; `FACTORY.md` §6 |
-| Stages pass the public kit's checks | `evaluation/harness-c5-summary.json`; from the kickoff checkout: `python -m harness run --track dossier --repo <this repository> --all --mode isolated` |
+| Each stage runs by the commands on this page | `evaluation/run-by-hand.txt`: the table above followed as written on a fresh clone in a fresh Docker daemon; each stage answers `GET /health` with 200 |
+| Stages pass the public kit's checks | `evaluation/harness-fresh-clone.txt`: the gate check and all four stages in isolated mode on a fresh signed-out clone of this repository, 30 Nov; `evaluation/harness-c5-summary.json` is the same run made on 24 Nov. From the kickoff checkout: `python -m harness run --track dossier --repo <this repository> --all --mode isolated` |
 | 26 of 40 planted faults caught, 11 by the shipped checks | `evaluation/faultline-c5-stage{1..4}.json`; `evaluation/faultline.sh` repeats it (done on 30 Nov: same 40 outcomes) |
 | Research economy against a baseline | `evaluation/economy-benchmark.json`; `evaluation/economy_benchmark.py` |
 | Live accuracy and precision, and why misses happen | `python3 evaluation/live/grade.py`; `evaluation/live/MISSES.md`; references and their sources in `evaluation/live/SOURCES.md` |

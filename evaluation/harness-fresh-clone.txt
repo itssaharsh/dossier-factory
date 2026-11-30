@@ -1,0 +1,51 @@
+date: 2026-11-30 15:56:11 UTC
+repository commit: cffb6313c673351fd362a4e116590bff3cf3d72e
+kickoff package commit: 5eec72e80c1293cb90f0b535d837b036a3267990
+$ python -m harness check <clone> --track dossier
+ok — gates 1, 2 and the mandate part of gate 4 pass. Not checked here: gate 3 (stage-1/ builds and serves /health). Run: python -m harness run --track dossier --repo <clone> --stage 1 --mode isolated
+$ python -m harness run --track dossier --repo <clone> --all --mode isolated
+stage-1/ ...
+building <clone>/stage-1 ...
+  stage 1: pass  (log: <out>/stage-1/stage-1.log)
+  stage 2: fail  (log: <out>/stage-1/stage-2.log)
+highest contiguous stage: 1
+claimed stage: 1 on the shipped checks
+report: <out>/stage-1/report.json
+stage-2/ ...
+building <clone>/stage-2 ...
+  stage 1: pass  (log: <out>/stage-2/stage-1.log)
+building upgrade source <clone>/stage-1 ...
+  stage 2: pass  (log: <out>/stage-2/stage-2.log)
+  stage 3: fail  (log: <out>/stage-2/stage-3.log)
+highest contiguous stage: 2
+claimed stage: 2 on the shipped checks
+report: <out>/stage-2/report.json
+stage-3/ ...
+building <clone>/stage-3 ...
+  stage 1: pass  (log: <out>/stage-3/stage-1.log)
+building upgrade source <clone>/stage-1 ...
+  stage 2: pass  (log: <out>/stage-3/stage-2.log)
+building upgrade source <clone>/stage-2 ...
+  stage 3: pass  (log: <out>/stage-3/stage-3.log)
+  stage 4: fail  (log: <out>/stage-3/stage-4.log)
+highest contiguous stage: 3
+claimed stage: 3 on the shipped checks
+report: <out>/stage-3/report.json
+stage-4/ ...
+building <clone>/stage-4 ...
+  stage 1: pass  (log: <out>/stage-4/stage-1.log)
+building upgrade source <clone>/stage-1 ...
+  stage 2: pass  (log: <out>/stage-4/stage-2.log)
+building upgrade source <clone>/stage-2 ...
+  stage 3: pass  (log: <out>/stage-4/stage-3.log)
+building upgrade source <clone>/stage-3 ...
+  stage 4: pass  (log: <out>/stage-4/stage-4.log)
+highest contiguous stage: 4
+claimed stage: 4 on the shipped checks
+report: <out>/stage-4/report.json
+  stage-1/: claims stage 1 on the shipped checks
+  stage-2/: claims stage 2 on the shipped checks
+  stage-3/: claims stage 3 on the shipped checks
+  stage-4/: claims stage 4 on the shipped checks
+summary: <out>/summary.json
+NOTE: this run only includes a portion of the full tests that are applied before judging; this is meant to provide directional feedback, and ultimately you may not pass the stage with the full set of tests.
