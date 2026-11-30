@@ -2,7 +2,7 @@
 
 **Team:** Saharsh Tibrewala (solo) · **Track:** dossier · **Event:** BAND Dark Factory Buildathon, San Francisco & Remote
 
-**Video:** [2 min 32 s walkthrough of the room and the result](https://youtu.be/OY2V-6fhE40) (recorded 26 Nov, when four real companies had been run: its "12 of 24" is those four) · **Presentation:** [`presentation/dossier-factory-presentation.pdf`](presentation/dossier-factory-presentation.pdf)
+**Video:** [2 min 37 s walkthrough of the room, a handoff, a rejection and its fix, and the result](https://youtu.be/VJ3uIWxYXMI) · **Presentation:** [`presentation/dossier-factory-presentation.pdf`](presentation/dossier-factory-presentation.pdf)
 
 **A six-seat factory built all four stages of Dossier from one dispatch in 3 h 04 min, with no human in the room.**
 Dossier is a web service that researches a company from its domain name and returns each fact (CEO,
