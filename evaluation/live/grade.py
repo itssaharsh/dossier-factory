@@ -1,6 +1,8 @@
 """Grade every saved live response against its reference and print the table in FACTORY.md section 10.
 
-  usage (from the repository root):  python3 evaluation/live/grade.py [<domain> ...]     (no domains: all of them)
+  usage (from the repository root):  python3 evaluation/live/grade.py [<domain> ...]
+  With no domains it prints two reports: the twelve companies run first, then the five held-out companies, whose
+  references were committed and checked against the companies' own pages before their runs.
 
 Six core fields per company. The rules, applied the same way to every cell:
   unknown     the service returned no value
@@ -28,6 +30,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 FIELDS = [("legal_name", "legal name"), ("hq_city", "headquarters"), ("ceo", "CEO"), ("founded_year", "founded"),
           ("headcount_range", "headcount"), ("funding_total", "funding")]
 REF_KEY = {"headcount_range": "employees_estimate", "funding_total": "total_funding_usd"}
+HELD_OUT = {"linear.app", "ramp.com", "deel.com", "supabase.com", "webflow.com"}
 
 
 def words(x):
@@ -94,13 +97,13 @@ def show(v):
     return f"${v / 1e6:,.0f}M" if isinstance(v, (int, float)) and v >= 1e6 else str(v)
 
 
-def main():
+def main(only=frozenset(), skip=frozenset()):
     files = [HERE.parent.parent / "dossier-runway.com.json"] + sorted(HERE.glob("dossier-*.json"))
-    only, checked, by_status = set(sys.argv[1:]), {}, {}
+    checked, by_status = {}, {}
     total, by_field, rows = {}, {f: {} for f, _ in FIELDS}, []
     for path in files:
         domain = path.name[len("dossier-"):-len(".json")]
-        if only and domain not in only:
+        if (only and domain not in only) or domain in skip:
             continue
         dossier, ref = json.loads(path.read_text(encoding="utf-8")), reference(domain)
         cells = []
@@ -140,4 +143,10 @@ if __name__ == "__main__":
     assert grade("headcount_range", "201-500", 579) == "wrong" and grade("headcount_range", "1001-5000", "2,877") == "right"
     assert grade("funding_total", 500000000, "Approximately $32,000,000,000") == "wrong" and number("1.4 billion") == 1.4e9
     assert grade("ceo", "Cristobal Valenzuela", ["Cristóbal Valenzuela"]) == "right" and grade("legal_name", None, "X") == "unknown"
-    main()
+    if sys.argv[1:]:
+        main(only=set(sys.argv[1:]))
+    else:
+        print("## The twelve companies run first\n")
+        main(skip=HELD_OUT)
+        print("\n## The five held-out companies\n")
+        main(only=HELD_OUT)

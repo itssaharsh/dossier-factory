@@ -318,7 +318,7 @@ run on 24 Nov, right after the factory run, and alone score 12 of 24. The other 
 before any result existed, and their references were committed (`d842807`, 09:13 UTC) before their live runs
 started (09:14 UTC). One build per company, no retries, nothing edited. `evaluation/live/` holds every response,
 every reference and the three scripts; `python3 evaluation/live/grade.py` prints the tables here from those
-files, and its docstring states the grading rules.
+files (the twelve first, then the held-out five), and its docstring states the grading rules.
 
 | Company | legal name | headquarters | CEO | founded | headcount | funding | units |
 |---|---|---|---|---|---|---|---|
@@ -338,6 +338,23 @@ files, and its docstring states the grading rules.
 The reference's value is in brackets; units are the specification's research units for that build (748 in all).
 Close calls are counted wrong: Stripe's headquarters (San Francisco against South San Francisco) and Runway's
 headcount, where the reference lists estimates from 265 to 579 and gives 579.
+
+**Held-out check.** Five more companies were chosen on 30 Nov and held out: linear.app, ramp.com, deel.com,
+supabase.com and webflow.com. Their references were committed (`45ff9e2`, 13:50 UTC) and every reference field
+was checked against a page from the company's own site, with four values corrected (`2973f80`, 14:20 UTC), before
+their one live build each (started 15:10 UTC on 30 Nov, from a clone of this repository). Result:
+**16 of 30 right, 10 wrong, 4 unknown**; precision 16 of 26 (62 %), 9 of 10 where the service marks the field
+`known` and 7 of 16 where it marks it `contested`. On the 19 cells whose reference a primary source confirmed or
+corrected: 13 right, 3 wrong, 3 unknown. The pattern is the same as on the twelve: founding year 5 of 5, CEO 5 of
+5, headquarters 4 of 5; legal name 1, headcount 1, funding 0 (289 units in all).
+
+| Company | legal name | headquarters | CEO | founded | headcount | funding | units |
+|---|---|---|---|---|---|---|---|
+| deel.com | unknown | right: San Francisco | right: Alex Bouaziz | right: 2019 | wrong: 1001-5000 (12386) | wrong: $156M ($1,300M) | 29 |
+| linear.app | unknown | right: San Francisco | right: Karri Saarinen | right: 2019 | wrong: 11-50 (100-141) | wrong: $35M ($134M) | 68 |
+| ramp.com | unknown | right: New York | right: Eric Glyman | right: 2019 | wrong: 1001-5000 (8474) | wrong: $300M ($5,000M) | 68 |
+| supabase.com | right: Supabase Inc. | wrong: Camden (San Francisco, CA) | right: Paul Copplestone | right: 2020 | right: 201-500 | wrong: $500M ($1,000M) | 70 |
+| webflow.com | unknown | right: San Francisco | right: Linda Tong | right: 2013 | wrong: 1001-5000 (800) | wrong: $72M ($335M) | 54 |
 
 - **`dossier-runway.com.json` shows the hard part.** It was built once from the frozen `stage-4/` after the run
   and we did not edit or re-run it. Its CEO is Chang She: the company's own site quotes him, as the CEO of

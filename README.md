@@ -14,8 +14,8 @@ checked and costed the service, stage by stage; nobody typed anything after that
 | Built with no human in the room | **All four stages**, from **1 message** (the dispatch). Each stage folder passes the public kit's checks in `--mode isolated` on a fresh clone; the judges' harness has more tests |
 | Cost | **$94.60** of model spend for all six seats, Band's estimate at list prices (Band's room header shows $78.55, which leaves out the gate; `FACTORY.md` §6) |
 | Delivery time | **3 h 04 min** from the first to the last message a seat sent |
-| Accuracy on real companies | **33 of 72** core fields right across 12 companies, 22 wrong, 11 unknown, 6 not graded. Founding year 12 of 12, CEO 9, headquarters 8; legal name 1, headcount 2, funding 1 |
-| Precision on real companies | **60 %** of graded answers are right (33 of 55). **81 %** when the service marks a field `known`, **51 %** when it marks it `contested` and lists every competing value. Every answer carries its quoted source; a field with no supporting source is `unknown` |
+| Accuracy on real companies | **33 of 72** core fields right across 12 companies (22 wrong, 11 unknown, 6 not graded), and **16 of 30** on 5 held-out companies whose references were committed and checked on the companies' own sites before their runs. Over all 17: founding year 17 of 17, CEO 14, headquarters 12; legal name 2, headcount 3, funding 1 |
+| Precision on real companies | **60 %** of graded answers are right on the twelve (33 of 55) and **62 %** on the held-out five (16 of 26). **81 %** and **90 %** when the service marks a field `known`; **51 %** and **44 %** when it marks it `contested` and lists every competing value. Every answer carries its quoted source; a field with no supporting source is `unknown` |
 | Planted faults caught | **26 of 40** by the factory's probes, against **11 of 40** by the shipped checks (repeated on 30 Nov from a public clone: same 40 outcomes) |
 | Research economy | **7.77 units per correct field** on a matched benchmark (24 builds on the mock web: 138 right, 0 wrong, 6 unknown), against **39.0** for a research-only baseline (16 right, 4 wrong, 124 unknown). The run's original figure, 6.37, is 12 companies at one epoch (`FACTORY.md` §7) |
 | Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |
@@ -37,17 +37,20 @@ misses are sentences that fit the rule and state something else:
 
 | Root cause | Wrong fields | Example |
 |---|---|---|
-| Stale source | 6 | Brex's former co-CEO, from an old executives page |
-| Sentence about something else | 6 | Vercel: "a Series F funding round valuing our company at $9.3 billion" read as funding raised |
+| One round, not the total | 9 | Anthropic's $65 billion Series H returned as total funding |
+| Sentence about something else | 8 | Vercel: "a Series F funding round valuing our company at $9.3 billion" read as funding raised |
+| Stale source | 7 | Brex's former co-CEO, from an old executives page |
 | Wrong entity | 4 | "STRIPE, LLC", a subsidiary, for Stripe's legal name |
-| One round, not the total | 4 | Anthropic's $65 billion Series H returned as total funding |
+| Third-party estimate | 2 | A directory's "31 employees" for Linear |
 | Lookalike company | 1 | "RUNWAY EXPRESS LLC", a trucking firm, for Runway |
 | Close call | 1 | Stripe's headquarters: "San Francisco" on Stripe's own site, South San Francisco in the reference |
 
-The 11 unknown fields (9 are legal names) had no sentence that states them in the specification's form; none is budget
-exhaustion, since every build ended under its 80-unit cap. The count is 33 right as published; with the eight
-reference values that a later check on the companies' own pages found different, it would be 32
-(`evaluation/live/SOURCES.md`). `dossier-runway.com.json` at the root is the service's own unedited output.
+That is all 32 wrong fields of the 17 companies. The 15 unknown fields (13 are legal names) had no sentence that
+states them in the specification's form; none is budget exhaustion, since every build ended under its 80-unit cap.
+On the twelve the count is 33 right as published; with the eight reference values that a later check on the
+companies' own pages found different, it would be 32 (`evaluation/live/SOURCES.md`). The held-out five were graded
+against references checked before their runs. `dossier-runway.com.json` at the root is the service's own unedited
+output.
 
 **Try it: one command, one dossier, every field with its source.** Needs Docker.
 

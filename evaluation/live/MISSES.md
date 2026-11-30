@@ -1,8 +1,9 @@
 # Every wrong, unknown and contested live field
 
-Twelve real companies, six core fields each, one build per company on the frozen stage 4 (`grade.py` has the rules).
-As published: 33 right, 22 wrong, 11 unknown, 6 not graded. With the eight reference values that a
+Seventeen real companies, six core fields each, one build per company on the frozen stage 4 (`grade.py` has the rules).
+The twelve run first, as published: 33 right, 22 wrong, 11 unknown, 6 not graded. With the eight reference values that a
 later check against the companies' own pages found different (`SOURCES.md`), it would be 32 right, 25 wrong, 11 unknown, 4 not graded.
+The five held out (linear.app, ramp.com, deel.com, supabase.com, webflow.com; references committed and checked before their runs): 16 right, 10 wrong, 4 unknown, 0 not graded.
 
 Every returned value below carries a citation that satisfies the specification's rule (one sentence that names the
 company, has a statement phrase and a value in the field's format). "States it for this company" is whether the
@@ -10,10 +11,11 @@ sentence really says that about this company. No miss is budget exhaustion: ever
 
 | Root cause of a wrong field | Cells |
 |---|---|
-| stale source: the sentence was true earlier or is an old third-party figure | 6 |
-| sentence about something else: it fits the specification's rule but states another fact | 6 |
+| part, not total: one funding round returned where the total was asked | 9 |
+| sentence about something else: it fits the specification's rule but states another fact | 8 |
+| stale source: the sentence was true earlier or is an old third-party figure | 7 |
 | wrong entity: a subsidiary, another company's officer or a person, not this company | 4 |
-| part, not total: one funding round returned where the total was asked | 4 |
+| third-party estimate: a data vendor's or directory's count, not the company's own figure | 2 |
 | lookalike company: the page is about a different company with a similar name | 1 |
 | close call: the company's own page says this; the reference differs | 1 |
 
@@ -78,3 +80,24 @@ sentence really says that about this company. No miss is budget exhaustion: ever
 | brex.com | CEO | Henrique Dubugras | Pedro Franceschi | contested | wrong | yes | stale source | https://craft.co/brex/executives | Brex's Founder and Co-CEO is Henrique Dubugras. |
 | brex.com | founded | 2017 | 2017 | contested | right | — | — | https://www.brex.com/authors | Pedro Franceschi founded Brex in 2017 with Henrique Dubugras, and serves as CEO. |
 | brex.com | funding | $315M | $1,500M | contested | wrong | yes | stale source | https://www.brex.com/journal/press/series-c-2 | To date, Brex has raised $315 million in equity financing from Y Combinator Continuity, Kleiner Perkins Digital Growth Fund, Ribbit Capital, |
+| linear.app | legal name | — | Linear Orbit, Inc. | unknown | unknown | — | no gathered sentence states it in the specification's form (the build ended under its budget) | — | — |
+| linear.app | headquarters | San Francisco | San Francisco | contested | right | — | — | https://craft.co/linear/locations | Linear Headquarters and Office Locations Linear is headquartered in San Francisco, San Francisco, United States, and has 3 office locations. |
+| linear.app | headcount | 11-50 | 100-141 | contested | wrong | yes | third-party estimate | https://leadiq.com/c/linear/5a1db1752300005e00a998aa/employee-directory | Browse linear's employee directory of 31 employees. |
+| linear.app | funding | $35M | $134M | contested | wrong | yes, for one round | part, not total | https://linear.app/now/series-b | Linear has raised a $35M Series B, led by Accel, with participation from Sequoia Capital, 01Advisors, and some of the world's most successfu |
+| ramp.com | legal name | — | Ramp Business Corporation | unknown | unknown | — | no gathered sentence states it in the specification's form (the build ended under its budget) | — | — |
+| ramp.com | headquarters | New York | New York City | contested | right | — | — | https://craft.co/ramp-business/locations | Ramp Corporate Headquarters, Office Locations and Addresses / Craft.co Ramp is headquartered in New York, 28 W 23rd St Floor 2, United State |
+| ramp.com | CEO | Eric Glyman | Eric Glyman / Karim Atiyeh | contested | right | — | — | https://ramp.com/authors/eric-glyman | Eric Glyman is the Co-founder and CEO of Ramp, a platform that streamlines financial processes for businesses. |
+| ramp.com | founded | 2019 | 2019 | contested | right | — | — | https://corpdigest.com/company/ramp | Ramp is a private US corporate card and finance automation company founded in 2019 and led by CEO Eric Glyman. |
+| ramp.com | headcount | 1001-5000 | 8474 | contested | wrong | yes | stale source | https://en.wikipedia.org/wiki/Ramp_(company) | - **Number of employees**: 1,200 (2025) - **Website**: ramp.com |
+| ramp.com | funding | $300M | $5,000M | contested | wrong | yes, for one round | part, not total | https://ramp.com/blog/ramp-april-2024-funding | [![Ramp announces $300 million in new funding to accelerate expansion, hiring, and product roadmap](https://ramp.com/_next/image?url=https%3 |
+| deel.com | legal name | — | Deel, Inc. | unknown | unknown | — | no gathered sentence states it in the specification's form (the build ended under its budget) | — | — |
+| deel.com | CEO | Alex Bouaziz | Alex Bouaziz | contested | right | — | — | https://deel.com/about | Alex Bouaziz is the CEO and co-founder of Deel, the all-in-one [HR platform](https://deel.com/hr-platform/) for global teams. |
+| deel.com | founded | 2019 | 2019 | contested | right | — | — | https://deel.com/about | Founded in 2019, Deel’s technology helps companies simplify every aspect of managing an international workforce, from culture and onboarding |
+| deel.com | headcount | 1001-5000 | 12386 | contested | wrong | no | sentence about something else | https://deel.com/about | Founded in 2019, Deel’s technology helps companies simplify every aspect of managing an international workforce, from culture and onboarding |
+| deel.com | funding | $156M | $1,300M | contested | wrong | yes, for one round | part, not total | https://en.wikipedia.org/wiki/Deel,_Inc. | In April 2021, Deel raised $156 million in a Series C round, with participation from Horowitz's a16z and other investors, becoming a unicorn |
+| supabase.com | headquarters | Camden | San Francisco, CA | contested | wrong | yes | sentence about something else | https://craft.co/supabase/locations | Supabase Headquarters and Office Locations Supabase is headquartered in Camden, 3500 S Dupont Hwy, United States, and has 1 office location. |
+| supabase.com | funding | $500M | $1,000M | contested | wrong | yes, for one round | part, not total | https://supabase.com/blog/supabase-series-f | Supabase has raised a $500M Series F at a $10B pre-money valuation, led by GIC. |
+| webflow.com | legal name | — | Webflow, Inc. | unknown | unknown | — | no gathered sentence states it in the specification's form (the build ended under its budget) | — | — |
+| webflow.com | founded | 2013 | 2013 | contested | right | — | — | https://webflow.com/website-builder | Founded in 2013, Webflow is a responsive website builder, CMS, and hosting platform. |
+| webflow.com | headcount | 1001-5000 | 800 | known | wrong | yes | third-party estimate | https://www.reveliolabs.com/companies/webflow/employees | Webflow, Inc. has approximately 1,849 total employees worldwide as of June 2026, according to Revelio Labs workforce intelligence data. |
+| webflow.com | funding | $72M | $335M | contested | wrong | yes, for one round | part, not total | https://en.wikipedia.org/wiki/Webflow | In 2019, Webflow raised a $72 million series A round of funding led by Accel. |
