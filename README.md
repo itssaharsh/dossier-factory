@@ -50,7 +50,7 @@ The live numbers are graded by a script against references checked on the compan
 1. **The factory:** `FACTORY.md` (seats, the one-line separation of duties, how bad work is caught,
    measured time and spend) and `mandates/` (one file per seat; generic: no endpoint, field or code).
 2. **The run:** `room.json` is the whole room as downloaded from Band (the 168 `[redacted]` markers in it are Band's
-   own, written by its export where a seat's output looked like a credential; we changed nothing); `dispatch/sent.md` is the one
+   own: it masks strings that look like credentials; we changed nothing); `dispatch/sent.md` is the one
    message a person sent. Every commit under `stage-*/` is a seat's (`git log --format=%an -- 'stage-*'`).
 3. **The service:** from the kickoff checkout:
    ```sh
