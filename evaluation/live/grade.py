@@ -1,0 +1,116 @@
+"""Grade every saved live response against its reference and print the table in FACTORY.md section 10.
+
+  usage (from the repository root):  python3 evaluation/live/grade.py
+
+Six core fields per company. The rules, applied the same way to every cell:
+  unknown     the service returned no value
+  not graded  the reference has no value for the field, or gives a range or a note instead of one value
+  right       legal name: same words, ignoring case and punctuation ("LLC" and "Inc." differ)
+              headquarters: same city as the reference's first-named city ("New York" = "New York City")
+              CEO: one of the reference's CEOs, ignoring case and accents
+              founded: same year
+              headcount: the reference's number falls inside the returned range
+              funding: within 10 % of the reference's amount
+  wrong       anything else
+The reference is one web-search answer from another model, made before the live run: a check, not ground truth.
+"""
+import json
+import pathlib
+import re
+import unicodedata
+
+HERE = pathlib.Path(__file__).resolve().parent
+FIELDS = [("legal_name", "legal name"), ("hq_city", "headquarters"), ("ceo", "CEO"), ("founded_year", "founded"),
+          ("headcount_range", "headcount"), ("funding_total", "funding")]
+REF_KEY = {"headcount_range": "employees_estimate", "funding_total": "total_funding_usd"}
+
+
+def words(x):
+    x = unicodedata.normalize("NFKD", str(x)).encode("ascii", "ignore").decode().lower()
+    return " ".join(re.findall(r"[a-z0-9]+", x))
+
+
+def number(x):
+    """First number in a reference value: 579, "12,000-17,306", "Approximately $32,000,000,000", "1.4 billion"."""
+    if isinstance(x, (int, float)) and not isinstance(x, bool):
+        return float(x)
+    m = None if isinstance(x, (dict, list)) else re.search(r"(\d[\d,]*\.?\d*)\s*(billion|million|thousand|[bmk]\b)?", str(x or ""), re.I)
+    if not m:
+        return None
+    scale = {"b": 1e9, "m": 1e6, "t": 1e3, "k": 1e3}.get((m.group(2) or " ")[0].lower(), 1)
+    return float(m.group(1).replace(",", "")) * scale
+
+
+def city(x):
+    first = re.split(r",| and ", str(x))[0]
+    return re.sub(r" city$", "", words(first))
+
+
+def grade(field, got, ref):
+    if got is None:
+        return "unknown"
+    if ref in (None, "", []):
+        return "not graded"
+    if field == "legal_name":
+        ok = words(got) == words(ref)
+    elif field == "hq_city":
+        ok = city(got) == city(ref)
+    elif field == "ceo":
+        ok = words(got) in [words(r) for r in (ref if isinstance(ref, list) else [ref])]
+    elif field == "founded_year":
+        ok = number(got) == number(ref)
+    elif field == "headcount_range":
+        n, lo_hi = number(ref), re.findall(r"\d+", str(got).replace(",", ""))
+        if n is None or not lo_hi:
+            return "not graded"
+        ok = int(lo_hi[0]) <= n <= (int(lo_hi[1]) if len(lo_hi) > 1 else float("inf"))
+    else:
+        n = number(ref)
+        if n is None:
+            return "not graded"
+        ok = abs(float(got) - n) <= 0.10 * n
+    return "right" if ok else "wrong"
+
+
+def reference(domain):
+    text = (HERE / f"reference-{domain}.txt").read_text(encoding="utf-8")
+    return json.loads(text[text.index("{"):text.rindex("}") + 1])
+
+
+def show(v):
+    if isinstance(v, list):
+        return " / ".join(map(str, v))
+    return f"${v / 1e6:,.0f}M" if isinstance(v, (int, float)) and v >= 1e6 else str(v)
+
+
+def main():
+    files = [HERE.parent.parent / "dossier-runway.com.json"] + sorted(HERE.glob("dossier-*.json"))
+    total, by_field, rows = {}, {f: [0, 0] for f, _ in FIELDS}, []
+    for path in files:
+        domain = path.name[len("dossier-"):-len(".json")]
+        dossier, ref = json.loads(path.read_text(encoding="utf-8")), reference(domain)
+        cells = []
+        for field, _ in FIELDS:
+            got, want = dossier["fields"][field]["value"], ref.get(REF_KEY.get(field, field))
+            g = grade(field, got, want)
+            total[g] = total.get(g, 0) + 1
+            by_field[field][0] += g == "right"
+            by_field[field][1] += 1
+            cells.append(g if g == "unknown" else f"{g}: {show(got)} ({show(want)})" if g != "right" else f"right: {show(got)}")
+        rows.append((domain, cells, dossier.get("spent_units")))
+    print("| Company | " + " | ".join(name for _, name in FIELDS) + " | units |")
+    print("|---|" + "---|" * (len(FIELDS) + 1))
+    for domain, cells, units in rows:
+        print(f"| {domain} | " + " | ".join(cells) + f" | {units} |")
+    n = sum(total.values())
+    print(f"\n{len(rows)} companies, {n} cells: " + ", ".join(f"{total.get(k, 0)} {k}" for k in ("right", "wrong", "unknown", "not graded")))
+    print("right per field: " + ", ".join(f"{name} {by_field[f][0]} of {by_field[f][1]}" for f, name in FIELDS))
+    print(f"units spent: {sum(u or 0 for *_, u in rows)}")
+
+
+if __name__ == "__main__":
+    assert grade("hq_city", "New York", "New York City") == "right" and grade("hq_city", "San Francisco", "South San Francisco, California and Dublin, Ireland") == "wrong"
+    assert grade("headcount_range", "201-500", 579) == "wrong" and grade("headcount_range", "1001-5000", "2,877") == "right"
+    assert grade("funding_total", 500000000, "Approximately $32,000,000,000") == "wrong" and number("1.4 billion") == 1.4e9
+    assert grade("ceo", "Cristobal Valenzuela", ["Cristóbal Valenzuela"]) == "right" and grade("legal_name", None, "X") == "unknown"
+    main()
