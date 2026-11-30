@@ -1,0 +1,85 @@
+# Field notes: what other factories do that this one does not
+
+Written on 30 Nov 2026 from public repositories, the participant guide and the previous event's public entries.
+One hour, inspiration only: no code was copied. Every figure about another entry is that entry's own claim, read
+from its README or FACTORY.md on that date, and was not verified here. The live-file facts were read from each
+entry's committed `dossier-runway.com.json`.
+
+## What the guide scores, and what it does not
+
+- `dossier-runway.com.json` "is not scored"; the organisers may re-run the highest stage on real companies "as
+  evidence for App". Live accuracy is a credibility signal, not a rubric line.
+- Research economy is spend "per correct field on a fixed stage-4 workload, compared with a fixed strategy
+  benchmark", on the kit's mock web.
+- Seat count and chat volume are not scored; a rejection counts only when it changed the work; ties go to the
+  faster delivery, first to last seat message.
+
+## The field (dossier track, 12 public entries read)
+
+| Entry | Seats | Delivery | Human input | What stands out |
+|---|---|---|---|---|
+| zeyusuntt/lights-out | 5 + a script; a Codex second reader | 419 min | 1 message | acceptance suite sealed before code; a program closes a stage only when every verifying seat passed the same commit; 675 numbered spec sentences with evidence; 31 planted faults; a solo-agent baseline (23 min, $6.04, fails 22 sealed tests); watchdog with a restart cap and a usage-limit guard |
+| jacedeno/dossier-dark-factory | 3 | 324 min incl. a 90 min usage-limit pause | 1 per stage, 4 rooms | pre-commit hook limits each seat to its own paths; economy on a fixed 12-company workload with a per-stage trend (13.18 → 11.29 → 9.78, 6.45 with browser sessions) and each strategy choice logged as a measured experiment |
+| Rebell-Leader/double-blind-factory | 5, one on Gemini | 7 h 22 min | 1 message + 1 operator restart | an examiner publishes sealed spec-only suites after each freeze, with known failures listed; a table of failed development runs |
+| Ryugi62/band-dossier-factory | 4 | 5 h 32 min | 1 per stage | a cost-auditor seat rejects a rise above 10 %; economy quoted against a named baseline (8.21 against 30.0 for one research run per company) |
+| 1iyiwei/…-workspace-final | 5 | one room per stage, a day apart | 1 per stage | analyst writes black-box tests without reading code; a UX reviewer seat |
+| manaspros/band-dark-factory-dossier | 5 | 9 h 17 min | 1 message + 1 operator restart | verifier on a different model family; says economy was not measured |
+| others (6) | 3–5 | 28 min per stage to 23 h | 1–4 | mixed-family seats (Codex, OpenCode, Gemini), a "retro" seat that turns rejections into lessons, a shared-allowance budget seat |
+
+This entry for comparison: 6 Claude Code seats, 184 min, 1 message, no operator action.
+
+Live `runway.com` across those entries: the CEO is right in 6 of 12; one entry has a near-correct legal name, from
+a state-registry aggregator page, and two have the wrong legal entity from an LEI listing; nobody has the funding
+total (seven return the $2M seed round from one Wikipedia sentence); headcounts range from `51-200` to `10001+`.
+Nobody fetches the company's own legal page, sums rounds or checks that a value's type fits its field. The reason
+is in the specification: a value counts when one sentence has a statement phrase and a value in the field's
+format, and the choice between candidates is fixed by source authority and recency, so a round is as valid as a
+total. This entry's 33 of 72 on twelve companies is inside the field's range.
+
+Previous event (other tracks; six winners): winners led with planted faults (36 of 36; 75 of 81 against 8 for
+the shipped checks), an independent verifier, and a per-stage list of what the shipped checks never asked. Their
+reported runs took 89 min to 5 h for $41 to $203.
+
+## Gaps in this entry, ranked by rubric weight
+
+| # | Rubric line | What others show that this entry does not |
+|---|---|---|
+| 1 | Factory (40) | a gate that provably ran what a reader will run: here the gate accepted two `RUN.md` files that build the previous folder |
+| 2 | Factory (40) | a second model family on a checking seat |
+| 3 | Factory (40) | a solo-agent baseline, so the factory's added value has a number |
+| 4 | Research economy (20) | a named baseline for units per correct field, and the cost seat running its own measurement: here the economist never ran it, because its shell could not open a port and it did not try a container |
+| 5 | Factory (40) | recovery machinery: a watchdog and a usage-limit guard (this entry had no stall, but would not recover from one) |
+| 6 | Factory (40) | the acceptance suite sealed and hashed before code exists |
+| 7 | App (20), credibility | live legal name, headcount and funding: unsolved by everyone, bounded by the specification |
+
+Already here: probes written without code access, a freeze enforced by a git hook, planted faults (26 of 40
+against 11), an information boundary by Unix user, one message, the fastest clean delivery found.
+
+## The two fixes attempted (branch `improve`, run 6)
+
+Both are factory changes, so both need a fresh run: stage code is only ever written by the seats.
+
+1. **Factory (40): run instructions are tested as written.** Generic mandate changes: the gate builds and starts
+   each folder by the commands in its `RUN.md`, copied from the file, and rejects a file that builds or names
+   another folder; a builder updates every file that names the earlier folder right after copying it forward.
+   Verified by following every stage's `RUN.md` literally on a clean clone.
+2. **Research economy (20): the cost seat measures, against a baseline.** One sentence of machine fact in the
+   dispatch: a seat's shell may not listen on a port, so anything that listens runs in a container. The
+   economist's mandate already asks for a simple-strategy baseline; in run 5 it never ran anything. Verified by
+   the economist's own measurements and a baseline figure in the room and in `acceptance/COSTS.md`.
+
+Not attempted, and why: a second model family and a watchdog (no time to rehearse them, and an unrehearsed seat
+is how runs stall); a live-accuracy fix for legal name, headcount and funding (the current stage 4 already
+searches with each field's statement phrases, and the selection between candidates is the specification's, which
+the hidden tests grade). Live accuracy is still measured, on the same twelve companies and six held-out ones,
+because the merge rule requires it.
+
+Also changed on the run machine, not a mandate: earlier runs' folders and the second kickoff copy are closed to
+the seats (the gap FACTORY.md §3 reports for run 5).
+
+## Merge rule and outcome
+
+Merge to `main` only if all hold: held-out live accuracy beats run 5; `harness check` passes on a fresh
+signed-out clone; `check_numbers.py` and `grade.py` match every document. Otherwise `main` stays as submitted.
+
+Outcome: run 6 was dispatched at 13:31 UTC on 30 Nov. This section is completed when it ends.

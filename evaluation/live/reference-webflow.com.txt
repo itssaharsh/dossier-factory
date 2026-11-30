@@ -1,0 +1,39 @@
+```json
+{
+  "legal_name": "Webflow, Inc.",
+  "hq_city": "San Francisco, CA",
+  "ceo": ["Linda Tong"],
+  "founded_year": 2013,
+  "employees_estimate": null,
+  "total_funding_usd": 335000000,
+  "cfo": "Craig Mestel",
+  "coo": null,
+  "cto": "Utkarsh Sengar",
+  "major_investors": [
+    "Y Combinator",
+    "Accel",
+    "Draper Associates",
+    "Khosla Ventures",
+    "Silversmith Capital Partners",
+    "CapitalG",
+    "Rainfall Ventures",
+    "FundersClub",
+    "Andreessen Horowitz"
+  ],
+  "confusable_companies": [
+    "WEBFLOW LIMITED",
+    "Duda",
+    "Wix.com",
+    "Squarespace",
+    "WordPress",
+    "Bubble"
+  ],
+  "uncertain": {
+    "ceo": "While Linda Tong is widely reported as the current CEO, one source from October 2026 still lists Vlad Magdalin as CEO, and a 2024 source mentions Haseeb Nazir. Vlad Magdalin is currently the Co-founder, Chief Innovation Officer & Chairman.",
+    "founded_year": "Most sources indicate 2013, but some also state 2012.",
+    "employees_estimate": "Estimates vary significantly across recent sources: 900 (PitchBook 2026), 600 (Y Combinator, current), 501–1000 (Wikipedia, Nov 2026), 1281 (Growjo, Oct 2026), 400 (Comparably, Oct 2026; Polaris7, Nov 2026), 1849 (Revelio Labs, June 2026), and 1104 (6figr.com, Sep 2026). Due to the wide range of estimates, a single accurate number cannot be determined without further clarification.",
+    "total_funding_usd": "Most sources report total funding between $335 million and $338 million. One source mentions a total of $302 million, and another indicates Webflow raised $750 million in a Series C round, which might be a valuation figure rather than funding received.",
+    "cto": "Allan Leinwand was previously the CTO, but he left Webflow in June 2026. Utkarsh Sengar is now listed as the CTO."
+  }
+}
+```

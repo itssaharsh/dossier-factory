@@ -1,0 +1,46 @@
+```json
+{
+  "legal_name": "Ramp Business Corporation",
+  "hq_city": "New York City",
+  "ceo": [
+    "Eric Glyman",
+    "Karim Atiyeh"
+  ],
+  "founded_year": 2019,
+  "employees_estimate": 8474,
+  "total_funding_usd": 5000000000,
+  "cfo": "William Petrie",
+  "coo": null,
+  "cto": "Rahul Sengottuvelu",
+  "major_investors": [
+    "Founders Fund",
+    "Thrive Capital",
+    "Dragoneer Investment Group",
+    "Sands Capital",
+    "Avenir Growth",
+    "ICONIQ Growth",
+    "GIC",
+    "Ontario Teachers' Pension Plan",
+    "Lightspeed Venture Partners",
+    "D1 Capital Partners"
+  ],
+  "confusable_companies": [
+    "Brex",
+    "BILL",
+    "Expensify",
+    "SAP Concur",
+    "Navan",
+    "Airbase",
+    "Coupa",
+    "Tipalti",
+    "American Express",
+    "Rho",
+    "Mercury",
+    "Stampli"
+  ],
+  "uncertain": {
+    "employees_estimate": "Estimates vary widely: 1,200 (2025), 3,395 total employees, 730 (April 2024), 1,001 to 5,000, 600 (March 2024), 2,504 (June 2026), 3,371 (July 2026), and 8,474 (September 2026). The figure 8,474 has been used as the most recent and highest reported estimate.",
+    "total_funding_usd": "Reported funding amounts vary depending on whether debt facilities are included and the date of the report: $5.48 billion, $4.7 billion in equity across 13 funding rounds, $1 billion in equity across 5 funding rounds, approximately $5 billion in total equity financing, $3.7 billion raised, and approximately $5 billion including equity rounds and debt facilities. The figure $5 billion has been used as it is consistently mentioned as the total funding including debt facilities after the October 2026 round."
+  }
+}
+```

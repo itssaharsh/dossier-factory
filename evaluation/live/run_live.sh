@@ -6,16 +6,16 @@
 set -u
 : "${NIMBLE_API_KEY:?set NIMBLE_API_KEY}"
 [ $# -gt 0 ] || { echo "usage: $0 <domain> [<domain> ...]" >&2; exit 2; }
-OUT=evaluation/live; PORT=${PORT:-8000}; BASE=http://localhost:$PORT
-docker rm -f dossier-live >/dev/null 2>&1
-docker build -q -t dossier-live stage-4 >/dev/null || { echo "build failed" >&2; exit 1; }
-docker run -d --name dossier-live -p 127.0.0.1:$PORT:$PORT -e PORT=$PORT \
+OUT=evaluation/live; PORT=${PORT:-8000}; BASE=http://localhost:$PORT; NAME=${NAME:-dossier-live}
+docker rm -f "$NAME" >/dev/null 2>&1
+docker build -q -t "$NAME-image" stage-4 >/dev/null || { echo "build failed" >&2; exit 1; }
+docker run -d --name "$NAME" -p 127.0.0.1:$PORT:$PORT -e PORT=$PORT \
   -e NIMBLE_API_KEY -e NIMBLE_BASE_URL=https://sdk.nimbleway.com \
   -e TAVILY_API_KEY=unavailable -e TAVILY_BASE_URL=https://api.tavily.com \
   -e KERNEL_API_KEY=unavailable -e KERNEL_BASE_URL=https://api.onkernel.com \
   -e BROWSERBASE_API_KEY=unavailable -e BROWSERBASE_BASE_URL=https://api.browserbase.com \
-  dossier-live >/dev/null
-trap 'docker rm -f dossier-live >/dev/null 2>&1' EXIT
+  "$NAME-image" >/dev/null
+trap 'docker rm -f "$NAME" >/dev/null 2>&1' EXIT
 for _ in $(seq 1 60); do curl -sf $BASE/health >/dev/null && break; sleep 1; done
 TOKEN=$(curl -s -X POST $BASE/auth/signup -H "Content-Type: application/json" \
   -d '{"email": "live@example.com", "password": "live-dossier", "display_name": "Live"}' \

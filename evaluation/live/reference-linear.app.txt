@@ -1,0 +1,44 @@
+```json
+{
+  "legal_name": "Linear",
+  "hq_city": "San Francisco",
+  "ceo": ["Karri Saarinen"],
+  "founded_year": 2019,
+  "employees_estimate": "100-141",
+  "total_funding_usd": 134200000,
+  "cfo": null,
+  "coo": "Cristina Cordova",
+  "cto": "Tuomas Artman",
+  "major_investors": [
+    "Accel",
+    "Sequoia Capital",
+    "01 Advisors",
+    "Index Ventures",
+    "Form Capital",
+    "Seven Seven Six",
+    "Designer Fund",
+    "Salesforce Ventures",
+    "S32",
+    "Schibsted Media Group",
+    "Miles Clements",
+    "Indie.vc",
+    "TK Ventures",
+    "Soleio",
+    "Jeff Weinstein",
+    "Ilkka Paananen",
+    "Lauren & Vlad Loktev"
+  ],
+  "confusable_companies": [
+    "Linear Labs",
+    "MaxLinear",
+    "LinearB",
+    "WideOrbit (Linear Media Solutions)"
+  ],
+  "uncertain": {
+    "legal_name": "One source refers to the legal entity as 'LINE AR'.",
+    "hq_city": "While San Francisco is most commonly cited as the headquarters, Linear emphasizes a remote-first and distributed team across North America and Europe, with optional coworking offices in New York, London, and Berlin. Some other 'Linear' entities are listed with headquarters in San Diego or Carlsbad.",
+    "employees_estimate": "Employee estimates vary across sources, ranging from 69 to 141 in recent reports. One source mentions 300 employees as of October 2026.",
+    "total_funding_usd": "Total funding from rounds is most consistently reported as $134 million or $134.2 million. Some sources mention $135 million or $117 million. One source indicates a total of $233 million across 4 funding rounds, plus 1 secondary share sale."
+  }
+}
+```

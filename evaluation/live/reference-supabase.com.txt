@@ -1,0 +1,50 @@
+```json
+{
+  "legal_name": "Supabase Inc.",
+  "hq_city": "San Francisco, CA",
+  "ceo": "Paul Copplestone",
+  "founded_year": 2020,
+  "employees_estimate": 512,
+  "total_funding_usd": 1100000000,
+  "cfo": "Chris Copplestone",
+  "coo": null,
+  "cto": "Ant Wilson",
+  "major_investors": [
+    "GIC",
+    "Coatue",
+    "Peak XV Partners",
+    "Accel",
+    "Felicis",
+    "Craft Ventures",
+    "Y Combinator",
+    "CapitalG",
+    "IronArc",
+    "Square Peg Capital",
+    "Salesforce Ventures",
+    "Stripe",
+    "Lightspeed Venture Partners",
+    "Guillermo Rauch",
+    "Tom Preston-Werner"
+  ],
+  "confusable_companies": [
+    "Firebase",
+    "Hasura",
+    "Directus",
+    "Appwrite",
+    "Vercel",
+    "Baseten",
+    "DigitalOcean",
+    "MongoDB",
+    "Apollo GraphQL",
+    "Neon",
+    "PlanetScale",
+    "Amazon Web Services (AWS)"
+  ],
+  "uncertain": {
+    "legal_name": "Supabase Inc. vs Supabase Pte Ltd.",
+    "hq_city": "San Francisco, CA vs Singapore, Singapore",
+    "employees_estimate": "Estimates range from 177 (November 2026) to 512 (June 2026). Other figures include 350 (October 2026), 366 (June 2026), and 360 (July 2026).",
+    "cfo": "Chris Copplestone vs Doug"
+  }
+}
+```

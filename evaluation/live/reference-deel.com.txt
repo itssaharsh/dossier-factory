@@ -1,0 +1,41 @@
+```json
+{
+  "legal_name": "Deel, Inc.",
+  "hq_city": "San Francisco, CA",
+  "ceo": ["Alex Bouaziz"],
+  "founded_year": 2019,
+  "employees_estimate": 12386,
+  "total_funding_usd": 1300000000,
+  "cfo": "Joe Kauffman",
+  "coo": "Dan Westgarth",
+  "cto": "Yaron Lavi",
+  "major_investors": [
+    "Andreessen Horowitz",
+    "Spark Capital",
+    "Coatue",
+    "Ribbit Capital",
+    "General Catalyst",
+    "Y Combinator",
+    "Emerson Collective"
+  ],
+  "confusable_companies": [
+    "Rippling",
+    "Remote",
+    "Oyster HR",
+    "Papaya Global",
+    "G-P (Globalization Partners)",
+    "Velocity Global (now Pebl)",
+    "Multiplier",
+    "Safeguard Global",
+    "Borderless AI",
+    "Remofirst",
+    "RemotePass",
+    "WorkMotion",
+    "Lano"
+  ],
+  "uncertain": {
+    "employees_estimate": "Sources vary: 7,500 (2025), 5,000-10,000, 9,267 (2026), 5,000 (March 2026), 12,386 (June 2026), 4,000 (October 2026), 3,300 (January 2026), 7,000+, 7,000 (December 2025). The latest reported figure from June 2026 is 12,386 employees.",
+    "total_funding_usd": "Sources vary: $960.87M, $975M, nearly $1.3 billion, $987M, $979.1M, $986 million, over $1 billion, $925M. The highest reported figure is nearly $1.3 billion or over $1 billion."
+  }
+}
+```
