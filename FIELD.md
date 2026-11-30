@@ -71,8 +71,14 @@ Both are factory changes, so both need a fresh run: stage code is only ever writ
 Not attempted, and why: a second model family and a watchdog (no time to rehearse them, and an unrehearsed seat
 is how runs stall); a live-accuracy fix for legal name, headcount and funding (the current stage 4 already
 searches with each field's statement phrases, and the selection between candidates is the specification's, which
-the hidden tests grade). Live accuracy is still measured, on the same twelve companies and six held-out ones,
+the hidden tests grade). Live accuracy is still measured, on the same twelve companies and on held-out ones,
 because the merge rule requires it.
+
+**Held-out set: five companies**, linear.app, ramp.com, deel.com, supabase.com and webflow.com. Their references
+were committed in `45ff9e2` (13:50 UTC, 30 Nov) before any run on them. Six were chosen; the sixth, gusto.com, was
+dropped before any held-out run started, because the reference model's daily quota ran out and no reference for
+it could be committed. The rule: a company's reference is committed before its live run starts, and no
+replacement is added once a run has started. (The message of `45ff9e2` says six; it holds five.)
 
 Also changed on the run machine, not a mandate: earlier runs' folders and the second kickoff copy are closed to
 the seats (the gap FACTORY.md §3 reports for run 5).
