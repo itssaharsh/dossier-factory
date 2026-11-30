@@ -1,8 +1,9 @@
 """Grade every saved live response against its reference and print the table in FACTORY.md section 10.
 
   usage (from the repository root):  python3 evaluation/live/grade.py [<domain> ...]
-  With no domains it prints two reports: the twelve companies run first, then the five held-out companies, whose
-  references were committed and checked against the companies' own pages before their runs.
+  With no domains it prints three reports: the twelve companies run first; the five held-out companies, whose
+  references were committed and checked against the companies' own pages before their runs; and the second held-out
+  six, whose references come from primary sources only (HELDOUT2.md).
 
 Six core fields per company. The rules, applied the same way to every cell:
   unknown     the service returned no value
@@ -31,6 +32,7 @@ FIELDS = [("legal_name", "legal name"), ("hq_city", "headquarters"), ("ceo", "CE
           ("headcount_range", "headcount"), ("funding_total", "funding")]
 REF_KEY = {"headcount_range": "employees_estimate", "funding_total": "total_funding_usd"}
 HELD_OUT = {"linear.app", "ramp.com", "deel.com", "supabase.com", "webflow.com"}
+SECOND = {"posthog.com", "sentry.io", "gitlab.com", "mercury.com", "elevenlabs.io", "retool.com"}   # HELDOUT2.md
 
 
 def words(x):
@@ -147,6 +149,8 @@ if __name__ == "__main__":
         main(only=set(sys.argv[1:]))
     else:
         print("## The twelve companies run first\n")
-        main(skip=HELD_OUT)
+        main(skip=HELD_OUT | SECOND)
         print("\n## The five held-out companies\n")
         main(only=HELD_OUT)
+        print("\n## The second held-out six (references from primary sources only)\n")
+        main(only=SECOND)
