@@ -94,9 +94,15 @@ over the 19 checked cells alone is reported beside it.
 Also changed on the run machine, not a mandate: earlier runs' folders and the second kickoff copy are closed to
 the seats (the gap FACTORY.md §3 reports for run 5).
 
-## Merge rule and outcome
+## Outcome of run 6: stopped unfinished, not used
 
-Merge to `main` only if all hold: held-out live accuracy beats run 5; `harness check` passes on a fresh
-signed-out clone; `check_numbers.py` and `grade.py` match every document. Otherwise `main` stays as submitted.
+Run 6 was dispatched at 13:31 UTC on 30 Nov and stopped by the operator at 15:46 UTC, 2 h 15 min in, with stage 1
+frozen (at 47 min) and stage 2 still open after two gate rejections. Run 5 had frozen stage 2 at 94 min and
+delivered all four stages in 3 h 04 min, so run 6 could no longer be at least as good on delivery time, and nothing
+from it is in this repository. No human message was sent after its dispatch. Both changes were seen working
+before the stop: `stage-2/RUN.md` named its own folder and the gate ran its commands as written, and the economist
+ran its own measurements in containers and posted a baseline.
 
-Outcome: run 6 was dispatched at 13:31 UTC on 30 Nov. This section is completed when it ends.
+The held-out five were then run once on run 5's stage 4, the one in this repository: 16 of 30 right
+(`FACTORY.md` §10). The evidence added on this branch (run table and its record, matched benchmark, misses and root
+causes, sealed examiner, held-out five) describes run 5 and changes no stage folder, `room.json`, mandate or dispatch.
