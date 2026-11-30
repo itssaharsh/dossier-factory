@@ -1,0 +1,82 @@
+test_01_executives_unknown_without_evidence (test_stage_3.NoCorpusNeeded.test_01_executives_unknown_without_evidence)
+stage-3.md Executives: 'When no title has a selected person, the value is null and the field is ... ok
+test_02_history_shape_and_missing_dossier (test_stage_3.NoCorpusNeeded.test_02_history_shape_and_missing_dossier)
+stage-3.md History: '`fields` holds all seven fields. Each list is in the order the entries were added'; ... ok
+test_03_changes_feed_parameters (test_stage_3.NoCorpusNeeded.test_03_changes_feed_parameters)
+stage-3.md GET /changes: '`since` defaults to 0 ... an integer, 0 or more'; '`limit` defaults to 50, range 1 ... ok
+test_04_as_of_validation_and_boundaries (test_stage_3.NoCorpusNeeded.test_04_as_of_validation_and_boundaries)
+stage-3.md `?as_of=`: 'not an RFC 3339 timestamp with an explicit offset -> 422'; 'No build ... completed ... ok
+test_05_as_of_picks_the_build_by_time_and_sums_spend (test_stage_3.NoCorpusNeeded.test_05_as_of_picks_the_build_by_time_and_sums_spend)
+stage-3.md `?as_of=`: 'the latest build that completed `ready` and whose time is at or before `as_of` ... ... ok
+test_06_failed_builds_do_not_count_for_as_of_or_history (test_stage_3.NoCorpusNeeded.test_06_failed_builds_do_not_count_for_as_of_or_history)
+stage-3.md Changes and corrections: 'A `failed` build adds nothing'; `?as_of=` answers from the latest build ... ok
+test_07_values_parameter_validation (test_stage_3.NoCorpusNeeded.test_07_values_parameter_validation)
+stage-3.md `/values`: '`true_at` missing or not a `YYYY-MM-DD` date, or `as_of` not an RFC 3339 timestamp ... ok
+test_08_values_response_shape_and_empty_answers (test_stage_3.NoCorpusNeeded.test_08_values_response_shape_and_empty_answers)
+stage-3.md `/values`: 'A field with no candidate at `true_at` has `"value": null`, `"true_from": null`, ... ok
+test_09_concurrent_refreshes_add_each_change_once (test_stage_3.NoCorpusNeeded.test_09_concurrent_refreshes_add_each_change_once)
+stage-3.md Changes and corrections: 'Concurrent refreshes of one dossier run one build and so add each entry ... ok
+test_10_export_import_preserves_history_feed_and_as_of (test_stage_3.NoCorpusNeeded.test_10_export_import_preserves_history_feed_and_as_of)
+stage-3.md Upgrades: 'the history and feed of a stage-3 export survive a stage-3 import unchanged. So do its ... ok
+test_11_dossier_carries_two_times_on_every_field (test_stage_3.Timeline.test_11_dossier_carries_two_times_on_every_field)
+stage-3.md Two times per value: 'Candidates gain `true_from` and `learned_at`'; 'Each field ... also carries ... ok
+test_12_first_build_times_are_the_build_time (test_stage_3.Timeline.test_12_first_build_times_are_the_build_time)
+stage-3.md Two times per value: '`learned_at` ... For a candidate, it is the time of the first build that ... ok
+test_13_learned_at_survives_refresh (test_stage_3.Timeline.test_13_learned_at_survives_refresh)
+stage-3.md Two times per value: a candidate gathered again keeps the `learned_at` of the first build that ... ok
+test_14_true_from_follows_effective_then_published (test_stage_3.Timeline.test_14_true_from_follows_effective_then_published)
+stage-3.md Two times per value: '`true_from` ... A page states it in the header line `Effective: <YYYY-MM-DD>`. ... ok
+test_15_history_starts_with_initial_entries (test_stage_3.Timeline.test_15_history_starts_with_initial_entries)
+stage-3.md Changes and corrections: 'A field's first selected value, set by the dossier's first build that ... ok
+test_16_second_build_adds_an_entry_exactly_when_the_value_changed (test_stage_3.Timeline.test_16_second_build_adds_an_entry_exactly_when_the_value_changed)
+stage-3.md Changes and corrections: 'each field whose selected value differs from its selected value before ... ok
+test_17_entry_types_follow_the_true_from_rule (test_stage_3.Timeline.test_17_entry_types_follow_the_true_from_rule)
+stage-3.md Changes and corrections: '`correction`: Both the earlier and the new value are not null, and the ... ok
+test_18_feed_matches_history_and_numbering (test_stage_3.Timeline.test_18_feed_matches_history_and_numbering)
+stage-3.md GET /changes: 'The feed holds every `change` and `correction` entry of every dossier'; '`seq` is a ... FAIL
+test_19_feed_paging (test_stage_3.Timeline.test_19_feed_paging)
+stage-3.md GET /changes: 'lists only entries whose `seq` is greater than [since] ... ordered by `seq` ... ok
+test_20_as_of_returns_the_dossier_as_it_stood (test_stage_3.Timeline.test_20_as_of_returns_the_dossier_as_it_stood)
+stage-3.md `?as_of=`: 'Returns the dossier as this service had it at `as_of`: the fields, candidates and ... FAIL
+test_21_values_at_a_far_future_date_follow_the_selection_rule (test_stage_3.Timeline.test_21_values_at_a_far_future_date_follow_the_selection_rule)
+stage-3.md `/values`: 'Each version holds from its `true_from`'; 'A version whose `true_from` is null holds ... ok
+test_22_values_before_any_true_from_are_empty (test_stage_3.Timeline.test_22_values_before_any_true_from_are_empty)
+stage-3.md `/values`: 'Each version holds from its `true_from`', so on a date before every `true_from` no ... ok
+test_23_unchanged_reads_have_no_provider_cost (test_stage_3.Timeline.test_23_unchanged_reads_have_no_provider_cost)
+stage-1.md 8 Builds: 'Reading a dossier, listing dossiers and every other request except `POST /dossiers` and ... ok
+test_24_executive_candidates_are_supported_by_served_prose (test_stage_3.Timeline.test_24_executive_candidates_are_supported_by_served_prose)
+stage-3.md Executives: 'For Appendix A, each title is a field with these statement phrases and with the format ... ok
+
+======================================================================
+FAIL: test_18_feed_matches_history_and_numbering (test_stage_3.Timeline.test_18_feed_matches_history_and_numbering)
+stage-3.md GET /changes: 'The feed holds every `change` and `correction` entry of every dossier'; '`seq` is a
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_3.py", line 432, in test_18_feed_matches_history_and_numbering
+    self.assertEqual(sorted(got), sorted(want))
+AssertionError: Lists differ: [('as[102 chars]), ('ashgrove-solar.test', 'hq_city', 'change'[1712 chars]00')] != [('as[102 chars]), ('brightwater-labs.test', 'executives', 'co[1603 chars]00')]
+
+First differing element 1:
+('ashgrove-solar.test', 'hq_city', 'change'[59 chars]:00')
+('brightwater-labs.test', 'executives', 'co[145 chars]:00')
+
+First list contains 1 additional elements.
+First extra element 10:
+('tidemark-energy.test', 'founded_year', 'correction', '2018', '2017', '"2025-08-02"', '2026-04-01T09:00:00+00:00')
+
+Diff is 2195 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_20_as_of_returns_the_dossier_as_it_stood (test_stage_3.Timeline.test_20_as_of_returns_the_dossier_as_it_stood)
+stage-3.md `?as_of=`: 'Returns the dossier as this service had it at `as_of`: the fields, candidates and
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_3.py", line 471, in test_20_as_of_returns_the_dossier_as_it_stood
+    self.assertEqual(l.body, self.docs1[d])
+AssertionError: {'dos[218 chars]om': None, 'learned_at': '2026-03-01T09:00:00+[5624 chars]}]}}} != {'dos[218 chars]om': '2026-03-14', 'learned_at': '2026-03-01T0[5640 chars]}]}}}
+Diff is 14284 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 24 tests in 36.274s
+
+FAILED (failures=2)

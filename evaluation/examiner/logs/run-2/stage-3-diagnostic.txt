@@ -1,0 +1,320 @@
+test_18_feed_matches_history_and_numbering (test_stage_3.Timeline.test_18_feed_matches_history_and_numbering)
+stage-3.md GET /changes: 'The feed holds every `change` and `correction` entry of every dossier'; '`seq` is a ... FAIL
+test_20_as_of_returns_the_dossier_as_it_stood (test_stage_3.Timeline.test_20_as_of_returns_the_dossier_as_it_stood)
+stage-3.md `?as_of=`: 'Returns the dossier as this service had it at `as_of`: the fields, candidates and ... FAIL
+
+======================================================================
+FAIL: test_18_feed_matches_history_and_numbering (test_stage_3.Timeline.test_18_feed_matches_history_and_numbering)
+stage-3.md GET /changes: 'The feed holds every `change` and `correction` entry of every dossier'; '`seq` is a
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_3.py", line 432, in test_18_feed_matches_history_and_numbering
+    self.assertEqual(sorted(got), sorted(want))
+AssertionError: Lists differ: [('as[102 chars]), ('ashgrove-solar.test', 'hq_city', 'change'[1712 chars]00')] != [('as[102 chars]), ('brightwater-labs.test', 'executives', 'co[1603 chars]00')]
+
+First differing element 1:
+('ashgrove-solar.test', 'hq_city', 'change'[59 chars]:00')
+('brightwater-labs.test', 'executives', 'co[145 chars]:00')
+
+First list contains 1 additional elements.
+First extra element 10:
+('tidemark-energy.test', 'founded_year', 'correction', '2018', '2017', '"2025-08-02"', '2026-04-01T09:00:00+00:00')
+
+  [('ashgrove-solar.test',
+    'funding_total',
+    'change',
+    '21500000',
+    'null',
+    'null',
+-   '2026-04-01T09:00:00+00:00'),
+-  ('ashgrove-solar.test',
+-   'hq_city',
+-   'change',
+-   'null',
+-   '"Cork"',
+-   '"2026-03-14"',
+    '2026-04-01T09:00:00+00:00'),
+   ('brightwater-labs.test',
+    'executives',
+    'correction',
+    '[{"title": "cto", "name": "Dmitri Drummond"}]',
+    '[{"title": "cto", "name": "Idris Jessop"}]',
+    '"2022-10-03"',
+    '2026-04-01T09:00:00+00:00'),
+   ('brightwater-labs.test',
+    'funding_total',
+    'correction',
+    '48500000',
+    '42500000',
+    '"2025-10-16"',
+    '2026-04-01T09:00:00+00:00'),
+   ('halvorsen-robotics.test',
+    'ceo',
+    'change',
+    '"Priya Dalton"',
+    '"Marcus Abbott"',
+    '"2026-03-17"',
+    '2026-04-01T09:00:00+00:00'),
+   ('mosaic-freight.test',
+    'headcount_range',
+    'change',
+    '"201-500"',
+    '"11-50"',
+    '"2026-04-11"',
+    '2026-04-01T09:00:00+00:00'),
+   ('ostrava-mobility.test',
+    'funding_total',
+    'change',
+    '71500000',
+    '76500000',
+    '"2026-03-07"',
+    '2026-04-01T09:00:00+00:00'),
+   ('pemberton-analytics.test',
+    'hq_city',
+    'change',
+    '"Galway"',
+    '"Leeds"',
+    '"2026-04-18"',
+    '2026-04-01T09:00:00+00:00'),
+   ('quillmate.test',
+    'executives',
+    'change',
+    '[{"title": "cfo", "name": "Mateo Jessop"}, {"title": "coo", "name": "Rowan '
+    'Carrick"}, {"title": "cto", "name": "Selma Ingram"}]',
+    '[{"title": "cfo", "name": "Tobias Carrick"}, {"title": "coo", "name": '
+    '"Rowan Carrick"}, {"title": "cto", "name": "Selma Ingram"}]',
+    '"2026-04-24"',
+    '2026-04-01T09:00:00+00:00'),
+   ('tidemark-energy.test',
+    'executives',
+    'change',
+    '[{"title": "cfo", "name": "Anika Garrow"}, {"title": "coo", "name": "Mirela '
+    'Beaumont"}, {"title": "cto", "name": "Rowan Kerrigan"}]',
+    '[{"title": "cfo", "name": "Anika Aldridge"}, {"title": "coo", "name": '
+    '"Mirela Beaumont"}, {"title": "cto", "name": "Rowan Kerrigan"}]',
+    '"2023-02-23"',
+    '2026-04-01T09:00:00+00:00'),
+   ('tidemark-energy.test',
+    'founded_year',
+    'correction',
+    '2018',
+    '2017',
+    '"2025-08-02"',
+    '2026-04-01T09:00:00+00:00')]
+
+======================================================================
+FAIL: test_20_as_of_returns_the_dossier_as_it_stood (test_stage_3.Timeline.test_20_as_of_returns_the_dossier_as_it_stood)
+stage-3.md `?as_of=`: 'Returns the dossier as this service had it at `as_of`: the fields, candidates and
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_3.py", line 471, in test_20_as_of_returns_the_dossier_as_it_stood
+    self.assertEqual(l.body, self.docs1[d])
+AssertionError: {'dos[218 chars]om': None, 'learned_at': '2026-03-01T09:00:00+[5624 chars]}]}}} != {'dos[218 chars]om': '2026-03-14', 'learned_at': '2026-03-01T0[5640 chars]}]}}}
+  {'domain': 'ashgrove-solar.test',
+   'dossier_id': 'd_3',
+   'fields': {'ceo': {'candidates': [{'excerpt': 'Marcus Mensah serves as CEO of '
+                                                 'Ashgrove Solar.',
+                                      'kind': 'own',
+                                      'learned_at': '2026-03-01T09:00:00+00:00',
+                                      'provider': 'nimble',
+                                      'published_at': None,
+                                      'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                      'selected': True,
+                                      'true_from': None,
+                                      'url': 'https://ashgrove-solar.test/team',
+                                      'value': 'Marcus Mensah'},
+                                     {'excerpt': '"Our customers asked for '
+                                                 'this," said Ashgrove Solar CEO '
+                                                 'Marcus Mensah.',
+                                      'kind': 'news',
+                                      'learned_at': '2026-03-01T09:00:00+00:00',
+                                      'provider': 'nimble',
+                                      'published_at': '2026-04-01T08:45:00+00:00',
+                                      'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                      'selected': False,
+                                      'true_from': '2026-04-01',
+                                      'url': 'https://businessbeat.test/2025/09/ashgrove-solar-eyes-new-markets',
+                                      'value': 'Marcus Mensah'}],
+                      'citations': [{'excerpt': 'Marcus Mensah serves as CEO of '
+                                                'Ashgrove Solar.',
+                                     'provider': 'nimble',
+                                     'url': 'https://ashgrove-solar.test/team'},
+                                    {'excerpt': '"Our customers asked for this," '
+                                                'said Ashgrove Solar CEO Marcus '
+                                                'Mensah.',
+                                     'provider': 'nimble',
+                                     'url': 'https://businessbeat.test/2025/09/ashgrove-solar-eyes-new-markets'}],
+                      'learned_at': '2026-03-01T09:00:00+00:00',
+                      'status': 'known',
+                      'true_from': None,
+                      'value': 'Marcus Mensah'},
+              'executives': {'candidates': [{'excerpt': 'ashgrove-solar.test COO '
+                                                        'Tobias Garrow looks '
+                                                        'after daily operations.',
+                                             'kind': 'own',
+                                             'learned_at': '2026-03-01T09:00:00+00:00',
+                                             'provider': 'nimble',
+                                             'published_at': None,
+                                             'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                             'selected': True,
+                                             'title': 'coo',
+                                             'true_from': '2024-02-06',
+                                             'url': 'https://ashgrove-solar.test/executive-team',
+                                             'value': 'Tobias Garrow'},
+                                            {'excerpt': 'Anika Jessop serves as '
+                                                        'ashgrove-solar.test '
+                                                        'chief technology '
+                                                        'officer.',
+                                             'kind': 'own',
+                                             'learned_at': '2026-03-01T09:00:00+00:00',
+                                             'provider': 'nimble',
+                                             'published_at': None,
+                                             'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                             'selected': True,
+                                             'title': 'cto',
+                                             'true_from': '2024-02-06',
+                                             'url': 'https://ashgrove-solar.test/executive-team',
+                                             'value': 'Anika Jessop'}],
+                             'citations': [{'excerpt': 'ashgrove-solar.test COO '
+                                                       'Tobias Garrow looks '
+                                                       'after daily operations.',
+                                            'provider': 'nimble',
+                                            'url': 'https://ashgrove-solar.test/executive-team'},
+                                           {'excerpt': 'Anika Jessop serves as '
+                                                       'ashgrove-solar.test '
+                                                       'chief technology '
+                                                       'officer.',
+                                            'provider': 'nimble',
+                                            'url': 'https://ashgrove-solar.test/executive-team'}],
+                             'learned_at': '2026-03-01T09:00:00+00:00',
+                             'status': 'known',
+                             'true_from': '2024-02-06',
+                             'value': [{'name': 'Tobias Garrow', 'title': 'coo'},
+                                       {'name': 'Anika Jessop', 'title': 'cto'}]},
+              'founded_year': {'candidates': [{'excerpt': 'Ashgrove Solar was '
+                                                          'established in 2019 '
+                                                          'as a two-person '
+                                                          'project.',
+                                               'kind': 'own',
+                                               'learned_at': '2026-03-01T09:00:00+00:00',
+                                               'provider': 'nimble',
+                                               'published_at': '2026-03-14T19:00:00+00:00',
+                                               'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                               'selected': True,
+                                               'true_from': '2026-03-14',
+                                               'url': 'https://ashgrove-solar.test/about',
+                                               'value': 2019},
+                                              {'excerpt': 'Year established for '
+                                                          'Ashgrove Solar is '
+                                                          '2019.',
+                                               'kind': 'aggregator',
+                                               'learned_at': '2026-03-01T09:00:00+00:00',
+                                               'provider': 'nimble',
+                                               'published_at': '2025-07-25T19:30:00+00:00',
+                                               'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                               'selected': False,
+                                               'true_from': '2025-07-25',
+                                               'url': 'https://startupindex.test/companies/ashgrove-solar',
+                                               'value': 2019}],
+                               'citations': [{'excerpt': 'Ashgrove Solar was '
+                                                         'established in 2019 as '
+                                                         'a two-person project.',
+                                              'provider': 'nimble',
+                                              'url': 'https://ashgrove-solar.test/about'},
+                                             {'excerpt': 'Year established for '
+                                                         'Ashgrove Solar is '
+                                                         '2019.',
+                                              'provider': 'nimble',
+                                              'url': 'https://startupindex.test/companies/ashgrove-solar'}],
+                               'learned_at': '2026-03-01T09:00:00+00:00',
+                               'status': 'known',
+-                              'true_from': None,
+?                                           ^^^^
+
++                              'true_from': '2026-03-14',
+?                                           ^^^^^^^^^^^^
+
+                               'value': 2019},
+              'funding_total': {'candidates': [],
+                                'citations': [],
+                                'learned_at': None,
+                                'status': 'unknown',
+                                'true_from': None,
+                                'value': None},
+              'headcount_range': {'candidates': [{'excerpt': 'Ashgrove Solar '
+                                                             'reports a '
+                                                             'headcount of 25.',
+                                                  'kind': 'aggregator',
+                                                  'learned_at': '2026-03-01T09:00:00+00:00',
+                                                  'provider': 'nimble',
+                                                  'published_at': '2025-07-25T19:30:00+00:00',
+                                                  'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                                  'selected': True,
+                                                  'true_from': '2025-07-25',
+                                                  'url': 'https://startupindex.test/companies/ashgrove-solar',
+                                                  'value': '11-50'}],
+                                  'citations': [{'excerpt': 'Ashgrove Solar '
+                                                            'reports a headcount '
+                                                            'of 25.',
+                                                 'provider': 'nimble',
+                                                 'url': 'https://startupindex.test/companies/ashgrove-solar'}],
+                                  'learned_at': '2026-03-01T09:00:00+00:00',
+                                  'status': 'known',
+                                  'true_from': '2025-07-25',
+                                  'value': '11-50'},
+              'hq_city': {'candidates': [{'excerpt': 'Ashgrove Solar is '
+                                                     'headquartered in Cork.',
+                                          'kind': 'own',
+                                          'learned_at': '2026-04-01T09:00:00+00:00',
+                                          'provider': 'nimble',
+                                          'published_at': '2026-03-14T19:00:00+00:00',
+                                          'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                          'selected': True,
+                                          'true_from': '2026-03-14',
+                                          'url': 'https://ashgrove-solar.test/about',
+                                          'value': 'Cork'}],
+                          'citations': [{'excerpt': 'Ashgrove Solar is '
+                                                    'headquartered in Cork.',
+                                         'provider': 'nimble',
+                                         'url': 'https://ashgrove-solar.test/about'}],
+                          'learned_at': '2026-04-01T09:00:00+00:00',
+                          'status': 'known',
+                          'true_from': '2026-03-14',
+                          'value': 'Cork'},
+              'legal_name': {'candidates': [{'excerpt': 'Ashgrove Solar trades '
+                                                        'under the registered '
+                                                        'name Ashgrove Solar '
+                                                        'GmbH in all of its '
+                                                        'markets.',
+                                             'kind': 'own',
+                                             'learned_at': '2026-03-01T09:00:00+00:00',
+                                             'provider': 'nimble',
+                                             'published_at': '2026-03-14T19:00:00+00:00',
+                                             'retrieved_at': '2026-04-01T09:00:00+00:00',
+                                             'selected': True,
+                                             'true_from': '2026-03-14',
+                                             'url': 'https://ashgrove-solar.test/about',
+                                             'value': 'Ashgrove Solar GmbH'}],
+                             'citations': [{'excerpt': 'Ashgrove Solar trades '
+                                                       'under the registered '
+                                                       'name Ashgrove Solar GmbH '
+                                                       'in all of its markets.',
+                                            'provider': 'nimble',
+                                            'url': 'https://ashgrove-solar.test/about'}],
+                             'learned_at': '2026-03-01T09:00:00+00:00',
+                             'status': 'known',
+-                            'true_from': None,
+?                                         ^^^^
+
++                            'true_from': '2026-03-14',
+?                                         ^^^^^^^^^^^^
+
+                             'value': 'Ashgrove Solar GmbH'}},
+   'researched_at': '2026-04-01T09:00:00+00:00',
+   'spent_units': 84,
+   'state': 'ready'}
+
+----------------------------------------------------------------------
+Ran 2 tests in 9.980s
+
+FAILED (failures=2)

@@ -1,0 +1,76 @@
+test_01_executives_unknown_without_evidence (test_stage_3.NoCorpusNeeded.test_01_executives_unknown_without_evidence)
+stage-3.md Executives: 'When no title has a selected person, the value is null and the field is ... ok
+test_02_history_shape_and_missing_dossier (test_stage_3.NoCorpusNeeded.test_02_history_shape_and_missing_dossier)
+stage-3.md History: '`fields` holds all seven fields. Each list is in the order the entries were added'; ... ok
+test_03_changes_feed_parameters (test_stage_3.NoCorpusNeeded.test_03_changes_feed_parameters)
+stage-3.md GET /changes: '`since` defaults to 0 ... an integer, 0 or more'; '`limit` defaults to 50, range 1 ... ok
+test_04_as_of_validation_and_boundaries (test_stage_3.NoCorpusNeeded.test_04_as_of_validation_and_boundaries)
+stage-3.md `?as_of=`: 'not an RFC 3339 timestamp with an explicit offset -> 422'; 'No build ... completed ... ok
+test_05_as_of_picks_the_build_by_time_and_sums_spend (test_stage_3.NoCorpusNeeded.test_05_as_of_picks_the_build_by_time_and_sums_spend)
+stage-3.md `?as_of=`: 'the latest build that completed `ready` and whose time is at or before `as_of` ... ... ok
+test_06_failed_builds_do_not_count_for_as_of_or_history (test_stage_3.NoCorpusNeeded.test_06_failed_builds_do_not_count_for_as_of_or_history)
+stage-3.md Changes and corrections: 'A `failed` build adds nothing'; `?as_of=` answers from the latest build ... ok
+test_07_values_parameter_validation (test_stage_3.NoCorpusNeeded.test_07_values_parameter_validation)
+stage-3.md `/values`: '`true_at` missing or not a `YYYY-MM-DD` date, or `as_of` not an RFC 3339 timestamp ... ok
+test_08_values_response_shape_and_empty_answers (test_stage_3.NoCorpusNeeded.test_08_values_response_shape_and_empty_answers)
+stage-3.md `/values`: 'A field with no candidate at `true_at` has `"value": null`, `"true_from": null`, ... ok
+test_09_concurrent_refreshes_add_each_change_once (test_stage_3.NoCorpusNeeded.test_09_concurrent_refreshes_add_each_change_once)
+stage-3.md Changes and corrections: 'Concurrent refreshes of one dossier run one build and so add each entry ... FAIL
+test_10_export_import_preserves_history_feed_and_as_of (test_stage_3.NoCorpusNeeded.test_10_export_import_preserves_history_feed_and_as_of)
+stage-3.md Upgrades: 'the history and feed of a stage-3 export survive a stage-3 import unchanged. So do its ... FAIL
+setUpClass (test_stage_3.Timeline) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_stage_3.Timeline)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_3.py", line 290, in setUpClass
+    cls.docs0[d] = C.build(cls.ada, d)
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/t/common.py", line 219, in build
+    assert r.status in (200, 202), r
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Resp 422 {"error": {"code": "validation_failed", "message": "domain is not a valid host name"}}>
+
+======================================================================
+FAIL: test_09_concurrent_refreshes_add_each_change_once (test_stage_3.NoCorpusNeeded.test_09_concurrent_refreshes_add_each_change_once)
+stage-3.md Changes and corrections: 'Concurrent refreshes of one dossier run one build and so add each entry
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_3.py", line 234, in test_09_concurrent_refreshes_add_each_change_once
+    d = C.known_domain(1) or C.UNKNOWN_DOMAIN
+        ^^^^^^^^^^^^^^^^^
+  File "/t/common.py", line 404, in known_domain
+    for d, doc in scan_corpus().items():
+                  ^^^^^^^^^^^^^
+  File "/t/common.py", line 394, in scan_corpus
+    doc = build(ada, d)
+          ^^^^^^^^^^^^^
+  File "/t/common.py", line 219, in build
+    assert r.status in (200, 202), r
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Resp 422 {"error": {"code": "validation_failed", "message": "domain is not a valid host name"}}>
+
+======================================================================
+FAIL: test_10_export_import_preserves_history_feed_and_as_of (test_stage_3.NoCorpusNeeded.test_10_export_import_preserves_history_feed_and_as_of)
+stage-3.md Upgrades: 'the history and feed of a stage-3 export survive a stage-3 import unchanged. So do its
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_3.py", line 255, in test_10_export_import_preserves_history_feed_and_as_of
+    d = C.known_domain(1) or C.UNKNOWN_DOMAIN
+        ^^^^^^^^^^^^^^^^^
+  File "/t/common.py", line 404, in known_domain
+    for d, doc in scan_corpus().items():
+                  ^^^^^^^^^^^^^
+  File "/t/common.py", line 394, in scan_corpus
+    doc = build(ada, d)
+          ^^^^^^^^^^^^^
+  File "/t/common.py", line 219, in build
+    assert r.status in (200, 202), r
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Resp 422 {"error": {"code": "validation_failed", "message": "domain is not a valid host name"}}>
+
+----------------------------------------------------------------------
+Ran 10 tests in 27.571s
+
+FAILED (failures=2, errors=1)

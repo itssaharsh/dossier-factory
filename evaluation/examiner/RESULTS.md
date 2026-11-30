@@ -14,7 +14,7 @@ corpus. No test file changed after the seal: `sha256sum -c SHA256SUMS` passes on
 | 4 | 24 | 24 | 0 | 0 | 0 |
 | **All** | **96** | **94** | **2** | **0** | **0** |
 
-Full output: `logs/run-2/stage-1.log` … `stage-4.log`.
+Full output: `logs/run-2/stage-1.txt` … `stage-4.txt`.
 
 ## The two failures, both in stage 3
 
@@ -23,7 +23,7 @@ Full output: `logs/run-2/stage-1.log` … `stage-4.log`.
 | `test_20_as_of_returns_the_dossier_as_it_stood` | For a snapshot at the time of the latest build, `GET /dossiers/{domain}?as_of=` returns a field's `true_from` as null where the plain `GET` returns `2026-03-14`. The value was selected by the first build from a page with no date; the page was redated before the second build, the value stayed the same, and the selected candidate in the same `as_of` response carries `2026-03-14`. The specification says a selected value's `true_from` is that of its selected candidate. Seen on two fields of the sample corpus | **The service.** A defect in frozen stage 3 that neither the factory's probes nor the shipped checks caught. It is left as it is: stage folders are never edited by hand |
 | `test_18_feed_matches_history_and_numbering` | The feed holds one entry the test did not expect: a `change` from null to "Cork" for a field that was unknown after the first build | **The test.** It expects a feed entry only between two history entries. The specification says a field that is unknown after the first build "gets its first entry when it first gets a value, and that entry is a `change`"; the service does that |
 
-`logs/run-2/stage-3-diagnostic.log` is those two tests run once more with the full difference printed (the same
+`logs/run-2/stage-3-diagnostic.txt` is those two tests run once more with the full difference printed (the same
 files, started with `unittest.TestCase.maxDiff = None`); it is how the two rows above were read.
 
 ## The first pass, discarded for an operator mistake

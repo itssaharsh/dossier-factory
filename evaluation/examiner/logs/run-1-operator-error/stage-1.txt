@@ -1,0 +1,95 @@
+test_05_signup_shape_duplicate_and_token (test_stage_1.Auth.test_05_signup_shape_duplicate_and_token)
+stage-1.md 6: `POST /auth/signup -> 201 { "user_id", "display_name", "token" }`; 'Email already ... ok
+test_06_signup_validation_and_types (test_stage_1.Auth.test_06_signup_validation_and_types)
+stage-1.md 6 table: password shorter than 8 -> 422; email not `local@domain` -> 422; display_name ... ok
+test_07_login_failures_and_multiple_tokens (test_stage_1.Auth.test_07_login_failures_and_multiple_tokens)
+stage-1.md 6: 'Wrong password or unknown email on login -> 401 `unauthenticated`'; 'An account may have ... ok
+test_08_bearer_token_edge_cases (test_stage_1.Auth.test_08_bearer_token_edge_cases)
+stage-1.md 6: 'A request to such an endpoint that lacks a valid token is 401 `unauthenticated`, even when ... ok
+test_09_idempotency_key_required_and_bounded (test_stage_1.Dossiers.test_09_idempotency_key_required_and_bounded)
+stage-1.md 7 table: 'Header absent or empty -> 400 `missing_idempotency_key`'; 5 Shared ranges: ... ok
+test_10_invalid_domains_and_types (test_stage_1.Dossiers.test_10_invalid_domains_and_types)
+stage-1.md 4 Domains: the normalised domain must be 'two or more labels ... each label 1 to 63 characters ... ok
+test_11_domain_normalisation (test_stage_1.Dossiers.test_11_domain_normalisation)
+stage-1.md 4 Domains: 'surrounding whitespace removed, lowercased, one trailing `.` removed, and one ... ok
+test_12_existing_dossier_200_and_unknown_404 (test_stage_1.Dossiers.test_12_existing_dossier_200_and_unknown_404)
+stage-1.md 8 POST /dossiers: 'When a dossier already exists ... starts no build and returns 200'; GET and ... ok
+test_13_building_state_shape_and_refresh_while_building (test_stage_1.Dossiers.test_13_building_state_shape_and_refresh_while_building)
+stage-1.md 8 GET: 'Before the first build completes `ready`, every field is `unknown`'; 'researched_at is ... ok
+test_14_reset_during_build_leaves_no_trace (test_stage_1.Dossiers.test_14_reset_during_build_leaves_no_trace)
+stage-1.md 3.3: 'A build still running when reset is called must not change the state that follows the ... ok
+test_15_replay_returns_original_response_without_provider_calls (test_stage_1.Dossiers.test_15_replay_returns_original_response_without_provider_calls)
+stage-1.md 7: 'Replay: same key, same body -> 200, body identical to the original response'; 'A ... ok
+test_16_key_reuse_conflicts_and_scoping (test_stage_1.Dossiers.test_16_key_reuse_conflicts_and_scoping)
+stage-1.md 7: 'Same key, different body -> 409 `idempotency_key_reuse`'; 'Acme-Robotics.test and ... ok
+test_17_failed_requests_free_the_key_and_claimed_key_beats_validation (test_stage_1.Dossiers.test_17_failed_requests_free_the_key_and_claimed_key_beats_validation)
+stage-1.md 7: 'Key reused after the original request failed with 4xx -> Treated as a first use'; 'an ... ok
+test_18_refresh_idempotency_and_body_ignored (test_stage_1.Dossiers.test_18_refresh_idempotency_and_body_ignored)
+stage-1.md 7: '`POST /dossiers/{domain}/refresh` takes no body; any body sent to it is ignored and plays ... ok
+test_19_concurrent_requests_one_dossier_one_build (test_stage_1.Dossiers.test_19_concurrent_requests_one_dossier_one_build)
+stage-1.md 7: 'For concurrent identical requests with an unused key, exactly one returns the normal ... ok
+test_20_list_filter_order_paging (test_stage_1.Dossiers.test_20_list_filter_order_paging)
+stage-1.md 8 GET /dossiers: 'Dossiers are ordered by domain ascending'; 'q ... only dossiers whose domain ... ok
+test_21_list_parameter_validation (test_stage_1.Dossiers.test_21_list_parameter_validation)
+stage-1.md 5: 'limit integer 1 to 200', 'offset integer 0 or more', otherwise 422 `validation_failed`; ... ok
+test_22_unknown_company_is_all_unknown (test_stage_1.Dossiers.test_22_unknown_company_is_all_unknown)
+stage-1.md 4 Evidence: 'A field is `unknown` when no evidence supports a value for it'; 8 Builds: a build ... ok
+test_23_spending_matches_provider_calls_and_cap (test_stage_1.Dossiers.test_23_spending_matches_provider_calls_and_cap)
+stage-1.md 9 Providers and cost / 1: 'No build of a dossier spends more than 80 units'; 8 GET: ... FAIL
+test_24_all_providers_failing_fails_the_build_and_keeps_fields (test_stage_1.Dossiers.test_24_all_providers_failing_fails_the_build_and_keeps_fields)
+stage-1.md 8 Builds: 'ends in ... `failed` when none of its provider calls succeeded. A failed build leaves ... ok
+test_27_export_import_round_trip_preserves_everything (test_stage_1.ExportImport.test_27_export_import_round_trip_preserves_everything)
+stage-1.md 10: export is 200 with `track: "dossier"`, `format_version: 1` and `state`; import 'atomically ... ok
+test_28_invalid_imports_change_nothing (test_stage_1.ExportImport.test_28_invalid_imports_change_nothing)
+stage-1.md 10: 'Invalid JSON follows section 5; missing fields, wrong track/version or an invalid state ... ok
+setUpClass (test_stage_1.KnownCompany) ... ERROR
+test_01_health (test_stage_1.Platform.test_01_health)
+stage-1.md 3.2 Health: `GET /health -> 200 {"status": "ok"}`. ... ok
+test_02_reset_replaces_all_state (test_stage_1.Platform.test_02_reset_replaces_all_state)
+stage-1.md 3.3 Reset: 'subsequent requests must see only that fixture: no users other than the seeded ... ok
+test_03_reset_duplicate_email_rejected_and_changes_nothing (test_stage_1.Platform.test_03_reset_duplicate_email_rejected_and_changes_nothing)
+stage-1.md 4 Fixture format: 'A fixture with two users sharing an email is a reset error: 422 ... ok
+test_04_clock_moves_forward_only_and_stamps_builds (test_stage_1.Platform.test_04_clock_moves_forward_only_and_stamps_builds)
+stage-1.md 3.4 Clock: 'A `now` earlier than the clock's current time is 422 `validation_failed` and ... ok
+
+======================================================================
+ERROR: setUpClass (test_stage_1.KnownCompany)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_1.py", line 423, in setUpClass
+    cls.domain = C.known_domain(2)
+                 ^^^^^^^^^^^^^^^^^
+  File "/t/common.py", line 404, in known_domain
+    for d, doc in scan_corpus().items():
+                  ^^^^^^^^^^^^^
+  File "/t/common.py", line 394, in scan_corpus
+    doc = build(ada, d)
+          ^^^^^^^^^^^^^
+  File "/t/common.py", line 219, in build
+    assert r.status in (200, 202), r
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Resp 422 {"error": {"code": "validation_failed", "message": "domain is not a valid host name"}}>
+
+======================================================================
+FAIL: test_23_spending_matches_provider_calls_and_cap (test_stage_1.Dossiers.test_23_spending_matches_provider_calls_and_cap)
+stage-1.md 9 Providers and cost / 1: 'No build of a dossier spends more than 80 units'; 8 GET:
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_1.py", line 378, in test_23_spending_matches_provider_calls_and_cap
+    domain = (C.known_domain(1) or C.UNKNOWN_DOMAIN)
+              ^^^^^^^^^^^^^^^^^
+  File "/t/common.py", line 404, in known_domain
+    for d, doc in scan_corpus().items():
+                  ^^^^^^^^^^^^^
+  File "/t/common.py", line 394, in scan_corpus
+    doc = build(ada, d)
+          ^^^^^^^^^^^^^
+  File "/t/common.py", line 219, in build
+    assert r.status in (200, 202), r
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Resp 422 {"error": {"code": "validation_failed", "message": "domain is not a valid host name"}}>
+
+----------------------------------------------------------------------
+Ran 26 tests in 74.349s
+
+FAILED (failures=1, errors=1)

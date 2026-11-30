@@ -1,0 +1,45 @@
+test_01_unknown_company_has_no_candidates (test_stage_2.NoCorpusNeeded.test_01_unknown_company_has_no_candidates)
+stage-2.md Candidates: 'A field with no candidate has `"candidates": []` and is `unknown`'; Status: ... ok
+test_02_building_dossier_has_empty_candidates (test_stage_2.NoCorpusNeeded.test_02_building_dossier_has_empty_candidates)
+stage-2.md Candidates: 'Each field gains `candidates`'; stage-1.md 8: 'Before the first build completes ... ok
+test_03_build_time_is_the_time_the_request_was_received (test_stage_2.NoCorpusNeeded.test_03_build_time_is_the_time_the_request_was_received)
+stage-1.md 8 Builds: 'A build's time is the clock's time when the request that started it was received'; ... ok
+test_04_json_for_api_requests_html_for_browsers (test_stage_2.NoCorpusNeeded.test_04_json_for_api_requests_html_for_browsers)
+stage-2.md Screens: 'The browser and the API share `/dossiers/{domain}`. Return the UI for `Accept: ... ok
+test_05_browser_routes_reachable_by_url (test_stage_2.NoCorpusNeeded.test_05_browser_routes_reachable_by_url)
+stage-2.md Screens: routes `/`, `/signup`, `/login` 'must be reachable by URL' and serve the UI to a ... ok
+test_06_rate_limited_provider_does_not_fail_the_build (test_stage_2.NoCorpusNeeded.test_06_rate_limited_provider_does_not_fail_the_build)
+stage-2.md Rate limits: 'From this stage a provider may answer any call with 429. A call answered 429 ... ok
+test_07_failing_research_still_ready (test_stage_2.NoCorpusNeeded.test_07_failing_research_still_ready)
+stage-2.md Candidates: candidates come from page text; a research run that fails must not stop the build ... ok
+test_08_all_providers_failing_leaves_empty_candidates (test_stage_2.NoCorpusNeeded.test_08_all_providers_failing_leaves_empty_candidates)
+stage-1.md 8: a build fails 'when none of its provider calls succeeded' and 'leaves the fields as they ... ok
+test_09_idempotent_replay_and_refresh_still_hold (test_stage_2.NoCorpusNeeded.test_09_idempotent_replay_and_refresh_still_hold)
+stage-1.md 7 (continues to apply): 'Replay: same key, same body -> 200, body identical to the original ... ok
+test_10_candidates_follow_the_selection_rule (test_stage_2.WithCompany.test_10_candidates_follow_the_selection_rule)
+stage-2.md The selection rule: rank by authority (`own` and `filing` equal and highest, then `news`, then ... ok
+test_11_candidate_excerpts_are_served_prose_and_support_the_value (test_stage_2.WithCompany.test_11_candidate_excerpts_are_served_prose_and_support_the_value)
+stage-2.md Candidates: '`url`, `excerpt` and `provider` follow the citation rules in section 4' (copied from ... ok
+test_12_kind_and_published_at_come_from_the_page_header (test_stage_2.WithCompany.test_12_kind_and_published_at_come_from_the_page_header)
+stage-2.md Page kind and publication time: '`Kind: own|filing|news|aggregator`' is the page's kind; 'A page ... ok
+test_13_contested_fields_keep_a_value_and_cite_only_it (test_stage_2.WithCompany.test_13_contested_fields_keep_a_value_and_cite_only_it)
+stage-2.md Status: '`contested` - The field's candidates carry two or more different values'; 'A `contested` ... ok
+test_14_known_means_all_candidates_agree (test_stage_2.WithCompany.test_14_known_means_all_candidates_agree)
+stage-2.md Status: '`known` - The field has candidates, and they all have the same value'. ... ok
+test_15_list_shows_the_selected_legal_name (test_stage_2.WithCompany.test_15_list_shows_the_selected_legal_name)
+stage-2.md Status: '`GET /dossiers` is unchanged. The `legal_name` it lists is the selected value.' ... ok
+test_16_refresh_restamps_candidates_and_is_deterministic (test_stage_2.WithCompany.test_16_refresh_restamps_candidates_and_is_deterministic)
+stage-2.md Candidates: '`retrieved_at` is the time of the build that gathered the candidate'; Selection ... ok
+test_17_fields_stay_those_of_the_last_ready_build_while_refreshing (test_stage_2.WithCompany.test_17_fields_stay_those_of_the_last_ready_build_while_refreshing)
+stage-1.md 8 GET: 'While a later build runs, `fields` are those of the last build that completed ... ok
+test_18_candidate_provider_is_one_that_served_the_text (test_stage_2.WithCompany.test_18_candidate_provider_is_one_that_served_the_text)
+stage-2.md Candidates: 'A candidate's `provider` is a provider that served the text its excerpt is taken ... ok
+test_19_candidates_survive_export_import (test_stage_2.WithCompany.test_19_candidates_survive_export_import)
+stage-1.md 10 with stage-2.md: import 'preserves ... dossiers with their ids, states, fields, citations'; ... ok
+test_20_selected_value_never_depends_on_other_dossiers (test_stage_2.WithCompany.test_20_selected_value_never_depends_on_other_dossiers)
+stage-2.md goal 3: 'the same candidates always yield the same value'. Two users reading the same dossier ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 93.639s
+
+OK

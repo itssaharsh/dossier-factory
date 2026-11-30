@@ -1,0 +1,39 @@
+test_01_unknown_company_has_no_candidates (test_stage_2.NoCorpusNeeded.test_01_unknown_company_has_no_candidates)
+stage-2.md Candidates: 'A field with no candidate has `"candidates": []` and is `unknown`'; Status: ... ok
+test_02_building_dossier_has_empty_candidates (test_stage_2.NoCorpusNeeded.test_02_building_dossier_has_empty_candidates)
+stage-2.md Candidates: 'Each field gains `candidates`'; stage-1.md 8: 'Before the first build completes ... ok
+test_03_build_time_is_the_time_the_request_was_received (test_stage_2.NoCorpusNeeded.test_03_build_time_is_the_time_the_request_was_received)
+stage-1.md 8 Builds: 'A build's time is the clock's time when the request that started it was received'; ... ok
+test_04_json_for_api_requests_html_for_browsers (test_stage_2.NoCorpusNeeded.test_04_json_for_api_requests_html_for_browsers)
+stage-2.md Screens: 'The browser and the API share `/dossiers/{domain}`. Return the UI for `Accept: ... ok
+test_05_browser_routes_reachable_by_url (test_stage_2.NoCorpusNeeded.test_05_browser_routes_reachable_by_url)
+stage-2.md Screens: routes `/`, `/signup`, `/login` 'must be reachable by URL' and serve the UI to a ... ok
+test_06_rate_limited_provider_does_not_fail_the_build (test_stage_2.NoCorpusNeeded.test_06_rate_limited_provider_does_not_fail_the_build)
+stage-2.md Rate limits: 'From this stage a provider may answer any call with 429. A call answered 429 ... ok
+test_07_failing_research_still_ready (test_stage_2.NoCorpusNeeded.test_07_failing_research_still_ready)
+stage-2.md Candidates: candidates come from page text; a research run that fails must not stop the build ... ok
+test_08_all_providers_failing_leaves_empty_candidates (test_stage_2.NoCorpusNeeded.test_08_all_providers_failing_leaves_empty_candidates)
+stage-1.md 8: a build fails 'when none of its provider calls succeeded' and 'leaves the fields as they ... ok
+test_09_idempotent_replay_and_refresh_still_hold (test_stage_2.NoCorpusNeeded.test_09_idempotent_replay_and_refresh_still_hold)
+stage-1.md 7 (continues to apply): 'Replay: same key, same body -> 200, body identical to the original ... ok
+setUpClass (test_stage_2.WithCompany) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_stage_2.WithCompany)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_2.py", line 121, in setUpClass
+    cls.scan = C.scan_corpus()
+               ^^^^^^^^^^^^^^^
+  File "/t/common.py", line 394, in scan_corpus
+    doc = build(ada, d)
+          ^^^^^^^^^^^^^
+  File "/t/common.py", line 219, in build
+    assert r.status in (200, 202), r
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Resp 422 {"error": {"code": "validation_failed", "message": "domain is not a valid host name"}}>
+
+----------------------------------------------------------------------
+Ran 9 tests in 57.038s
+
+FAILED (errors=1)

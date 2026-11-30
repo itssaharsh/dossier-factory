@@ -1,0 +1,71 @@
+test_01_batch_validation (test_stage_4.Batches.test_01_batch_validation)
+stage-4.md POST /batches: '`domains` missing, empty or longer than 50 entries', an invalid entry, two entries ... ok
+test_02_batch_auth_and_key_requirements (test_stage_4.Batches.test_02_batch_auth_and_key_requirements)
+stage-4.md Batches: '`POST /batches` ... An idempotent write path. `Idempotency-Key` is required; see ... ok
+test_03_batch_response_shape_and_completion (test_stage_4.Batches.test_03_batch_response_shape_and_completion)
+stage-4.md POST /batches: 202 `{ batch_id, state: running, budget_units, spent_units, dossiers }`; '`dossiers` ... ok
+test_04_batch_spend_is_the_sum_of_its_builds_and_within_caps (test_stage_4.Batches.test_04_batch_spend_is_the_sum_of_its_builds_and_within_caps)
+stage-4.md Batches: '`spent_units` is the total cost of the provider calls the batch's builds made. It never ... ok
+test_05_batch_never_exceeds_a_small_shared_budget (test_stage_4.Batches.test_05_batch_never_exceeds_a_small_shared_budget)
+stage-4.md Batches: 'When the budget would be exceeded by a further call, the batch makes no more provider ... ok
+test_06_existing_dossiers_are_not_researched_by_a_batch (test_stage_4.Batches.test_06_existing_dossiers_are_not_researched_by_a_batch)
+stage-4.md Batches: 'A domain that already has a dossier is not researched by the batch and costs it ... ok
+test_07_batch_idempotency (test_stage_4.Batches.test_07_batch_idempotency)
+stage-4.md: 'There are three idempotent write paths'; stage-1.md 7: replay -> 200 with the original body, 'a ... ok
+test_08_concurrent_identical_batch_requests_start_one_batch (test_stage_4.Batches.test_08_concurrent_identical_batch_requests_start_one_batch)
+stage-1.md 7: 'For concurrent identical requests with an unused key, exactly one returns the normal response. ... ok
+test_09_batches_belong_to_their_creator (test_stage_4.Batches.test_09_batches_belong_to_their_creator)
+stage-4.md Batches: 'A batch belongs to the user who created it; another user's batch is 404 `not_found`'; ... ok
+test_10_batch_of_established_dossiers_is_done_at_once (test_stage_4.Batches.test_10_batch_of_established_dossiers_is_done_at_once)
+stage-4.md GET /batches: '`state` is `running` while any of its builds runs, then `done`'; a batch whose ... ok
+test_11_batch_state_survives_export_import (test_stage_4.Batches.test_11_batch_state_survives_export_import)
+stage-4.md Upgrades and stage-1.md 10: export/import 'preserves ... completed idempotent request bodies and ... ok
+test_12_build_survives_a_provider_that_always_errors (test_stage_4.ProviderFailure.test_12_build_survives_a_provider_that_always_errors)
+stage-4.md Provider failure: 'A build in which every call to one or more providers fails, while `nimble` ... ok
+test_13_build_survives_failing_research_runs (test_stage_4.ProviderFailure.test_13_build_survives_failing_research_runs)
+stage-4.md Provider failure: 'A build in which every research run fails, while searches and extracts are ... ok
+test_14_every_provider_failing_fails_the_build_in_time (test_stage_4.ProviderFailure.test_14_every_provider_failing_fails_the_build_in_time)
+stage-4.md Provider failure: 'A build in which every call to every provider fails completes `failed`, within ... ok
+test_15_batch_with_failing_providers_still_finishes_within_budget (test_stage_4.ProviderFailure.test_15_batch_with_failing_providers_still_finishes_within_budget)
+stage-4.md Provider failure with Batches: errors cost nothing and a batch's builds 'complete with the pages ... ok
+test_16_permanent_rate_limit_on_one_provider (test_stage_4.ProviderFailure.test_16_permanent_rate_limit_on_one_provider)
+stage-4.md Provider failure: 'A provider may answer a call with an error (any 5xx status, or 429). The build ... ok
+test_23_corroborated_since_is_stable_across_refresh (test_stage_4.Refreshing.test_23_corroborated_since_is_stable_across_refresh)
+stage-4.md Origins: 'A new selected value starts with none' standing origins; standing origins are those ... FAIL
+setUpClass (test_stage_4.Sources) ... ERROR
+
+======================================================================
+ERROR: setUpClass (test_stage_4.Sources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_4.py", line 406, in setUpClass
+    cls.docs = {d: C.build(cls.ada, d) for d in C.CANDIDATE_DOMAINS + [C.UNKNOWN_DOMAIN]}
+                   ^^^^^^^^^^^^^^^^^^^
+  File "/t/common.py", line 219, in build
+    assert r.status in (200, 202), r
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Resp 422 {"error": {"code": "validation_failed", "message": "domain is not a valid host name"}}>
+
+======================================================================
+FAIL: test_23_corroborated_since_is_stable_across_refresh (test_stage_4.Refreshing.test_23_corroborated_since_is_stable_across_refresh)
+stage-4.md Origins: 'A new selected value starts with none' standing origins; standing origins are those
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/t/test_stage_4.py", line 381, in test_23_corroborated_since_is_stable_across_refresh
+    d = C.known_domain(1) or C.UNKNOWN_DOMAIN
+        ^^^^^^^^^^^^^^^^^
+  File "/t/common.py", line 404, in known_domain
+    for d, doc in scan_corpus().items():
+                  ^^^^^^^^^^^^^
+  File "/t/common.py", line 394, in scan_corpus
+    doc = build(ada, d)
+          ^^^^^^^^^^^^^
+  File "/t/common.py", line 219, in build
+    assert r.status in (200, 202), r
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: <Resp 422 {"error": {"code": "validation_failed", "message": "domain is not a valid host name"}}>
+
+----------------------------------------------------------------------
+Ran 17 tests in 59.622s
+
+FAILED (failures=1, errors=1)
