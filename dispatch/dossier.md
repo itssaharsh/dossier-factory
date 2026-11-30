@@ -7,9 +7,9 @@ Specifications, one per stage. Open each only when its stage starts, and stage N
 - stage 4: {KIT}/challenges/dossier/spec/stage-4.md
 The test environment the specifications refer to (the mock web, with its README): {KIT}/challenges/dossier/web/
 
-Repository: every seat has its own clone of the result repository at {RUN}/seats/<seat>; push to origin main. Stage N lives in stage-N/ at the repository root. When stage N is frozen, copy stage-N/ to stage-(N+1)/ and extend the copy; earlier folders never change. Each stage folder is a complete service on its own: source, Dockerfile, RUN.md with exact build and start steps, and its acceptance/ folder. Committed files name no folder of this machine: take such paths from environment variables or relative to the repository.
+Repository: every seat has its own clone of the result repository at {RUN}/seats/<seat>; push to origin main. Stage N lives in stage-N/ at the repository root. When stage N is frozen, copy stage-N/ to stage-(N+1)/ and extend the copy; earlier folders never change. Each stage folder is a complete service on its own: source, Dockerfile, RUN.md with exact build and start steps, and its acceptance/ folder. The organisers follow each folder's RUN.md as written, so it must name that folder and its own image, never an earlier stage's. Committed files name no folder of this machine: take such paths from environment variables or relative to the repository.
 
-Python for probes, local runs and browser checks: {PROBE_PY} (Playwright and Chromium are installed for it).
+Python for probes, local runs and browser checks: {PROBE_PY} (Playwright and Chromium are installed for it). On this machine a seat's own shell may be refused when it tries to listen on a network port: start anything that listens (the mock web, the service) in a Docker container, as the mock web's README shows, and reach it from there. Every seat can do this, so every seat that owns a measurement runs it itself.
 
 Checks: only @quality-gate runs them, one at a time, from {KIT_FULL} with its .venv activated:
   python -m harness run --track dossier --repo <gate clone> --stage N --out {RUN}/checks/<new folder name>
