@@ -21,7 +21,7 @@ Every command runs from the root of a fresh clone. "Kit" is a checkout of the or
 | The sealed examiner's 94 of 96 (`examiner/RESULTS.md`) | `sha256sum -c SHA256SUMS` in `evaluation/examiner/`, then its `README.md`: one stage's service and the mock web running, `python3 -m unittest test_stage_<n> -v` with `DOSSIER_DOMAINS` set to the twelve sample company names | Docker, the kickoff package |
 | A new live response | `GEMINI_API_KEY=… python3 evaluation/live/reference.py <domain>` first, then `NIMBLE_API_KEY=… evaluation/live/run_live.sh <domain>` | Docker, both keys |
 | No seat opened the checks, harness, answer key or another run | `python3 evaluation/path_audit.py room.json` | Python 3 only |
-| Run any stage by hand | the four-row table in `README.md` and `RUN_OVERRIDES.md`; the record of doing it is `run-by-hand.log` | Docker |
+| Run any stage by hand | the four-row table in `README.md` and `RUN_OVERRIDES.md`; the record of doing it is `run-by-hand.txt` | Docker |
 
 Not reproducible from this repository, and said so where it is quoted: the seats' Claude Code session logs (kept on the
 run machine; `costs/` holds their totals), the practice-track run's room and spend, and the Playwright script that
