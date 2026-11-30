@@ -88,12 +88,11 @@ mandate says to build "following RUN.md exactly"; it printed the stale stage-2 f
 the folder with its own command, so the file was never tested. The check that would have caught it compares the
 folder and image names in a `RUN.md` with the folder it sits in.
 
-**Missed by every check in the run.** After the run, a separate agent that never saw this repository wrote 96
-acceptance tests from the four specifications alone; they were hashed and committed before any was run
-(`evaluation/examiner/`). 94 pass on the frozen folders. One failure is the test's own. The other is a defect
-in stage 3: an `as_of` response gives a field's `true_from` as null when the page was redated after the value was
-first selected, where the plain response gives the date. The analyst's probes, the gate and the shipped checks
-all passed it.
+**A second reader, after the run.** A separate agent that never saw this repository wrote 96 acceptance tests
+from the four specifications alone; they were hashed and committed before any was run (`evaluation/examiner/`).
+94 pass on the frozen folders. One failure is the test's own. The other is the `?as_of=` behaviour in §10
+("Past-date answers"): the test and the analyst's ruling RUL3-9 read the specification differently, and the
+organisers' tests decide which is right.
 
 **Planted faults.** After the run, `tools/faultline.py` planted 10 random faults (fixed seed) in a copy of
 each frozen stage's product code and ran both check suites against every copy.
