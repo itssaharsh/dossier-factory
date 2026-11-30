@@ -220,7 +220,21 @@ worked from those numbers and from an offline replay of the mock's search rankin
 The figures are the gate's runs of that script, as posted in its verdicts and in the final report
 (`room.json`); each stage's `acceptance/COSTS.md` holds the cost model and the workload. They are on the
 sample corpus, with the factory's own oracle and one seed, and no other research strategy was measured for
-comparison. **Baseline.** The economist's script has a baseline, every available operation once per company, that the run never
+comparison. **Matched benchmark, measured after the run** (`evaluation/economy_benchmark.py`, output in
+`evaluation/economy-benchmark.json`). Same workload for both methods: the 12 sample companies at mock epochs 0 and 1,
+24 first builds each, spend from the mock's own log, the analyst's oracle unchanged, six core fields, and an unknown
+field never counted as correct.
+
+| Method | Builds | Units | Right | Wrong | Unknown | Units per correct field |
+|---|---|---|---|---|---|---|
+| Submitted stage 4, unchanged | 24 | 1,072 | 138 | 0 | 6 | **7.77** |
+| Baseline: research only (one exact-domain search and one Nimble research run per build) | 24 | 624 | 16 | 4 | 124 | 39.0 |
+
+The baseline answers only where the mock's research has an entry (20 of 144 fields), and 4 of those are traps whose
+citation does not support the claim; the service leaves those unknown. The 6.37 above is the original figure:
+12 companies, one epoch, seven fields, with a correctly unknown field counted as correct.
+
+**Every-operation-once baseline.** The economist's script also has a spend-only baseline, every available operation once per company, that the run never
 executed; run after the fact (`evaluation/economy-baseline.json`), it spends 1,068 units for the same 12 companies, 89
 each, over the 80-unit cap. The stage-4 service spends 535 with 84 of 84 fields correct: half the spend, and
 6.37 units per correct field against at least 12.7 for the baseline even if it got every field right.

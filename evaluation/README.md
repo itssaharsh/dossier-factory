@@ -15,6 +15,7 @@ Every command runs from the root of a fresh clone. "Kit" is a checkout of the or
 | Gates 1, 2 and the mandate part of gate 4 | from the kit: `python -m harness check <clone> --track dossier` | kit |
 | Mandates name no track term | `python3 tools/mandate_lint.py --mandates mandates --vocabulary <kit>/challenges/dossier/vocabulary.json --seats team-lead,spec-analyst,builder-one,builder-two,quality-gate,cost-economist` | kit |
 | Planted faults: probes 26 of 40, public checks 11 of 40, probes clean 12 of 12 | `KIT=<kit> PROBE_PYTHON=<python with playwright> evaluation/faultline.sh <out dir>` (about 3 h 45 min; same seed, same 40 faults) | Docker, kit, Playwright Chromium |
+| Research economy: 7.77 against 39.0 units per correct field | start the mock web and the stage-4 service (as in `demo.sh`), then `python3 -I evaluation/economy_benchmark.py --service <service URL> --mock <mock URL> --admin-token <token> --corpus <kit>/challenges/dossier/web/corpus/sample` (about 15 s) | Docker, kit |
 | Live accuracy table (`FACTORY.md` §10) | `python3 evaluation/live/grade.py` regrades the saved responses | Python 3 only |
 | A new live response | `GEMINI_API_KEY=… python3 evaluation/live/reference.py <domain>` first, then `NIMBLE_API_KEY=… evaluation/live/run_live.sh <domain>` | Docker, both keys |
 | No seat opened the checks, harness, answer key or another run | `python3 evaluation/path_audit.py room.json` | Python 3 only |
@@ -36,6 +37,7 @@ captured `ui/` (the same screens can be audited with `tools/uiaudit.py`).
 | `toy-harness-summary.json` | the same six mandates on the practice track, in isolated mode |
 | `check_numbers.py` | recomputes the numbers quoted in `README.md` and `FACTORY.md` from `room.json`, the git history and this folder |
 | `faultline.sh` | the planted-fault run end to end: plan, both check suites on every faulty copy, three clean probe runs per stage |
+| `economy_benchmark.py`, `economy-benchmark.json` | the matched benchmark: the submitted stage 4 and a research-only baseline on 12 companies x 2 epochs, same oracle, unknown never correct |
 | `economy-baseline.json` | the economist's own baseline (every available operation once per company) on the 12 sample companies: `python3 -I stage-4/acceptance/measure.py --mock <mock web URL> --admin-token <token> --corpus <kit>/challenges/dossier/web/corpus/sample --baseline` |
 | `path_audit.py` | lists every tool call by a non-gate seat that names the second kickoff copy, the harness, the checks, the answer key or another run's folder, or searches `/work` broadly (`FACTORY.md` §3): `python3 evaluation/path_audit.py room.json` |
 | `ui/` | the stage-2 screens at 1280 and 375 pixels, from the frozen folder on the sample corpus |

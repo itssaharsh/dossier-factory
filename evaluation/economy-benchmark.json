@@ -1,0 +1,655 @@
+{
+ "workload": "12 sample companies x epochs 0 and 1, six core fields",
+ "methods": {
+  "submitted": {
+   "totals": {
+    "builds": 24,
+    "units": 1072,
+    "right": 138,
+    "wrong": 0,
+    "unknown": 6,
+    "max_units": 51,
+    "units_per_correct_field": 7.77
+   },
+   "builds": [
+    {
+     "domain": "ashgrove-solar.test",
+     "epoch": 0,
+     "units": 42,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "unknown",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "brightwater-labs.test",
+     "epoch": 0,
+     "units": 46,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "corvid-security.test",
+     "epoch": 0,
+     "units": 43,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "ferncliff-foods.test",
+     "epoch": 0,
+     "units": 51,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "unknown",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "halvorsen-robotics.test",
+     "epoch": 0,
+     "units": 43,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "larkspur-health.test",
+     "epoch": 0,
+     "units": 47,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "mosaic-freight.test",
+     "epoch": 0,
+     "units": 42,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "ostrava-mobility.test",
+     "epoch": 0,
+     "units": 45,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "pemberton-analytics.test",
+     "epoch": 0,
+     "units": 43,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "quillmate.test",
+     "epoch": 0,
+     "units": 46,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "unknown",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "tidemark-energy.test",
+     "epoch": 0,
+     "units": 44,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "windrush-bakery.test",
+     "epoch": 0,
+     "units": 43,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "ashgrove-solar.test",
+     "epoch": 1,
+     "units": 42,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "brightwater-labs.test",
+     "epoch": 1,
+     "units": 47,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "corvid-security.test",
+     "epoch": 1,
+     "units": 43,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "ferncliff-foods.test",
+     "epoch": 1,
+     "units": 51,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "unknown",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "halvorsen-robotics.test",
+     "epoch": 1,
+     "units": 43,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "larkspur-health.test",
+     "epoch": 1,
+     "units": 47,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "mosaic-freight.test",
+     "epoch": 1,
+     "units": 42,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "ostrava-mobility.test",
+     "epoch": 1,
+     "units": 45,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "pemberton-analytics.test",
+     "epoch": 1,
+     "units": 43,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "quillmate.test",
+     "epoch": 1,
+     "units": 46,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "unknown",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "tidemark-energy.test",
+     "epoch": 1,
+     "units": 45,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "windrush-bakery.test",
+     "epoch": 1,
+     "units": 43,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "right",
+      "ceo": "right",
+      "founded_year": "right",
+      "headcount_range": "right",
+      "funding_total": "right"
+     }
+    }
+   ]
+  },
+  "baseline": {
+   "totals": {
+    "builds": 24,
+    "units": 624,
+    "right": 16,
+    "wrong": 4,
+    "unknown": 124,
+    "max_units": 26,
+    "units_per_correct_field": 39.0
+   },
+   "builds": [
+    {
+     "domain": "ashgrove-solar.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "brightwater-labs.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "right",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "corvid-security.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "right",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "ferncliff-foods.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "wrong",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "halvorsen-robotics.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "right",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "larkspur-health.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "right",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "mosaic-freight.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "ostrava-mobility.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "pemberton-analytics.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "quillmate.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "wrong",
+      "founded_year": "unknown",
+      "headcount_range": "right",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "tidemark-energy.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "windrush-bakery.test",
+     "epoch": 0,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "right",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "ashgrove-solar.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "brightwater-labs.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "right",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "corvid-security.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "right",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "ferncliff-foods.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "right",
+      "hq_city": "wrong",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "halvorsen-robotics.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "right",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "larkspur-health.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "right",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "mosaic-freight.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "ostrava-mobility.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "pemberton-analytics.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "right"
+     }
+    },
+    {
+     "domain": "quillmate.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "wrong",
+      "founded_year": "unknown",
+      "headcount_range": "right",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "tidemark-energy.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "unknown",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    },
+    {
+     "domain": "windrush-bakery.test",
+     "epoch": 1,
+     "units": 26,
+     "fields": {
+      "legal_name": "unknown",
+      "hq_city": "unknown",
+      "ceo": "unknown",
+      "founded_year": "right",
+      "headcount_range": "unknown",
+      "funding_total": "unknown"
+     }
+    }
+   ]
+  }
+ }
+}
