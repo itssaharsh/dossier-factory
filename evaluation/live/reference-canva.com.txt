@@ -1,0 +1,46 @@
+```json
+{
+  "legal_name": "Canva, Inc.",
+  "hq_city": "Sydney",
+  "ceo": ["Melanie Perkins"],
+  "founded_year": 2013,
+  "employees_estimate": 5800,
+  "total_funding_usd": 569000000,
+  "cfo": "Kelly Steckelberg",
+  "coo": "Cliff Obrecht",
+  "cto": "Simon Newton (Head of Technology, previously Brendan Humphreys as CTO)",
+  "major_investors": [
+    "Blackbird Ventures",
+    "Felicis Ventures",
+    "Sequoia China (now HongShan)",
+    "Bond",
+    "General Catalyst",
+    "T. Rowe Price",
+    "Franklin Templeton",
+    "Dragoneer Investment Group",
+    "Bessemer Venture Partners",
+    "Greenoaks Capital",
+    "AirTree Ventures",
+    "Square Peg Capital",
+    "Fidelity",
+    "JPMorgan Asset Management",
+    "Coatue Management",
+    "ICONIQ Capital",
+    "Quadrant Private Equity",
+    "Robinhood Ventures Fund I",
+    "Skip Capital",
+    "Matrix Partners",
+    "Founders Fund"
+  ],
+  "confusable_companies": [
+    "Canvas",
+    "Canva China",
+    "Canvia Pty Ltd"
+  ],
+  "uncertain": {
+    "employees_estimate": "Estimates vary significantly. Some sources state 13,061 as of June 2026 for Canva Pty Ltd, 14,854 observed profiles in July 2026, while others report 'more than 5,300' as of May 2026 or around 5,800 people in November 2026 before announced restructuring affecting 22% of staff. The figure provided (5800) is a more recent estimate before the impact of cuts are fully realized across all sources.",
+    "total_funding_usd": "The figure of $569 million refers to primary equity raised by the company across 11 rounds from 2013 to 2021. Some sources cite around $572.6 million or $568.6 million for primary funding. Other reports, including secondary share sales which do not provide direct funding to the company, show a total of up to $2.8 billion or even $612 million across 22 rounds, including unspecified amounts in later stages.",
+    "cto": "Brendan Humphreys stepped down as CTO on June 19, 2026. Simon Newton, previously head of platforms, is taking over as 'head of technology' and not formally assuming the CTO title."
+  }
+}
+```

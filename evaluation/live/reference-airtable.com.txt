@@ -1,0 +1,41 @@
+```json
+{
+  "legal_name": "Formagrid Inc, dba Airtable",
+  "hq_city": "San Francisco, CA",
+  "ceo": null,
+  "founded_year": 2012,
+  "employees_estimate": null,
+  "total_funding_usd": 1400000000,
+  "cfo": "Ambereen Toubassy",
+  "coo": null,
+  "cto": "David Azose",
+  "major_investors": [
+    "CRV",
+    "Caffeinated Capital",
+    "Freestyle Capital",
+    "Thrive Capital",
+    "Coatue",
+    "Greenoaks",
+    "XN",
+    "Salesforce Ventures",
+    "Benchmark"
+  ],
+  "confusable_companies": [
+    "Notion",
+    "Smartsheet",
+    "Asana",
+    "Google Sheets",
+    "ClickUp",
+    "Coda",
+    "Monday.com",
+    "Wrike",
+    "Zapier Tables"
+  ],
+  "uncertain": {
+    "founded_year": "Sources disagree between 2012 and 2013.",
+    "ceo": "Airtable was acquired by Bending Spoons in September 2026. Co-founder Howie Liu, who was CEO since 2012, stepped down to lead Hyperagent, an independent company. As of November 2, 2026, Airtable has no publicly named CEO.",
+    "employees_estimate": "Estimates vary and are tied to different dates: 800 (undated or 2012), 971 (undated), 947 (November 2025), 786 (September 2026), 843 (undated), 1058 (undated), 900 (2026), 833 (April 2026), 1325 (July 2026 observed profiles).",
+    "total_funding_usd": "Reported as $1.4B, $1.36B, and $1.35B."
+  }
+}
+```

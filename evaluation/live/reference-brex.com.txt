@@ -1,0 +1,45 @@
+```json
+{
+  "legal_name": "Brex Inc.",
+  "hq_city": null,
+  "ceo": "Pedro Franceschi",
+  "founded_year": 2017,
+  "employees_estimate": 1418,
+  "total_funding_usd": 1500000000,
+  "cfo": null,
+  "coo": null,
+  "cto": "James Reggio",
+  "major_investors": [
+    "Y Combinator",
+    "Ribbit Capital",
+    "Peter Thiel",
+    "Max Levchin",
+    "Greenoaks Capital",
+    "DST Global",
+    "Institutional Venture Partners (IVP)",
+    "Kleiner Perkins",
+    "Tiger Global Management",
+    "TCV (Technology Crossover Ventures)",
+    "GIC",
+    "Baillie Gifford",
+    "Durable Capital Partners",
+    "Valiant Capital Management",
+    "Base10 Partners",
+    "Human Capital"
+  ],
+  "confusable_companies": [
+    "Ramp",
+    "Mercury",
+    "Airwallex",
+    "Divvy",
+    "Stripe",
+    "BILL Holdings"
+  ],
+  "uncertain": {
+    "hq_city": "Sources disagree, listing San Francisco, California, Salt Lake City, Utah, or 'headquarterless'.",
+    "employees_estimate": "Estimates vary, with 1,418 as of June 2026 being a recent figure. Other estimates include 1,100 (2025) and 1,705.",
+    "cfo": "Sources list both Ben Gammell and Erica Dorfman as CFO in 2025/2026.",
+    "total_funding_usd": "Some sources cite $1.2 billion, while others consistently state $1.5 billion across multiple rounds."
+  }
+}
+```

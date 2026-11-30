@@ -1,0 +1,36 @@
+```json
+{
+  "legal_name": "Anthropic, PBC",
+  "hq_city": "San Francisco, California, U.S.",
+  "ceo": "Dario Amodei",
+  "founded_year": 2021,
+  "employees_estimate": 5300,
+  "total_funding_usd": 142490000000,
+  "cfo": "Krishna Rao",
+  "coo": null,
+  "cto": "Rahul Patil",
+  "major_investors": [
+    "Amazon",
+    "Google",
+    "Microsoft",
+    "Nvidia",
+    "Altimeter Capital",
+    "Dragoneer Investment Group",
+    "Sequoia Capital",
+    "GIC",
+    "Coatue",
+    "Lightspeed Venture Partners"
+  ],
+  "confusable_companies": [
+    "OpenAI",
+    "Google DeepMind",
+    "Mistral AI",
+    "xAI"
+  ],
+  "uncertain": {
+    "founded_year": "Some sources indicate 2021, while one mentions 2020. The company was founded in January 2021 by former members of OpenAI.",
+    "employees_estimate": "Anthropic had approximately 5,300 employees as of September 30, 2026, according to its S-1 filing. Another estimate from November 2026 states about 2,500 employees.",
+    "total_funding_usd": "The total funding is complex due to various investment rounds and commitments. Anthropic has raised $142.49 billion to date, as of November 19, 2026. This includes a Series H round in May 2026 that raised $65 billion at a $965 billion valuation, and a Series G round in February 2026 that raised $30 billion at a $380 billion valuation. Major commitments include up to $20 billion from Amazon, up to $40 billion from Google, up to $10 billion from Nvidia, and up to $5 billion from Microsoft. Additionally, there was a $26 billion private placement at the time of its IPO."
+  }
+}
+```

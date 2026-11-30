@@ -1,0 +1,36 @@
+```json
+{
+  "legal_name": "Zapier, Inc.",
+  "hq_city": "San Francisco, California",
+  "ceo": [
+    "Wade Foster"
+  ],
+  "founded_year": 2011,
+  "employees_estimate": null,
+  "total_funding_usd": 1300000,
+  "cfo": "Ryan Roccon",
+  "coo": "Ryan Roccon",
+  "cto": "Bryan Helmig",
+  "major_investors": [
+    "Bessemer Venture Partners",
+    "Draper Fisher Jurvetson",
+    "Y Combinator",
+    "Sequoia Capital",
+    "Steadfast Financial",
+    "Andreessen Horowitz"
+  ],
+  "confusable_companies": [
+    "Make (formerly Integromat)",
+    "IFTTT",
+    "Workato",
+    "n8n",
+    "Activepieces"
+  ],
+  "uncertain": {
+    "employees_estimate": "Estimates for employee count vary, with figures including approximately 736 as of November 2026, 840 as of September 2026, 1,040 as of June 2026, and 1,400+ as of September 2026. Other figures include ~700 in August 2022, 800 (PitchBook), ~730 for 2025, 1,050 for 2025, 1,221 for 2025, and 1,210 (Growjo).",
+    "total_funding_usd": "Zapier initially raised approximately $1.2 million to $1.4 million in seed funding. However, some sources report higher total funding figures, such as $3.9 million with a last round in January 2021, or approximately $122.58 million across 4 rounds as of September 2026, which may include secondary market transactions not representing direct company funding.",
+    "cfo": "Rajiv Krishnarao was welcomed as CFO in June 2022. More recent sources from June and November 2026 identify Ryan Roccon as the CFO.",
+    "coo": "Ryan Roccon is identified as Chief Operating Officer as of November 2026. Some sources refer to him primarily as CFO, with the COO role mentioned alongside."
+  }
+}
+```

@@ -1,0 +1,37 @@
+```json
+{
+  "legal_name": "Vercel Inc.",
+  "hq_city": "San Francisco, California",
+  "ceo": ["Guillermo Rauch"],
+  "founded_year": 2015,
+  "employees_estimate": 966,
+  "total_funding_usd": 863000000,
+  "cfo": "Marten Abrahamsen",
+  "coo": "Jeanne DeWitt Grosser",
+  "cto": "Malte Ubl",
+  "major_investors": [
+    "Accel",
+    "GIC",
+    "GV (Google Ventures)",
+    "Bedrock",
+    "Notable Capital",
+    "Tiger Global",
+    "8VC",
+    "SV Angel",
+    "BlackRock",
+    "StepStone",
+    "Khosla Ventures",
+    "Schroders",
+    "Adams Street Partners",
+    "General Catalyst",
+    "Salesforce Ventures",
+    "CRV"
+  ],
+  "confusable_companies": null,
+  "uncertain": {
+    "founded_year": "Some sources indicate 2020 as the founding year, likely referring to the rebranding from ZEIT to Vercel in April 2020, while most sources confirm the company was founded in 2015.",
+    "employees_estimate": "Estimates for employee count vary. Revelio Labs reports approximately 966 employees as of June 2026. Other estimates for 2025 ranged from 550 to 875.",
+    "hq_city": "While the vast majority of sources indicate San Francisco, California, as the headquarters, one source lists Covina, California."
+  }
+}
+```

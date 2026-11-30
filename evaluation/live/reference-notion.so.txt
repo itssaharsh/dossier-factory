@@ -1,0 +1,37 @@
+```json
+{
+  "legal_name": "Notion Labs, Inc.",
+  "hq_city": "San Francisco, CA",
+  "ceo": "Ivan Zhao",
+  "founded_year": 2013,
+  "employees_estimate": {
+    "min": 1777,
+    "max": 3976,
+    "note": "Estimates vary significantly across sources and methodologies, ranging from 1,777 (November 2026) to 3,976 (November 2026). Other estimates include approximately 1,000 (2025), 1,920 (April 2026), and 3,160 (June 2026)."
+  },
+  "total_funding_usd": 344000000,
+  "cfo": "Rama Katkar",
+  "coo": "Akshay Kothari",
+  "cto": "Max Schoening",
+  "major_investors": [
+    "Sequoia Capital",
+    "Index Ventures",
+    "Coatue",
+    "GIC",
+    "First Round Capital",
+    "Felicis Ventures",
+    "Base10 Partners"
+  ],
+  "confusable_companies": [
+    "Notion Capital",
+    "Notion CFO & Advisors",
+    "Notion Wealth .AI",
+    "Microsoft Loop"
+  ],
+  "uncertain": {
+    "employees_estimate": "Estimates vary significantly across sources and methodologies, ranging from 1,777 (November 2026) to 3,976 (November 2026).",
+    "total_funding_usd": "The figure represents total primary funding raised by the company. Notion also had a secondary tender offer in January 2026 for approximately $270 million to $300 million, which allowed existing shareholders to sell shares and was not new capital for the company.",
+    "cto": "Simon Last was a co-founder and former CTO. Fuzzy Khosrowshahi became CTO in December 2023. Max Schoening was announced as the new CTO in September 2026, indicating a recent change in leadership for this role."
+  }
+}
+```

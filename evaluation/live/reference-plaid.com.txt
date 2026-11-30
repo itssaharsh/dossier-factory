@@ -1,0 +1,43 @@
+```json
+{
+  "legal_name": "Plaid Inc.",
+  "hq_city": "San Francisco, California",
+  "ceo": "Zach Perret",
+  "founded_year": 2013,
+  "employees_estimate": 1361,
+  "total_funding_usd": 1300000000,
+  "cfo": "Seun Sodipo",
+  "coo": "Eric Sager",
+  "cto": "Will Robinson",
+  "major_investors": [
+    "Spark Capital",
+    "Google Ventures (GV)",
+    "New Enterprise Associates (NEA)",
+    "Andreessen Horowitz",
+    "Index Ventures",
+    "Goldman Sachs",
+    "Bond Capital (Mary Meeker)",
+    "Visa",
+    "Mastercard",
+    "Altimeter Capital",
+    "Silver Lake",
+    "Ribbit Capital",
+    "Franklin Templeton",
+    "Fidelity",
+    "BlackRock",
+    "Thrive Capital",
+    "Norwest Venture Partners",
+    "Coatue Management",
+    "BoxGroup",
+    "Homebrew"
+  ],
+  "confusable_companies": [
+    "Plaid Technologies Inc.",
+    "PLAID, Inc. (Japan)"
+  ],
+  "uncertain": {
+    "founded_year": "Some sources indicate 2012, while others state 2013.",
+    "employees_estimate": "Estimates vary: 1,932 (June 2026), 1,361 (September 2026), 1,200 (April 2025), 900+ (September 2026, company page), 1,400 (2026 profile), 1,500 (undated profile), and 2,873 (undated estimate)."
+  }
+}
+```
