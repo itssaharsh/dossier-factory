@@ -220,7 +220,12 @@ worked from those numbers and from an offline replay of the mock's search rankin
 The figures are the gate's runs of that script, as posted in its verdicts and in the final report
 (`room.json`); each stage's `acceptance/COSTS.md` holds the cost model and the workload. They are on the
 sample corpus, with the factory's own oracle and one seed, and no other research strategy was measured for
-comparison. No build went over the 80-unit cap,
+comparison. **Baseline.** The economist's script has a baseline, every available operation once per company, that the run never
+executed; run after the fact (`evaluation/economy-baseline.json`), it spends 1,068 units for the same 12 companies, 89
+each, over the 80-unit cap. The stage-4 service spends 535 with 84 of 84 fields correct: half the spend, and
+6.37 units per correct field against at least 12.7 for the baseline even if it got every field right.
+
+No build went over the 80-unit cap,
 and a batch's spend always matched the mock's own log. A saving of about 3 units per build from pairing
 queries was found but not applied, because it needed checking on more companies first. Live, the twelve builds
 in §10 spent 748 units (50 to 69 each) for 33 correct of 72 core fields: about 23 units per correct
@@ -249,7 +254,9 @@ core field, against 6.37 on the mock web (the live builds' executives and invest
 ## 9. Point it at another problem
 
 The mandates name no endpoint, field, error code or test; the dispatch carries everything specific to
-Dossier. The same six mandates, byte for byte, built the kickoff package's practice track (a shared counter,
+Dossier. That includes one paragraph of live-web guidance learned in rehearsals (spend first on the company's own
+site; a markdown navigation bar states nothing; a statement phrase inside a link's text does not count for a person's
+name; retry refused provider calls). It is in `dispatch/sent.md`, was sent before the run, and names no company. The same six mandates, byte for byte, built the kickoff package's practice track (a shared counter,
 four stages) in **58 min 27 s** for about $20.61 (from that run's room and Band usage export, which are not
 in this repository), and all four folders pass all of the public kit's checks for that
 track in isolated mode (`evaluation/toy-harness-summary.json`). Some mandate rules were learned in

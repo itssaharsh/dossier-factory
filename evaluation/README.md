@@ -36,6 +36,7 @@ captured `ui/` (the same screens can be audited with `tools/uiaudit.py`).
 | `toy-harness-summary.json` | the same six mandates on the practice track, in isolated mode |
 | `check_numbers.py` | recomputes the numbers quoted in `README.md` and `FACTORY.md` from `room.json`, the git history and this folder |
 | `faultline.sh` | the planted-fault run end to end: plan, both check suites on every faulty copy, three clean probe runs per stage |
+| `economy-baseline.json` | the economist's own baseline (every available operation once per company) on the 12 sample companies: `python3 -I stage-4/acceptance/measure.py --mock <mock web URL> --admin-token <token> --corpus <kit>/challenges/dossier/web/corpus/sample --baseline` |
 | `path_audit.py` | lists every tool call by a non-gate seat that names the second kickoff copy, the harness, the checks, the answer key or another run's folder, or searches `/work` broadly (`FACTORY.md` §3): `python3 evaluation/path_audit.py room.json` |
 | `ui/` | the stage-2 screens at 1280 and 375 pixels, from the frozen folder on the sample corpus |
 | `live/` | `stage-4/` against live Nimble, one saved response per company, unedited (`dossier-<domain>.json`; runway.com is `dossier-runway.com.json` at the root), the reference each is graded against (`reference-<domain>.txt`, Gemini 2.5 Flash with Google Search, made before the live run), and the scripts: `reference.py`, `run_live.sh`, `grade.py` (see `FACTORY.md` §10) |

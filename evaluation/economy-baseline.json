@@ -1,0 +1,69 @@
+{
+  "baseline": {
+    "spend": 1068,
+    "per_domain": [
+      {
+        "domain": "ashgrove-solar.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "brightwater-labs.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "corvid-security.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "ferncliff-foods.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "halvorsen-robotics.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "larkspur-health.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "mosaic-freight.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "ostrava-mobility.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "pemberton-analytics.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "quillmate.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "tidemark-energy.test",
+        "spend": 89,
+        "calls": 9
+      },
+      {
+        "domain": "windrush-bakery.test",
+        "spend": 89,
+        "calls": 9
+      }
+    ],
+    "avg_per_domain": 89.0,
+    "note": "baseline is uncapped (exceeds 80/build by design); not a valid build"
+  }
+}

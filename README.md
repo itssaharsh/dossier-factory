@@ -17,7 +17,7 @@ checked and costed the service, stage by stage; nobody typed anything after that
 | Accuracy on real companies | **33 of 72** core fields right across 12 companies, 22 wrong, 11 unknown, 6 not graded. Founding year 12 of 12, CEO 9, headquarters 8; legal name 1, headcount 2, funding 1 |
 | Precision on real companies | **60 %** of graded answers are right (33 of 55). **81 %** when the service marks a field `known`, **51 %** when it marks it `contested` and lists every competing value. Every answer carries its quoted source; a field with no supporting source is `unknown` |
 | Planted faults caught | **26 of 40** by the factory's probes, against **11 of 40** by the shipped checks (repeated on 30 Nov from a public clone: same 40 outcomes) |
-| Research economy | **6.37 units per correct field** for stage 4 on the kickoff package's mock web (535 units for 12 sample companies) |
+| Research economy | **6.37 units per correct field** for stage 4 on the kickoff package's mock web: 535 units for 12 sample companies, against 1,068 for the economist's every-operation-once baseline (at least 12.7 per correct field) |
 | Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |
 
 **Try it: one command, one dossier, every field with its source.** Needs Docker.
