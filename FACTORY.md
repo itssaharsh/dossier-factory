@@ -266,6 +266,9 @@ against a page fetched from the company's own site before any run on them (15 co
 primary source). The twelve companies below were checked the same way after their runs, without changing any
 reference (28 confirmed, 8 differ, 36 with no primary source); `evaluation/live/SOURCES.md` lists every source. Result:
 **33 of 72 right, 22 wrong, 11 unknown**, and 6 not graded because the reference gives no single value.
+Precision: of the 55 answers that could be graded, 33 are right (60 %): 81 % where the service marks the field
+`known` (13 of 16) and 51 % where it marks it `contested` and lists every competing value (20 of 39). All 61
+answered fields carry a quoted source; a field with no supporting source is `unknown`.
 
 | Field | right | wrong | unknown | not graded |
 |---|---|---|---|---|

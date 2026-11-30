@@ -12,6 +12,8 @@ Six core fields per company. The rules, applied the same way to every cell:
               headcount: the reference's number falls inside the returned range
               funding: within 10 % of the reference's amount
   wrong       anything else
+Precision is right ÷ (right + wrong): of the answers that could be graded, how many were right. It is also given
+for the service's own two labels: `known`, and `contested` (its sources disagree and every value is listed).
 The reference is one web-search answer from another model, made before the live run: a check, not ground truth.
 corrections.json overrides single reference values that a primary source showed to be wrong; every override was
 committed before that company's live run, and SOURCES.md gives the page each one comes from.
@@ -94,7 +96,7 @@ def show(v):
 
 def main():
     files = [HERE.parent.parent / "dossier-runway.com.json"] + sorted(HERE.glob("dossier-*.json"))
-    only, checked = set(sys.argv[1:]), {}
+    only, checked, by_status = set(sys.argv[1:]), {}, {}
     total, by_field, rows = {}, {f: {} for f, _ in FIELDS}, []
     for path in files:
         domain = path.name[len("dossier-"):-len(".json")]
@@ -106,6 +108,8 @@ def main():
             got, want = dossier["fields"][field]["value"], ref.get(REF_KEY.get(field, field))
             g = grade(field, got, want)
             total[g] = total.get(g, 0) + 1
+            st = by_status.setdefault(dossier["fields"][field]["status"], {})
+            st[g] = st.get(g, 0) + 1
             if SOURCES.get(domain, {}).get(REF_KEY.get(field, field), {}).get("status") in ("CONFIRMED", "CORRECTED"):
                 checked[g] = checked.get(g, 0) + 1
             by_field[field][g] = by_field[field].get(g, 0) + 1
@@ -121,6 +125,11 @@ def main():
     for f, name in FIELDS:
         print(f"| {name} | " + " | ".join(str(by_field[f].get(k, 0)) for k in ("right", "wrong", "unknown", "not graded")) + " |")
     print(f"units spent: {sum(u or 0 for *_, u in rows)}")
+    pct = lambda r, w: f"{r} of {r + w} = {100 * r / (r + w):.0f} %" if r + w else "none graded"
+    print(f"precision (right ÷ answers graded right or wrong): {pct(total.get('right', 0), total.get('wrong', 0))}")
+    for status in ("known", "contested"):  # the service's own label: contested = its sources disagree
+        st = by_status.get(status, {})
+        print(f"  when the service marks the field {status}: {pct(st.get('right', 0), st.get('wrong', 0))}")
     if checked:
         print(f"cells whose reference was checked against a primary source (SOURCES.md): {sum(checked.values())}: "
               + ", ".join(f"{checked.get(k, 0)} {k}" for k in ("right", "wrong", "unknown", "not graded")))

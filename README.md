@@ -6,25 +6,33 @@
 
 Dossier is a web service that researches a company from its domain name and returns each fact (CEO,
 headquarters, funding and more) beside the quoted sentence and page it came from. This repository is the
-factory that built it: you give it one message naming four specifications, six Claude Code seats in one
-Band Desktop room plan, build, check and cost the service, stage by stage, and post a final report about
-three hours later. Nobody types anything in between.
+factory that built it. One message went into a Band Desktop room; six Claude Code seats planned, built,
+checked and costed the service, stage by stage; nobody typed anything after that message.
 
 | | |
 |---|---|
-| Stages | **1–4**, each folder passes the public kit's checks for its stage with `--mode isolated` on a fresh clone (the judges' harness has more tests) |
-| Human messages in the room | **1** (the dispatch) |
-| Delivery time | **3 h 04 min** to the final report |
-| Model spend | **$94.60** for all six seats, Band's estimate at list prices (Band's room header shows $78.55, which leaves out the gate; `FACTORY.md` §6) |
+| Built with no human in the room | **All four stages**, from **1 message** (the dispatch). Each stage folder passes the public kit's checks in `--mode isolated` on a fresh clone; the judges' harness has more tests |
+| Cost | **$94.60** of model spend for all six seats, Band's estimate at list prices (Band's room header shows $78.55, which leaves out the gate; `FACTORY.md` §6) |
+| Delivery time | **3 h 04 min** from the first to the last message a seat sent |
+| Accuracy on real companies | **33 of 72** core fields right across 12 companies, 22 wrong, 11 unknown, 6 not graded. Founding year 12 of 12, CEO 9, headquarters 8; legal name 1, headcount 2, funding 1 |
+| Precision on real companies | **60 %** of graded answers are right (33 of 55). **81 %** when the service marks a field `known`, **51 %** when it marks it `contested` and lists every competing value. Every answer carries its quoted source; a field with no supporting source is `unknown` |
 | Planted faults caught | **26 of 40** by the factory's probes, against **11 of 40** by the shipped checks (repeated on 30 Nov from a public clone: same 40 outcomes) |
 | Research economy | **6.37 units per correct field** for stage 4 on the kickoff package's mock web (535 units for 12 sample companies) |
 | Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |
 
-Live accuracy on real companies is mixed: across 12 companies, 33 of 72 core fields right against a reference
-search, 22 wrong, 11 unknown, 6 not graded. Founding year (12 of 12), CEO (9) and headquarters (8) hold up; legal
-name (1), headcount (2) and funding (1) do not. `FACTORY.md` §10 has every cell, and
-`python3 evaluation/live/grade.py` regrades it. Every number on this page has a reproducing command in
-`evaluation/README.md`.
+**Try it: one command, one dossier, every field with its source.** Needs Docker.
+
+```sh
+git clone https://github.com/itssaharsh/dossier-factory && cd dossier-factory && ./demo.sh
+```
+
+It builds the frozen stage 4, researches a sample company on the organisers' mock web and prints each field with
+its quoted source. No key is needed. The first run builds two images (a minute or two); after that an answer
+comes back in seconds. `NIMBLE_API_KEY=… ./demo.sh stripe.com` researches a real company (about 4 minutes), and
+`KEEP=1 ./demo.sh` leaves the browser screens up.
+
+The live numbers are graded by a script against references checked on the companies' own sites (`FACTORY.md` §10,
+`python3 evaluation/live/grade.py`). Every number on this page has a reproducing command in `evaluation/README.md`.
 
 > **Running a stage by hand.** `stage-2/RUN.md` and `stage-4/RUN.md` are the earlier stage's file, copied
 > forward unchanged by a seat, so they still say `stage-1` and `stage-3`. Use each stage's own folder and image
@@ -76,6 +84,8 @@ The stage-2 screens, from the frozen folder on the kickoff package's sample corp
 | `room.json` | the whole room, as downloaded from Band |
 | `dossier-runway.com.json` | the live research of runway.com (see the limits in `FACTORY.md` §10) |
 | `presentation/` | the presentation (PDF, 8 slides) |
+| `demo.sh` | one command that builds stage 4 and prints a dossier with every field's source |
+| `FIELD.md` | notes on what other entries' factories do, and the fixes attempted from them |
 | `LICENSE` | MIT |
 
 ## Words used here
