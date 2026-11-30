@@ -1,0 +1,41 @@
+Reference from primary sources only (the company's own pages and press releases), fetched on 30 Nov 2026.
+A null field has no primary source and is not graded.
+
+{
+ "legal_name": "Functional Software, Inc.",
+ "hq_city": "San Francisco",
+ "ceo": [
+  "Milin Desai"
+ ],
+ "founded_year": 2008,
+ "employees_estimate": null,
+ "total_funding_usd": 217000000,
+ "_sources": {
+  "legal_name": {
+   "url": "https://sentry.io/legal/terms/",
+   "quote": "These Sentry Terms of Service (\"Agreement\") are entered into by and between Functional Software, Inc. d/b/a Sentry",
+   "date": null
+  },
+  "hq_city": {
+   "url": "https://sentry.io/legal/privacy/",
+   "quote": "Our address is Functional Software, Inc., 45 Fremont Street, 8th Floor, San Francisco, CA 94105.",
+   "date": null
+  },
+  "ceo": {
+   "url": "https://sentry.io/about/press-releases/sentry-launches-seer-agent/",
+   "quote": "Milin Desai, CEO, Sentry",
+   "date": "2026-04-28"
+  },
+  "founded_year": {
+   "url": "https://sentry.io/about/press-releases/sentry-announces-16m-series-b-round-with-nea-and-accel/",
+   "quote": "Co-founded in 2008 by David Cramer and Chris Jennings",
+   "date": "2018-05-23"
+  },
+  "total_funding_usd": {
+   "url": "https://sentry.io/about/press-releases/sentry-raises-90-million-in-series-e-funding-to-expand-and-drive-adoption-of-developer-first-application-monitoring/",
+   "quote": "bringing the company's total funding to $217 million",
+   "date": "2022-05-04"
+  }
+ },
+ "_note": "No primary page states a headcount. The funding total is the latest one the company itself states (May 2022)."
+}

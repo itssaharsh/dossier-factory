@@ -1,0 +1,41 @@
+Reference from primary sources only (the company's own pages and press releases), fetched on 30 Nov 2026.
+A null field has no primary source and is not graded.
+
+{
+ "legal_name": "Eleven Labs Inc.",
+ "hq_city": null,
+ "ceo": [
+  "Mati Staniszewski"
+ ],
+ "founded_year": 2022,
+ "employees_estimate": 800,
+ "total_funding_usd": 781000000,
+ "_sources": {
+  "legal_name": {
+   "url": "https://elevenlabs.io/terms",
+   "quote": "and Eleven Labs Inc.",
+   "date": "2026-10-09"
+  },
+  "ceo": {
+   "url": "https://elevenlabs.io/blog/tender-22bn",
+   "quote": "Mati Staniszewski, cofounder and CEO of ElevenLabs",
+   "date": "2026-09-30"
+  },
+  "founded_year": {
+   "url": "https://elevenlabs.io/blog/series-d",
+   "quote": "Founded in 2022, ElevenLabs began by developing a truly human-like AI text to speech model.",
+   "date": "2026-02-04"
+  },
+  "employees_estimate": {
+   "url": "https://elevenlabs.io/blog/tender-22bn",
+   "quote": "There are now over 800 people at ElevenLabs, each of whom brings a unique blend of craft and passion.",
+   "date": "2026-09-30"
+  },
+  "total_funding_usd": {
+   "url": "https://elevenlabs.io/blog/series-d",
+   "quote": "brings total funding to $781 million across five rounds since its founding in 2022",
+   "date": "2026-02-04"
+  }
+ },
+ "_note": "No headquarters is named (hubs in four cities). The funding total is the latest one the company itself states (February 2026)."
+}

@@ -1,0 +1,36 @@
+Reference from primary sources only (the company's own pages and press releases), fetched on 30 Nov 2026.
+A null field has no primary source and is not graded.
+
+{
+ "legal_name": "Retool, Inc.",
+ "hq_city": "San Francisco",
+ "ceo": [
+  "David Hsu"
+ ],
+ "founded_year": 2017,
+ "employees_estimate": null,
+ "total_funding_usd": null,
+ "_sources": {
+  "legal_name": {
+   "url": "https://docs.retool.com/legal",
+   "quote": "© 2026 Retool, Inc.",
+   "date": "2025-05-22"
+  },
+  "hq_city": {
+   "url": "https://docs.retool.com/legal/privacy-policy",
+   "quote": "Retool Inc., a US company based in San Francisco, California",
+   "date": "2025-09-25"
+  },
+  "ceo": {
+   "url": "https://retool.com/about",
+   "quote": "Listen to our CEO, David Hsu, talk about the benefits and the perils of deciding to \"go big,\"",
+   "date": null
+  },
+  "founded_year": {
+   "url": "https://retool.com/careers",
+   "quote": "Founded in 2017, Retool is where the promise of AI meets trusted enterprise governance.",
+   "date": null
+  }
+ },
+ "_note": "No primary page states a headcount or a funding total."
+}
