@@ -1,0 +1,20 @@
+{
+ "_causes": {
+  "lookalike": "lookalike company: the page is about a different company with a similar name",
+  "entity": "wrong entity: a subsidiary, another company's officer or a person, not this company",
+  "stale": "stale source: the sentence was true earlier or is an old third-party figure",
+  "part": "part, not total: one funding round returned where the total was asked",
+  "other": "sentence about something else: it fits the specification's rule but states another fact",
+  "close": "close call: the company's own page says this; the reference differs"
+ },
+ "runway.com|legal_name": ["lookalike", "no"], "runway.com|ceo": ["entity", "no"], "runway.com|headcount_range": ["stale", "yes"],
+ "runway.com|funding_total": ["other", "no"], "airtable.com|funding_total": ["part", "yes, for one round"],
+ "anthropic.com|headcount_range": ["stale", "yes"], "anthropic.com|funding_total": ["part", "yes, for one round"],
+ "brex.com|ceo": ["stale", "yes"], "brex.com|funding_total": ["stale", "yes"], "canva.com|hq_city": ["entity", "no"],
+ "canva.com|headcount_range": ["other", "no"], "canva.com|funding_total": ["stale", "yes"],
+ "databricks.com|funding_total": ["part", "yes, for one round"], "figma.com|funding_total": ["stale", "yes"],
+ "notion.so|funding_total": ["other", "no"], "plaid.com|headcount_range": ["other", "no"],
+ "plaid.com|funding_total": ["part", "yes, for one round"], "stripe.com|legal_name": ["entity", "no"],
+ "stripe.com|hq_city": ["close", "yes"], "vercel.com|headcount_range": ["other", "no"], "vercel.com|funding_total": ["other", "no"],
+ "zapier.com|hq_city": ["entity", "no"]
+}
