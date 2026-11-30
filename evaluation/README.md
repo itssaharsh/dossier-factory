@@ -18,7 +18,7 @@ Every command runs from the root of a fresh clone. "Kit" is a checkout of the or
 | Live accuracy table (`FACTORY.md` §10) | `python3 evaluation/live/grade.py` regrades the saved responses | Python 3 only |
 | A new live response | `GEMINI_API_KEY=… python3 evaluation/live/reference.py <domain>` first, then `NIMBLE_API_KEY=… evaluation/live/run_live.sh <domain>` | Docker, both keys |
 | No seat opened the checks, harness, answer key or another run | `python3 evaluation/path_audit.py room.json` | Python 3 only |
-| Run any stage by hand | the box on the first screen of `README.md` | Docker |
+| Run any stage by hand | the four-row table in `README.md` and `RUN_OVERRIDES.md`; the record of doing it is `run-by-hand.log` | Docker |
 
 Not reproducible from this repository, and said so where it is quoted: the seats' Claude Code session logs (kept on the
 run machine; `costs/` holds their totals), the practice-track run's room and spend, and the Playwright script that

@@ -20,6 +20,17 @@ checked and costed the service, stage by stage; nobody typed anything after that
 | Research economy | **6.37 units per correct field** for stage 4 on the kickoff package's mock web: 535 units for 12 sample companies, against 1,068 for the economist's every-operation-once baseline (at least 12.7 per correct field) |
 | Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |
 
+**Run each stage with exactly these commands** (`RUN_OVERRIDES.md`). `stage-2/RUN.md` and `stage-4/RUN.md` name the
+previous stage: a seat copied them forward unchanged, and the frozen folders were intentionally left untouched
+after acceptance.
+
+| Stage | Build (from the repository root) | Start (serves `GET /health` on port 8080) |
+|---|---|---|
+| 1 | `docker build -t dossier-stage-1 stage-1` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-1` |
+| 2 | `docker build -t dossier-stage-2 stage-2` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-2` |
+| 3 | `docker build -t dossier-stage-3 stage-3` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-3` |
+| 4 | `docker build -t dossier-stage-4 stage-4` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-4` |
+
 **Try it: one command, one dossier, every field with its source.** Needs Docker.
 
 ```sh
@@ -34,17 +45,6 @@ comes back in seconds. `NIMBLE_API_KEY=… ./demo.sh stripe.com` researches a re
 The live numbers are graded by a script against references checked on the companies' own sites (`FACTORY.md` §10,
 `python3 evaluation/live/grade.py`). Every number on this page has a reproducing command in `evaluation/README.md`.
 
-> **Running a stage by hand.** `stage-2/RUN.md` and `stage-4/RUN.md` are the earlier stage's file, copied
-> forward unchanged by a seat, so they still say `stage-1` and `stage-3`. Use each stage's own folder and image
-> name; every other line of its `RUN.md` applies. From the repository root, with `N` set to the stage (1 to 4):
->
-> ```sh
-> N=4
-> docker build -t dossier-stage-$N stage-$N
-> docker run --rm -p 8080:8080 -e PORT=8080 \
->   -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-$N
-> ```
-
 ## For judges, in five minutes
 
 1. **The factory:** `FACTORY.md` (seats, the one-line separation of duties, how bad work is caught,
@@ -56,7 +56,7 @@ The live numbers are graded by a script against references checked on the compan
    ```sh
    python -m harness run --track dossier --repo <this repository> --all --mode isolated
    ```
-   Or by hand: see "Running a stage by hand" above.
+   Or by hand: the four-row table above (`RUN_OVERRIDES.md`).
 4. **Live:** `dossier-runway.com.json` is `GET /dossiers/runway.com` from `stage-4/`, built against the
    live web with a Nimble key and saved unedited. Its CEO, legal name and CFO are wrong. The CEO field is marked
    contested and lists the right name with its source; `FACTORY.md` §10 says why.
@@ -85,6 +85,7 @@ The stage-2 screens, from the frozen folder on the kickoff package's sample corp
 | `room.json` | the whole room, as downloaded from Band |
 | `dossier-runway.com.json` | the live research of runway.com (see the limits in `FACTORY.md` §10) |
 | `presentation/` | the presentation (PDF, 8 slides) |
+| `RUN_OVERRIDES.md` | the exact build and start commands for each stage, and why two `RUN.md` files name the previous stage |
 | `demo.sh` | one command that builds stage 4 and prints a dossier with every field's source |
 | `FIELD.md` | notes on what other entries' factories do, and the fixes attempted from them |
 | `LICENSE` | MIT |
