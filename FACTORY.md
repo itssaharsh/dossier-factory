@@ -256,7 +256,9 @@ core field, against 6.37 on the mock web (the live builds' executives and invest
 The mandates name no endpoint, field, error code or test; the dispatch carries everything specific to
 Dossier. That includes one paragraph of live-web guidance learned in rehearsals (spend first on the company's own
 site; a markdown navigation bar states nothing; a statement phrase inside a link's text does not count for a person's
-name; retry refused provider calls). It is in `dispatch/sent.md`, was sent before the run, and names no company. The same six mandates, byte for byte, built the kickoff package's practice track (a shared counter,
+name; retry refused provider calls). It is in `dispatch/sent.md`, was sent before the run, and names no company. The submitted run is the fifth full
+Dossier run of this factory (its room is titled "run 5"); the four before it were development runs, each in a fresh
+room and repository, and none of their code is here. §8 says what each one changed. The same six mandates, byte for byte, built the kickoff package's practice track (a shared counter,
 four stages) in **58 min 27 s** for about $20.61 (from that run's room and Band usage export, which are not
 in this repository), and all four folders pass all of the public kit's checks for that
 track in isolated mode (`evaluation/toy-harness-summary.json`). Some mandate rules were learned in

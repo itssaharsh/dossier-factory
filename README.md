@@ -2,7 +2,7 @@
 
 **Team:** Saharsh Tibrewala (solo) · **Track:** dossier · **Event:** BAND Dark Factory Buildathon, San Francisco & Remote
 
-**Video:** [2 min 32 s walkthrough of the room and the result](https://youtu.be/OY2V-6fhE40) · **Presentation:** [`presentation/dossier-factory-presentation.pdf`](presentation/dossier-factory-presentation.pdf)
+**Video:** [2 min 32 s walkthrough of the room and the result](https://youtu.be/OY2V-6fhE40) (recorded 26 Nov, when four real companies had been run: its "12 of 24" is those four) · **Presentation:** [`presentation/dossier-factory-presentation.pdf`](presentation/dossier-factory-presentation.pdf)
 
 Dossier is a web service that researches a company from its domain name and returns each fact (CEO,
 headquarters, funding and more) beside the quoted sentence and page it came from. This repository is the
@@ -49,7 +49,8 @@ The live numbers are graded by a script against references checked on the compan
 
 1. **The factory:** `FACTORY.md` (seats, the one-line separation of duties, how bad work is caught,
    measured time and spend) and `mandates/` (one file per seat; generic: no endpoint, field or code).
-2. **The run:** `room.json` is the whole room as downloaded from Band; `dispatch/sent.md` is the one
+2. **The run:** `room.json` is the whole room as downloaded from Band (the 168 `[redacted]` markers in it are Band's
+   own, written by its export where a seat's output looked like a credential; we changed nothing); `dispatch/sent.md` is the one
    message a person sent. Every commit under `stage-*/` is a seat's (`git log --format=%an -- 'stage-*'`).
 3. **The service:** from the kickoff checkout:
    ```sh
