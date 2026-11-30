@@ -80,6 +80,16 @@ dropped before any held-out run started, because the reference model's daily quo
 it could be committed. The rule: a company's reference is committed before its live run starts, and no
 replacement is added once a run has started. (The message of `45ff9e2` says six; it holds five.)
 
+**References checked.** Before any held-out run, each of the 30 held-out reference fields was checked against a
+page fetched from the company's own site: 15 confirmed, 4 corrected (Linear's legal name; Supabase's headcount and
+funding; Webflow's headcount, which the reference lacked), 11 with no primary source. Corrections are in
+`evaluation/live/corrections.json`, sources in `evaluation/live/SOURCES.md`. The twelve earlier companies keep their
+references unchanged: a reference is never corrected after its company's run.
+
+**Comparison metric, fixed before any held-out run:** right cells out of the 30 held-out cells (five companies, six
+fields), graded by `grade.py` with the corrections applied, one run per company for run 5 and for run 6. The count
+over the 19 checked cells alone is reported beside it.
+
 Also changed on the run machine, not a mandate: earlier runs' folders and the second kickoff copy are closed to
 the seats (the gap FACTORY.md §3 reports for run 5).
 

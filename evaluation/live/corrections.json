@@ -1,0 +1,12 @@
+{
+ "linear.app": {
+  "legal_name": "Linear Orbit, Inc."
+ },
+ "supabase.com": {
+  "employees_estimate": 350,
+  "total_funding_usd": 1000000000
+ },
+ "webflow.com": {
+  "employees_estimate": 800
+ }
+}

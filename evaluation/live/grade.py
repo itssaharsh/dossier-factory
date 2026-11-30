@@ -1,6 +1,6 @@
 """Grade every saved live response against its reference and print the table in FACTORY.md section 10.
 
-  usage (from the repository root):  python3 evaluation/live/grade.py
+  usage (from the repository root):  python3 evaluation/live/grade.py [<domain> ...]     (no domains: all of them)
 
 Six core fields per company. The rules, applied the same way to every cell:
   unknown     the service returned no value
@@ -13,10 +13,13 @@ Six core fields per company. The rules, applied the same way to every cell:
               funding: within 10 % of the reference's amount
   wrong       anything else
 The reference is one web-search answer from another model, made before the live run: a check, not ground truth.
+corrections.json overrides single reference values that a primary source showed to be wrong; every override was
+committed before that company's live run, and SOURCES.md gives the page each one comes from.
 """
 import json
 import pathlib
 import re
+import sys
 import unicodedata
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -72,9 +75,13 @@ def grade(field, got, ref):
     return "right" if ok else "wrong"
 
 
+SOURCES = json.loads((HERE / "sources.json").read_text(encoding="utf-8")) if (HERE / "sources.json").exists() else {}
+CORRECTIONS = json.loads((HERE / "corrections.json").read_text(encoding="utf-8")) if (HERE / "corrections.json").exists() else {}
+
+
 def reference(domain):
     text = (HERE / f"reference-{domain}.txt").read_text(encoding="utf-8")
-    return json.loads(text[text.index("{"):text.rindex("}") + 1])
+    return {**json.loads(text[text.index("{"):text.rindex("}") + 1]), **CORRECTIONS.get(domain, {})}
 
 
 def show(v):
@@ -87,15 +94,20 @@ def show(v):
 
 def main():
     files = [HERE.parent.parent / "dossier-runway.com.json"] + sorted(HERE.glob("dossier-*.json"))
+    only, checked = set(sys.argv[1:]), {}
     total, by_field, rows = {}, {f: {} for f, _ in FIELDS}, []
     for path in files:
         domain = path.name[len("dossier-"):-len(".json")]
+        if only and domain not in only:
+            continue
         dossier, ref = json.loads(path.read_text(encoding="utf-8")), reference(domain)
         cells = []
         for field, _ in FIELDS:
             got, want = dossier["fields"][field]["value"], ref.get(REF_KEY.get(field, field))
             g = grade(field, got, want)
             total[g] = total.get(g, 0) + 1
+            if SOURCES.get(domain, {}).get(REF_KEY.get(field, field), {}).get("status") in ("CONFIRMED", "CORRECTED"):
+                checked[g] = checked.get(g, 0) + 1
             by_field[field][g] = by_field[field].get(g, 0) + 1
             cells.append(g if g == "unknown" else f"{g}: {show(got)} ({show(want)})" if g != "right" else f"right: {show(got)}")
         rows.append((domain, cells, dossier.get("spent_units")))
@@ -109,6 +121,9 @@ def main():
     for f, name in FIELDS:
         print(f"| {name} | " + " | ".join(str(by_field[f].get(k, 0)) for k in ("right", "wrong", "unknown", "not graded")) + " |")
     print(f"units spent: {sum(u or 0 for *_, u in rows)}")
+    if checked:
+        print(f"cells whose reference was checked against a primary source (SOURCES.md): {sum(checked.values())}: "
+              + ", ".join(f"{checked.get(k, 0)} {k}" for k in ("right", "wrong", "unknown", "not graded")))
 
 
 if __name__ == "__main__":
