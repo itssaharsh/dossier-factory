@@ -1,0 +1,31 @@
+Reference from primary sources only (the company's own pages and press releases), fetched on 30 Nov 2026.
+A null field has no primary source and is not graded.
+
+{
+ "legal_name": "GitLab Inc.",
+ "hq_city": null,
+ "ceo": [
+  "Bill Staples"
+ ],
+ "founded_year": null,
+ "employees_estimate": 2500,
+ "total_funding_usd": null,
+ "_sources": {
+  "legal_name": {
+   "url": "https://about.gitlab.com/privacy/",
+   "quote": "United States: GitLab Inc., 268 Bush Street no. 350, San Francisco, CA 94104",
+   "date": "2026-04-23"
+  },
+  "ceo": {
+   "url": "https://about.gitlab.com/company/team/e-group/",
+   "quote": "Bill Staples - Chief Executive Officer",
+   "date": null
+  },
+  "employees_estimate": {
+   "url": "https://about.gitlab.com/company/",
+   "quote": "Team members 2,500+",
+   "date": "2026-06"
+  }
+ },
+ "_note": "No headquarters: the company says it is all-remote. Founding year left out: its own page gives 2011 for the project and 2014 for the company. No primary page with a funding total could be fetched."
+}

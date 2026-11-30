@@ -1,0 +1,36 @@
+Reference from primary sources only (the company's own pages and press releases), fetched on 30 Nov 2026.
+A null field has no primary source and is not graded.
+
+{
+ "legal_name": "Mercury Technologies, Inc.",
+ "hq_city": null,
+ "ceo": [
+  "Immad Akhund"
+ ],
+ "founded_year": 2017,
+ "employees_estimate": 1000,
+ "total_funding_usd": null,
+ "_sources": {
+  "legal_name": {
+   "url": "https://mercury.com/legal/terms",
+   "quote": "Mercury Technologies, Inc. and its affiliates (collectively, \"Mercury,\" \"we,\" or \"us\") welcome you.",
+   "date": "2026-11-19"
+  },
+  "ceo": {
+   "url": "https://mercury.com/blog/series-d-announcement",
+   "quote": "Co-founder and CEO of Mercury. (byline of the post, whose author is Immad Akhund)",
+   "date": "2026-05-20"
+  },
+  "founded_year": {
+   "url": "https://mercury.com/blog/series-d-announcement",
+   "quote": "Jason, Max, and I started Mercury in 2017.",
+   "date": "2026-05-20"
+  },
+  "employees_estimate": {
+   "url": "https://mercury.com/about",
+   "quote": "Our 1,000+ employees are all encouraged to question processes, voice their opinions, and pursue and recognize excellence.",
+   "date": null
+  }
+ },
+ "_note": "No headquarters city is named (remote-first, offices in three cities). The company states single rounds, never a total."
+}
