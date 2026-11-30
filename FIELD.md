@@ -106,3 +106,39 @@ ran its own measurements in containers and posted a baseline.
 The held-out five were then run once on run 5's stage 4, the one in this repository: 16 of 30 right
 (`FACTORY.md` §10). The evidence added on this branch (run table and its record, matched benchmark, misses and root
 causes, sealed examiner, held-out five) describes run 5 and changes no stage folder, `room.json`, mandate or dispatch.
+
+## Run 7: one more run, aimed at live accuracy. Not used
+
+**Rules, fixed before its dispatch** (public branch `run7`: references `5046f99`, mandates `96d17cb`, these rules
+`e0318b0`, all before the dispatch at 15:50:35 UTC on 30 Nov). Changes were to the mandates only and generic, from
+the root causes of the live misses: settle which real subject the given identifier names and use only sources about
+it; return a value only when its quoted evidence contains the value, otherwise "not known"; where the
+specification leaves the choice open, prefer the most recently dated source; give every requested item a share of
+the budget. All four were bounded by "inside the specification's own rules, never against them". Run 7 would
+replace run 5 only if four stages passed the isolated harness, there was one dispatch and no other human message,
+delivery was within 4 hours, and right fields and precision on six new companies clearly beat run 5's. "Clearly"
+was fixed before any run-7 result: at least 15 right of the 26 graded cells and at least 73 % precision.
+
+**What happened.** Same six seats, one message, no operator action.
+
+| | Run 5 (this repository) | Run 7 |
+|---|---|---|
+| Human messages | 1 | 1 |
+| Stages accepted, and passing the kit's checks in isolated mode | 4 | 4 |
+| Delivery, first to last seat message | 3 h 04 min | 2 h 54 min |
+| Gate rejections | 2 | 2, each followed by an accepted fix |
+| Model spend, Band's estimate at list prices | $94.60 | $124.38 |
+| `RUN.md` files that name their own folder | 2 of 4 | 4 of 4 |
+| Six new companies, 26 graded cells: right / wrong / unknown | 12 / 7 / 7 | 9 / 10 / 7 |
+| Precision on those | 63 % (12 of 19) | 47 % (9 of 19) |
+| Research units for those six builds | 352 | 456 |
+| Sealed examiner, 96 tests | 94 pass | 92 pass |
+| Matched benchmark, units per correct field | 7.77 | 12.67 |
+
+Run 7 was faster and its run instructions were right, so run 6's change to the gate works. It did not improve
+live accuracy: it lost three right answers, twice returned something that is not a person as the chief executive,
+and spent the full share on every build. The live misses are bounded by what the specification counts as support
+(`FACTORY.md` §10), and wording in a mandate did not move them. By the rule above run 5 stays, and nothing of run
+7 is in this repository except its six saved responses (`evaluation/live/run7/`;
+`python3 evaluation/live/grade.py --from run7`) and the references both runs were graded against
+(`evaluation/live/HELDOUT2.md`). Its mandates are on the branch `run7`.

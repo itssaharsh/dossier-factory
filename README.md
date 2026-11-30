@@ -122,7 +122,7 @@ The stage-2 screens, from the frozen folder on the kickoff package's sample corp
 | `presentation/` | the presentation (PDF, 8 slides) |
 | `RUN_OVERRIDES.md` | the exact build and start commands for each stage, and why two `RUN.md` files name the previous stage |
 | `demo.sh` | one command that builds stage 4 and prints a dossier with every field's source |
-| `FIELD.md` | notes on what other entries' factories do, and the fixes attempted from them |
+| `FIELD.md` | notes on what other entries' factories do, and the two later runs made from them (6 and 7), neither of which replaced run 5 |
 | `LICENSE` | MIT |
 
 ## Words used here

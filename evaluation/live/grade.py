@@ -1,6 +1,7 @@
 """Grade every saved live response against its reference and print the table in FACTORY.md section 10.
 
   usage (from the repository root):  python3 evaluation/live/grade.py [<domain> ...]
+  `--from run7` first grades the responses saved in evaluation/live/run7/ (run 7's stage 4, FIELD.md) instead.
   With no domains it prints three reports: the twelve companies run first; the five held-out companies, whose
   references were committed and checked against the companies' own pages before their runs; and the second held-out
   six, whose references come from primary sources only (HELDOUT2.md).
@@ -100,7 +101,7 @@ def show(v):
 
 
 def main(only=frozenset(), skip=frozenset()):
-    files = [HERE.parent.parent / "dossier-runway.com.json"] + sorted(HERE.glob("dossier-*.json"))
+    files = sorted((HERE / FROM).glob("dossier-*.json")) if FROM else [HERE.parent.parent / "dossier-runway.com.json"] + sorted(HERE.glob("dossier-*.json"))
     checked, by_status = {}, {}
     total, by_field, rows = {}, {f: {} for f, _ in FIELDS}, []
     for path in files:
@@ -145,7 +146,11 @@ if __name__ == "__main__":
     assert grade("headcount_range", "201-500", 579) == "wrong" and grade("headcount_range", "1001-5000", "2,877") == "right"
     assert grade("funding_total", 500000000, "Approximately $32,000,000,000") == "wrong" and number("1.4 billion") == 1.4e9
     assert grade("ceo", "Cristobal Valenzuela", ["Cristóbal Valenzuela"]) == "right" and grade("legal_name", None, "X") == "unknown"
-    if sys.argv[1:]:
+    FROM = ""
+    if sys.argv[1:2] == ["--from"]:   # --from run7: another service's saved responses
+        FROM = sys.argv[2]
+        del sys.argv[1:3]
+    if sys.argv[1:] or FROM:
         main(only=set(sys.argv[1:]))
     else:
         print("## The twelve companies run first\n")
