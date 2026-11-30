@@ -263,7 +263,8 @@ Nimble for twelve companies and graded the six core fields against a reference m
 model with web search (Gemini 2.5 Flash with Google Search). The reference is a check, not ground truth: each one is a single Gemini 2.5 Flash answer with Google Search, saved
 as returned by `evaluation/live/reference.py`; for the five held-out companies every reference field was also checked
 against a page fetched from the company's own site before any run on them (15 confirmed, 4 corrected, 11 with no
-primary source; each source is in `evaluation/live/SOURCES.md`). Result:
+primary source). The twelve companies below were checked the same way after their runs, without changing any
+reference (28 confirmed, 8 differ, 36 with no primary source); `evaluation/live/SOURCES.md` lists every source. Result:
 **33 of 72 right, 22 wrong, 11 unknown**, and 6 not graded because the reference gives no single value.
 
 | Field | right | wrong | unknown | not graded |

@@ -224,5 +224,533 @@
    "url": "https://webflow.com/about",
    "quote": "$335M Funding to date"
   }
+ },
+ "runway.com": {
+  "legal_name": {
+   "reference": "Runway AI, Inc.",
+   "checked": "Runway AI, Inc.",
+   "status": "CONFIRMED",
+   "url": "https://runway.com/privacy-policy",
+   "quote": "This Privacy Policy describes how Runway AI, Inc. (\"Runway,\" \"we\", \"us\" or \"our\") processes information about you"
+  },
+  "hq_city": {
+   "reference": "New York City",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://runway.com/careers",
+   "quote": "\"We have offices in New York, San Francisco, Seattle, London, Paris, Tel Aviv and Tokyo.\"; no headquarters stated"
+  },
+  "ceo": {
+   "reference": "Cristóbal Valenzuela / Anastasis Germanidis",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://runway.com/news/runway-series-e-funding",
+   "quote": "\"Anastasis Germanidis, co-founder and co-CEO of Runway\"; no page read gives Valenzuela's title"
+  },
+  "founded_year": {
+   "reference": "2018",
+   "checked": 2018,
+   "status": "CONFIRMED",
+   "url": "https://runway.com/",
+   "quote": "\"foundingDate\":\"2018\" (structured data in the homepage source)"
+  },
+  "employees_estimate": {
+   "reference": "579",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://runway.com/careers",
+   "quote": "no headcount on the pages read"
+  },
+  "total_funding_usd": {
+   "reference": "859500000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://runway.com/news/runway-series-e-funding",
+   "quote": "\"$315 million in Series E funding\"; no total to date"
+  }
+ },
+ "stripe.com": {
+  "legal_name": {
+   "reference": "Stripe, Inc.",
+   "checked": "Stripe, Inc.",
+   "status": "CONFIRMED",
+   "url": "https://stripe.com/legal/atlas",
+   "quote": "\"our parent company, Stripe, Inc.\"; the US contracting entity in the services agreement is Stripe, LLC"
+  },
+  "hq_city": {
+   "reference": "South San Francisco, California and Dublin, Ireland",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://stripe.com/jobs/search",
+   "quote": "\"South San Francisco HQ\" on a job listing; Dublin not stated"
+  },
+  "ceo": {
+   "reference": "Patrick Collison",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://stripe.com/about",
+   "quote": "the page is rendered in the browser; no text returned"
+  },
+  "founded_year": {
+   "reference": "2010",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://stripe.com/about",
+   "quote": "the page is rendered in the browser; no text returned"
+  },
+  "employees_estimate": {
+   "reference": "none",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://stripe.com/jobs/search",
+   "quote": "no headcount on the pages read"
+  },
+  "total_funding_usd": {
+   "reference": "9810000000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://stripe.com/newsroom",
+   "quote": "no funding total on the pages read"
+  }
+ },
+ "databricks.com": {
+  "legal_name": {
+   "reference": "Databricks, Inc.",
+   "checked": "Databricks, Inc.",
+   "status": "CONFIRMED",
+   "url": "https://www.databricks.com/legal/terms-of-use",
+   "quote": "between Databricks, Inc. (\"Databricks\") and our subscribers"
+  },
+  "hq_city": {
+   "reference": "San Francisco, California",
+   "checked": "San Francisco",
+   "status": "CONFIRMED",
+   "url": "https://www.databricks.com/company/careers",
+   "quote": "Headquartered in San Francisco, California, we now have over 30 offices in 20+ countries."
+  },
+  "ceo": {
+   "reference": "Ali Ghodsi",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.databricks.com/company/leadership",
+   "quote": "the page is rendered in the browser; no text returned"
+  },
+  "founded_year": {
+   "reference": "2013",
+   "checked": 2013,
+   "status": "CONFIRMED",
+   "url": "https://www.databricks.com/company/about-us",
+   "quote": "Databricks was founded in 2013 by the original creators of the lakehouse architecture"
+  },
+  "employees_estimate": {
+   "reference": "12,000-17,306",
+   "checked": 10000,
+   "status": "DIFFERS",
+   "url": "https://www.databricks.com/company/careers",
+   "quote": "With 10,000+ employees worldwide and an ambitious growth strategy"
+  },
+  "total_funding_usd": {
+   "reference": "Approximately $32,000,000,000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.databricks.com/company/newsroom/press-releases",
+   "quote": "no funding total on the pages read"
+  }
+ },
+ "figma.com": {
+  "legal_name": {
+   "reference": "Figma, Inc.",
+   "checked": "Figma, Inc.",
+   "status": "CONFIRMED",
+   "url": "https://www.figma.com/tos/",
+   "quote": "These Terms of Service are entered into between you (\"Customer\") and Figma, Inc."
+  },
+  "hq_city": {
+   "reference": "San Francisco",
+   "checked": "San Francisco",
+   "status": "CONFIRMED",
+   "url": "https://www.figma.com/privacy/",
+   "quote": "Figma, Inc. 760 Market St, Floor 10 San Francisco, CA 94102"
+  },
+  "ceo": {
+   "reference": "Dylan Field",
+   "checked": "Dylan Field",
+   "status": "CONFIRMED",
+   "url": "https://www.figma.com/newsroom/",
+   "quote": "Dylan Field CEO & Co-founder"
+  },
+  "founded_year": {
+   "reference": "2012",
+   "checked": 2012,
+   "status": "CONFIRMED",
+   "url": "https://www.figma.com/newsroom/",
+   "quote": "Founded in 2012, Figma's full-stack creative canvas brings teams, agents, code, and design together"
+  },
+  "employees_estimate": {
+   "reference": "2877",
+   "checked": 1800,
+   "status": "DIFFERS",
+   "url": "https://www.figma.com/newsroom/",
+   "quote": "Information is as of or for the three months ended December 31, 2025. Figma has over 1,800 employees globally"
+  },
+  "total_funding_usd": {
+   "reference": "1400000000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.figma.com/newsroom/",
+   "quote": "no total raised stated on the pages read"
+  }
+ },
+ "notion.so": {
+  "legal_name": {
+   "reference": "Notion Labs, Inc.",
+   "checked": "Notion Labs, Inc.",
+   "status": "CONFIRMED",
+   "url": "https://www.notion.com/about",
+   "quote": "© 2026 Notion Labs, Inc. (copyright footer; the legal pages could not be read)"
+  },
+  "hq_city": {
+   "reference": "San Francisco, CA",
+   "checked": "San Francisco",
+   "status": "CONFIRMED",
+   "url": "https://www.notion.com/about",
+   "quote": "Notion is based in beautiful downtown San Francisco, with offices around the world."
+  },
+  "ceo": {
+   "reference": "Ivan Zhao",
+   "checked": "Ivan Zhao",
+   "status": "CONFIRMED",
+   "url": "https://www.notion.com/careers",
+   "quote": "Ivan Zhao CEO & Founder, Notion"
+  },
+  "founded_year": {
+   "reference": "2013",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.notion.com/about",
+   "quote": "no founding year on the page read"
+  },
+  "employees_estimate": {
+   "reference": "1777 to 3976",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.notion.com/careers",
+   "quote": "no headcount on the page read"
+  },
+  "total_funding_usd": {
+   "reference": "344000000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.notion.com/blog",
+   "quote": "no funding total on the pages read"
+  }
+ },
+ "vercel.com": {
+  "legal_name": {
+   "reference": "Vercel Inc.",
+   "checked": "Vercel Inc.",
+   "status": "CONFIRMED",
+   "url": "https://vercel.com/legal/terms",
+   "quote": "Vercel Inc. (\"Vercel\", \"we\", \"us\" and/or \"our\") provides access to Vercel's Services."
+  },
+  "hq_city": {
+   "reference": "San Francisco, California",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://vercel.com/legal/privacy-policy",
+   "quote": "the only address on the pages read is a mailing address in Covina, CA"
+  },
+  "ceo": {
+   "reference": "Guillermo Rauch",
+   "checked": "Guillermo Rauch",
+   "status": "CONFIRMED",
+   "url": "https://vercel.com/blog/series-f",
+   "quote": "Guillermo Rauch CEO and Founder, Vercel"
+  },
+  "founded_year": {
+   "reference": "2015",
+   "checked": 2015,
+   "status": "CONFIRMED",
+   "url": "https://vercel.com/blog/series-f",
+   "quote": "Our founding insight back in 2015 was simple"
+  },
+  "employees_estimate": {
+   "reference": "966",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://vercel.com/careers",
+   "quote": "no headcount on the pages read"
+  },
+  "total_funding_usd": {
+   "reference": "863000000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://vercel.com/blog/series-f",
+   "quote": "the Series F post states \"The $300M investment\" for that round and no total to date"
+  }
+ },
+ "anthropic.com": {
+  "legal_name": {
+   "reference": "Anthropic, PBC",
+   "checked": "Anthropic, PBC",
+   "status": "CONFIRMED",
+   "url": "https://www.anthropic.com/legal/consumer-terms",
+   "quote": "These Terms are a contract between you and Anthropic, PBC"
+  },
+  "hq_city": {
+   "reference": "San Francisco, California, U.S.",
+   "checked": "San Francisco",
+   "status": "CONFIRMED",
+   "url": "https://www.anthropic.com/legal/privacy",
+   "quote": "Anthropic PBC with a registered address at 548 Market St, PMB 90375, San Francisco, CA 94104 (a registered address)"
+  },
+  "ceo": {
+   "reference": "Dario Amodei",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.anthropic.com/company",
+   "quote": "no CEO title on the pages read"
+  },
+  "founded_year": {
+   "reference": "2021",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.anthropic.com/company",
+   "quote": "no founding year on the pages read"
+  },
+  "employees_estimate": {
+   "reference": "5300",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.anthropic.com/careers",
+   "quote": "no headcount on the pages read"
+  },
+  "total_funding_usd": {
+   "reference": "142490000000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.anthropic.com/news/series-h",
+   "quote": "\"Anthropic has raised $65 billion in Series H funding\"; no total to date stated"
+  }
+ },
+ "canva.com": {
+  "legal_name": {
+   "reference": "Canva, Inc.",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.canva.com/policies/terms-of-use/",
+   "quote": "the site refused automated fetching (HTTP 403); not checked"
+  },
+  "hq_city": {
+   "reference": "Sydney",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.canva.com/about/",
+   "quote": "not checked (HTTP 403)"
+  },
+  "ceo": {
+   "reference": "Melanie Perkins",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.canva.com/about/",
+   "quote": "not checked (HTTP 403)"
+  },
+  "founded_year": {
+   "reference": "2013",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.canva.com/about/",
+   "quote": "not checked (HTTP 403)"
+  },
+  "employees_estimate": {
+   "reference": "5800",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.canva.com/about/",
+   "quote": "not checked (HTTP 403)"
+  },
+  "total_funding_usd": {
+   "reference": "569000000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.canva.com/newsroom/news/",
+   "quote": "not checked (HTTP 403)"
+  }
+ },
+ "airtable.com": {
+  "legal_name": {
+   "reference": "Formagrid Inc, dba Airtable",
+   "checked": "Formagrid Inc, dba Airtable",
+   "status": "CONFIRMED",
+   "url": "https://www.airtable.com/tos",
+   "quote": "These Terms of Service ... of Formagrid Inc, dba Airtable"
+  },
+  "hq_city": {
+   "reference": "San Francisco, CA",
+   "checked": "San Francisco",
+   "status": "CONFIRMED",
+   "url": "https://www.airtable.com/about",
+   "quote": "San Francisco HQ 1 Front Street, Floor 28 San Francisco, CA 94111"
+  },
+  "ceo": {
+   "reference": "none",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.airtable.com/newsroom/airtable-joins-bending-spoons",
+   "quote": "no Airtable CEO named on the pages read"
+  },
+  "founded_year": {
+   "reference": "2012",
+   "checked": 2012,
+   "status": "CONFIRMED",
+   "url": "https://www.airtable.com/about",
+   "quote": "In 2012, we started with a simple belief"
+  },
+  "employees_estimate": {
+   "reference": "none",
+   "checked": 700,
+   "status": "DIFFERS",
+   "url": "https://www.airtable.com/about",
+   "quote": "Where we work 700 people, 5 offices, one shared system"
+  },
+  "total_funding_usd": {
+   "reference": "1400000000",
+   "checked": 1360000000,
+   "status": "DIFFERS",
+   "url": "https://www.airtable.com/newsroom",
+   "quote": "$1.36B total funding to date"
+  }
+ },
+ "plaid.com": {
+  "legal_name": {
+   "reference": "Plaid Inc.",
+   "checked": "Plaid Inc.",
+   "status": "CONFIRMED",
+   "url": "https://plaid.com/legal/",
+   "quote": "This Policy applies to Plaid Inc., Plaid Financial Ltd., and Plaid, B.V."
+  },
+  "hq_city": {
+   "reference": "San Francisco, California",
+   "checked": "San Francisco",
+   "status": "CONFIRMED",
+   "url": "https://plaid.com/careers/",
+   "quote": "San Francisco HQ London Office New York City Office"
+  },
+  "ceo": {
+   "reference": "Zach Perret",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://plaid.com/blog/our-latest-fundraise/",
+   "quote": "the post is signed by Zach Perret; no page read states his title"
+  },
+  "founded_year": {
+   "reference": "2013",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://plaid.com/blog/series-b/",
+   "quote": "\"When we started building Plaid in 2012\"; no founding statement"
+  },
+  "employees_estimate": {
+   "reference": "1361",
+   "checked": 900,
+   "status": "DIFFERS",
+   "url": "https://plaid.com/company/",
+   "quote": "900+ team members have joined our mission (the page may be out of date)"
+  },
+  "total_funding_usd": {
+   "reference": "1300000000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://plaid.com/blog/our-latest-fundraise/",
+   "quote": "\"we've raised ~$575M led by Franklin Templeton\" is one round; no total to date"
+  }
+ },
+ "zapier.com": {
+  "legal_name": {
+   "reference": "Zapier, Inc.",
+   "checked": "Zapier, Inc.",
+   "status": "CONFIRMED",
+   "url": "https://zapier.com/terms",
+   "quote": "Zapier, Inc. is a Delaware corporation"
+  },
+  "hq_city": {
+   "reference": "San Francisco, California",
+   "checked": "San Francisco",
+   "status": "CONFIRMED",
+   "url": "https://zapier.com/terms",
+   "quote": "Zapier, Inc. 548 Market St. #62411 San Francisco, CA 94104-5401 (a mailing address; the company is fully remote)"
+  },
+  "ceo": {
+   "reference": "Wade Foster",
+   "checked": "Wade Foster",
+   "status": "CONFIRMED",
+   "url": "https://zapier.com/blog/author/wade-foster/",
+   "quote": "Wade Foster is a Co-founder and CEO at Zapier."
+  },
+  "founded_year": {
+   "reference": "2011",
+   "checked": 2012,
+   "status": "DIFFERS",
+   "url": "https://zapier.com/press",
+   "quote": "\"Zapier was founded in 2012 by Wade Foster, Mike Knoop, and Bryan Helmig.\"; the same site's /about markup says foundingDate 2011"
+  },
+  "employees_estimate": {
+   "reference": "none",
+   "checked": 800,
+   "status": "DIFFERS",
+   "url": "https://zapier.com/press",
+   "quote": "We're 800+ people across 40 countries"
+  },
+  "total_funding_usd": {
+   "reference": "1300000",
+   "checked": 1300000,
+   "status": "CONFIRMED",
+   "url": "https://zapier.com/press",
+   "quote": "Zapier raised $1.3 million in 2012."
+  }
+ },
+ "brex.com": {
+  "legal_name": {
+   "reference": "Brex Inc.",
+   "checked": "Brex LLC",
+   "status": "DIFFERS",
+   "url": "https://www.brex.com/legal/privacy",
+   "quote": "refers to Brex, LLC, a wholly owned subsidiary of Capital One, N.A., and its affiliates"
+  },
+  "hq_city": {
+   "reference": "none",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.brex.com/about",
+   "quote": "no headquarters stated; the footer lists San Francisco and Salt Lake City addresses"
+  },
+  "ceo": {
+   "reference": "Pedro Franceschi",
+   "checked": "Pedro Franceschi",
+   "status": "CONFIRMED",
+   "url": "https://www.brex.com/journal",
+   "quote": "CEO Pedro Franceschi shares what this means for Brex"
+  },
+  "founded_year": {
+   "reference": "2017",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.brex.com/about",
+   "quote": "no founding year on the pages read"
+  },
+  "employees_estimate": {
+   "reference": "1418",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.brex.com/careers",
+   "quote": "no headcount on the pages read"
+  },
+  "total_funding_usd": {
+   "reference": "1500000000",
+   "checked": null,
+   "status": "UNVERIFIED",
+   "url": "https://www.brex.com/journal",
+   "quote": "no funding total on the pages read"
+  }
  }
 }
