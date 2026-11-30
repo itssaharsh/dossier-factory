@@ -17,7 +17,8 @@ Every command runs from the root of a fresh clone. "Kit" is a checkout of the or
 | Planted faults: probes 26 of 40, public checks 11 of 40, probes clean 12 of 12 | `KIT=<kit> PROBE_PYTHON=<python with playwright> evaluation/faultline.sh <out dir>` (about 3 h 45 min; same seed, same 40 faults) | Docker, kit, Playwright Chromium |
 | Research economy: 7.77 against 39.0 units per correct field | start the mock web and the stage-4 service (as in `demo.sh`), then `python3 -I evaluation/economy_benchmark.py --service <service URL> --mock <mock URL> --admin-token <token> --corpus <kit>/challenges/dossier/web/corpus/sample` (about 15 s) | Docker, kit |
 | Every wrong, unknown and contested live field, with its citation and root cause | `python3 evaluation/live/misses.py` writes `evaluation/live/MISSES.md` | Python 3 only |
-| Live accuracy table (`FACTORY.md` §10) | `python3 evaluation/live/grade.py` regrades the saved responses | Python 3 only |
+| Live accuracy tables (`FACTORY.md` §10): the twelve companies, then the five held out | `python3 evaluation/live/grade.py` regrades the saved responses | Python 3 only |
+| The sealed examiner's 94 of 96 (`examiner/RESULTS.md`) | `sha256sum -c SHA256SUMS` in `evaluation/examiner/`, then its `README.md`: one stage's service and the mock web running, `python3 -m unittest test_stage_<n> -v` with `DOSSIER_DOMAINS` set to the twelve sample company names | Docker, the kickoff package |
 | A new live response | `GEMINI_API_KEY=… python3 evaluation/live/reference.py <domain>` first, then `NIMBLE_API_KEY=… evaluation/live/run_live.sh <domain>` | Docker, both keys |
 | No seat opened the checks, harness, answer key or another run | `python3 evaluation/path_audit.py room.json` | Python 3 only |
 | Run any stage by hand | the four-row table in `README.md` and `RUN_OVERRIDES.md`; the record of doing it is `run-by-hand.log` | Docker |

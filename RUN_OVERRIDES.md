@@ -46,4 +46,4 @@ The organisers' harness builds each folder from its own `Dockerfile` and does no
 
 ## Checked
 
-The record of following the table above, literally, on a fresh signed-out clone is `evaluation/run-by-hand.log`.
+The record of following the table above, literally, on a fresh signed-out clone is `evaluation/run-by-hand.txt`.

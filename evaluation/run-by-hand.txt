@@ -1,0 +1,51 @@
+# Run by hand: the README's table, followed as written
+Where: a fresh Docker daemon with no cached images or layers (the docker:27-dind image on an Ubuntu 24.04 host),
+a fresh clone over https with no credentials, and no provider variables set in the shell.
+The stage folders are frozen: they are identical in every later commit of this repository.
+date: 2026-11-30 15:36:18 UTC   docker: Docker version 27.5.1, build 9f9e405
+$ git clone -b improve https://github.com/itssaharsh/dossier-factory && cd dossier-factory
+commit: 6cc6dc2b008761b84ee665b043ac503494116e8c
+
+## Stage 1
+$ docker build -t dossier-stage-1 stage-1
+sha256:021215d5112e1c7fea47139ba4c07bf95542ccb9fa7b2ddb40248c9d2381ac24
+exit 0
+$ docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-1
+$ curl -s -o /dev/null -w "%{http_code}" localhost:8080/health   (in a second terminal)
+200
+$ curl -s localhost:8080/health
+{"status": "ok"}
+(stopped)
+
+## Stage 2
+$ docker build -t dossier-stage-2 stage-2
+sha256:30ee75454430bff754101e2090e317b6d47ba41bc273abebb552d8cfbfe312b6
+exit 0
+$ docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-2
+$ curl -s -o /dev/null -w "%{http_code}" localhost:8080/health   (in a second terminal)
+200
+$ curl -s localhost:8080/health
+{"status": "ok"}
+(stopped)
+
+## Stage 3
+$ docker build -t dossier-stage-3 stage-3
+sha256:f18b61fa684c1ecd2588a5cbe409db99dd8529c66394e78b20407bc00dee9d1a
+exit 0
+$ docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-3
+$ curl -s -o /dev/null -w "%{http_code}" localhost:8080/health   (in a second terminal)
+200
+$ curl -s localhost:8080/health
+{"status": "ok"}
+(stopped)
+
+## Stage 4
+$ docker build -t dossier-stage-4 stage-4
+sha256:992db8834f95de7a4f9614e33d1c461a2c68f2e5e03d9851b1a96f9245e9c04b
+exit 0
+$ docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-4
+$ curl -s -o /dev/null -w "%{http_code}" localhost:8080/health   (in a second terminal)
+200
+$ curl -s localhost:8080/health
+{"status": "ok"}
+(stopped)
