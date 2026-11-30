@@ -1,5 +1,7 @@
-date: 2026-11-30 15:56:11 UTC
-repository commit: cffb6313c673351fd362a4e116590bff3cf3d72e
+The kit's gate check and every stage in isolated mode, on a fresh clone of this repository over https with no
+credentials. The commit tested is named below; the one after it adds only this file and a wording fix in the README.
+date: 2026-11-30 18:58:13 UTC
+repository commit: 2ec570185427b43f1ee2a43a21cce1bf70af54e7
 kickoff package commit: 5eec72e80c1293cb90f0b535d837b036a3267990
 $ python -m harness check <clone> --track dossier
 ok — gates 1, 2 and the mandate part of gate 4 pass. Not checked here: gate 3 (stage-1/ builds and serves /health). Run: python -m harness run --track dossier --repo <clone> --stage 1 --mode isolated
