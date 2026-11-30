@@ -2,7 +2,8 @@
 
 Written on 30 Nov 2026 from public repositories, the participant guide and the previous event's public entries.
 One hour, inspiration only: no code was copied. Every figure about another entry is that entry's own claim, read
-from its README or FACTORY.md on that date, and was not verified here. The live-file facts were read from each
+from its README or FACTORY.md on that date. Each figure was read a second time in that entry's own files later the
+same day and is there as quoted; none was measured here. The live-file facts were read from each
 entry's committed `dossier-runway.com.json`.
 
 ## What the guide scores, and what it does not

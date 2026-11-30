@@ -60,6 +60,15 @@ its quoted source. No key is needed. The first run builds two images (a minute o
 comes back in seconds. `NIMBLE_API_KEY=… ./demo.sh stripe.com` researches a real company (about 4 minutes), and
 `KEEP=1 ./demo.sh` leaves the browser screens up.
 
+**Research economy, matched benchmark** (measured after the run; `evaluation/economy_benchmark.py`). The 12 sample
+companies at mock epochs 0 and 1, 24 first builds per method, the same oracle, six core fields; an unknown field
+never counts as correct. The run's original figure, 6.37, is 12 companies at one epoch.
+
+| Method | Builds | Units | Right | Wrong | Unknown | Units per correct field |
+|---|---|---|---|---|---|---|
+| Submitted stage 4, unchanged | 24 | 1,072 | 138 | 0 | 6 | **7.77** |
+| Baseline: research only (one exact-domain search and one Nimble research run per build) | 24 | 624 | 16 | 4 | 124 | 39.0 |
+
 The live numbers are graded by a script against references checked on the companies' own sites (`FACTORY.md` §10,
 `python3 evaluation/live/grade.py`). Every number on this page has a reproducing command in `evaluation/README.md`.
 
