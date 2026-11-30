@@ -20,6 +20,17 @@ checked and costed the service, stage by stage; nobody typed anything after that
 | Research economy | **7.77 units per correct field** on a matched benchmark (24 builds on the mock web: 138 right, 0 wrong, 6 unknown), against **39.0** for a research-only baseline (16 right, 4 wrong, 124 unknown). The run's original figure, 6.37, is 12 companies at one epoch (`FACTORY.md` §7) |
 | Gate | 7 verdicts on distinct revisions: 5 accepts and 2 rejections; one rejection changed the work, the other re-found a defect the analyst's probes had already sent back |
 
+**Run each stage with exactly these commands** (`RUN_OVERRIDES.md`). `stage-2/RUN.md` and `stage-4/RUN.md` name the
+previous stage: a seat copied them forward unchanged, and the frozen folders were intentionally left untouched
+after acceptance.
+
+| Stage | Build (from the repository root) | Start (serves `GET /health` on port 8080) |
+|---|---|---|
+| 1 | `docker build -t dossier-stage-1 stage-1` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-1` |
+| 2 | `docker build -t dossier-stage-2 stage-2` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-2` |
+| 3 | `docker build -t dossier-stage-3 stage-3` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-3` |
+| 4 | `docker build -t dossier-stage-4 stage-4` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-4` |
+
 **Why the live answers that are wrong are wrong** (every wrong, unknown and contested field, with its citation, is in
 `evaluation/live/MISSES.md`). Each returned value carries a citation that satisfies the specification's rule; the
 misses are sentences that fit the rule and state something else:
@@ -37,17 +48,6 @@ The 11 unknown fields (9 are legal names) had no sentence that states them in th
 exhaustion, since every build ended under its 80-unit cap. The count is 33 right as published; with the eight
 reference values that a later check on the companies' own pages found different, it would be 32
 (`evaluation/live/SOURCES.md`). `dossier-runway.com.json` at the root is the service's own unedited output.
-
-**Run each stage with exactly these commands** (`RUN_OVERRIDES.md`). `stage-2/RUN.md` and `stage-4/RUN.md` name the
-previous stage: a seat copied them forward unchanged, and the frozen folders were intentionally left untouched
-after acceptance.
-
-| Stage | Build (from the repository root) | Start (serves `GET /health` on port 8080) |
-|---|---|---|
-| 1 | `docker build -t dossier-stage-1 stage-1` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-1` |
-| 2 | `docker build -t dossier-stage-2 stage-2` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-2` |
-| 3 | `docker build -t dossier-stage-3 stage-3` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-3` |
-| 4 | `docker build -t dossier-stage-4 stage-4` | `docker run --rm -p 8080:8080 -e PORT=8080 -e NIMBLE_API_KEY -e NIMBLE_BASE_URL -e TAVILY_API_KEY -e TAVILY_BASE_URL dossier-stage-4` |
 
 **Try it: one command, one dossier, every field with its source.** Needs Docker.
 
